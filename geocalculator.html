@@ -2763,7 +2763,7 @@
         <dt>Met Office UKV + AMM15 sea</dt>
         <dd>The Met Office&rsquo;s own models, up to the current hour, via Open-Meteo (model <code>ukmo_seamless</code>): the UKV 2&nbsp;km model over the UK, Ireland and the nearby seas (the northern North Sea included), the global 10&nbsp;km model elsewhere; each hour from the latest run. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, cloud base (UKV only) and the weather code (no snow depth). At sea on the North-West European shelf (46&ndash;62.7&deg;&nbsp;N, 16&deg;&nbsp;W&ndash;13&deg;&nbsp;E: the North Sea, Irish Sea, Channel, Biscay and west of Ireland) also the Met Office&rsquo;s AMM15 1.5&nbsp;km ocean models, hourly from Copernicus Marine (NWSHELF analysis-forecast, no login): waves from WAVEWATCH&nbsp;III &ndash; significant wave height, peak and mean (Tm02) period, mean direction (from) &ndash; and from NEMO the sea surface temperature and surface current (speed, and the direction it flows towards), <em>with</em> the tides. The readout and chart periods up to 30 days come from Open-Meteo&rsquo;s forecast API, which keeps the runs for about 8 weeks; longer periods (90 days to 5 years) from its historical forecast archive &ndash; the same first hours of each run, joined up &ndash; which has the Met Office models from about March 2022 (AMM15 sea values from 29 September 2023). A long period for a point Open-Meteo hasn&rsquo;t served lately can take a minute or more to load. These are the models&rsquo; shortest-range forecast hours, not forecasts made days ahead. Model values for the nearest grid cell, not measurements.</dd>
         <dt>NOAA GFS + GFS-Wave</dt>
-        <dd>NOAA&rsquo;s Global Forecast System, via Open-Meteo (no key; CC BY 4.0; model <code>gfs_seamless</code>: GFS on a 0.11&ndash;0.25&deg; grid worldwide, over the US the HRRR 3&nbsp;km model for its first hours); each hour from the latest run, up to the current hour. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, snow depth and the weather code (no cloud base). At sea also GFS-Wave 0.25&deg; (WAVEWATCH&nbsp;III): significant wave height, mean period and direction (no peak period). The readout and chart periods up to 30 days come from the forecast API (about 8 weeks kept); 90 days to 5 years from Open-Meteo&rsquo;s historical forecast archive &ndash; GFS from April 2021, GFS-Wave only from about mid-2024. A long period for a point Open-Meteo hasn&rsquo;t served lately can take a minute or more to load. These are the shortest-range forecast hours of each run, not forecasts made days ahead. Model values for the nearest grid cell, not measurements.</dd>
+        <dd>NOAA&rsquo;s Global Forecast System, via Open-Meteo (no key; CC BY 4.0; model <code>gfs_seamless</code>: GFS on a 0.11&ndash;0.25&deg; grid worldwide, over the US the HRRR 3&nbsp;km model for its first hours); each hour from the latest run, up to the current hour. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, snow depth and the weather code (no cloud base). At sea also GFS-Wave 0.25&deg; (WAVEWATCH&nbsp;III): significant wave height, mean period and direction (no peak period). The readout and chart periods up to 30 days come from the forecast API (about 8 weeks kept); 90 days to 5 years from Open-Meteo&rsquo;s historical forecast archive &ndash; GFS from April 2021, GFS-Wave from 19 June 2024. Waves before that come from NOAA&rsquo;s WAVEWATCH&nbsp;III archive on ERDDAP (PacIOOS; the same operational wave model &ndash; GFS-Wave since March 2021 &ndash; on a coarser 0.5&deg; grid, read every 3 hours and interpolated to each hour): significant wave height, <em>peak</em> period and peak direction. That server is slow, so a 3- or 5-year period takes a minute or two longer. A long period for a point Open-Meteo hasn&rsquo;t served lately can take a minute or more to load. These are the shortest-range forecast hours of each run, not forecasts made days ahead. Model values for the nearest grid cell, not measurements.</dd>
         <dt>MET Norway MEPS + WW3 waves</dt>
         <dd>MET Norway&rsquo;s own operational models, up to the current hour. Weather: MET Nordic &ndash; MET Norway&rsquo;s 1&nbsp;km analysis of the MEPS 2.5&nbsp;km model (HARMONIE-AROME) corrected with station observations &ndash; and MEPS forecasts, via Open-Meteo (model <code>metno_seamless</code>; Scandinavia, the Baltic, Finland and the nearby seas &ndash; elsewhere Open-Meteo fills in from ECMWF): temperature, dew point, humidity, pressure, precipitation, wind speed, gust and direction, visibility and weather code. Waves: MET Norway&rsquo;s WAVEWATCH III 4&nbsp;km model (the operational successor of MyWaveWAM 4&nbsp;km), read from MET Norway&rsquo;s THREDDS archive &ndash; significant wave height, peak and mean (T<sub>m02</sub>) period and mean direction for the North Sea, the Norwegian and Barents Seas and the waters around (four runs a day; for past days the first 24 hours of each day&rsquo;s 00 UTC run, for today the newest run). Chart periods up to 30 days.</dd>
         <dt>Copernicus Marine analysis</dt>
@@ -5213,7 +5213,9 @@
   // raw index-based DAP2 ASCII) - a continuously-extended near-real-time archive rather than a
   // fixed-period hindcast, so its start year stays put but its end year keeps advancing.
   const WW3_MIN_YEAR = 2017, WW3_MAX_YEAR = 2026;
-  const WW3_BASE_URL = "https://upwell.pfeg.noaa.gov/erddap/griddap/ww3_global";
+  // (PacIOOS's ERDDAP directly: NOAA's upwell.pfeg.noaa.gov address redirects there, and its redirect
+  // has no CORS header, so a browser can't follow it.)
+  const WW3_BASE_URL = "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global";
 
   // UK Met Office AMM15 wave reanalysis (Copernicus Marine product NWSHELF_REANALYSIS_WAV_004_015)
   // - WAVEWATCH III on the same 1.5km Spherical Multiple Cell mesh as the AMM15 physics forecast,
@@ -13765,7 +13767,7 @@
     },
     gfs: {
       label: "NOAA GFS + GFS-Wave", get stations() { return weatherModelLocations(); }, countryOrder: ["Map point", "Last station viewed", "Saved locations"],
-      needsKey: false, fetch: (id) => fetchGfsObservations(id, 240), credit: "NOAA GFS (HRRR 3 km over the US) + GFS-Wave 0.25° · Open-Meteo", model: true,
+      needsKey: false, fetch: (id) => fetchGfsObservations(id, 240), credit: "NOAA GFS (HRRR 3 km over the US) + GFS-Wave 0.25° · Open-Meteo (waves before 2024-06-19: WW3 0.5° · PacIOOS ERDDAP)", model: true,
       mapColor: "#ea580c",
     },
     metnolatest: {
@@ -14378,10 +14380,71 @@
   // for its first hours) and its GFS-Wave 0.25° (WAVEWATCH III) waves at sea - no peak period. The
   // readout and periods up to 50 days from the forecast API; longer ones from the historical
   // forecast archive (GFS from April 2021, GFS-Wave from about mid-2024).
+  // Before Open-Meteo's GFS-Wave archive starts (GFS_WAVE_OM_START), the waves come from NOAA's
+  // WAVEWATCH III archive on ERDDAP (fetchWw3ErddapWaves).
+  const GFS_WAVE_OM_START = Date.UTC(2024, 5, 19, 6);
   async function fetchGfsObservations(id, hours) {
+    const [lat, lon] = id.split(",").map(Number);
     const archive = hours > OPENMETEO_RECENT_MAX_HOURS;
-    const [wx, sea] = await Promise.all([fetchOpenMeteoRecentWeather(id, hours, "gfs_seamless", archive), fetchOpenMeteoRecentSea(id, hours, "ncep_gfswave025", archive)]);
+    const start = Date.now() - (hours / 24 + 1) * 864e5;
+    const [wx, sea, old] = await Promise.all([
+      fetchOpenMeteoRecentWeather(id, hours, "gfs_seamless", archive),
+      fetchOpenMeteoRecentSea(id, hours, "ncep_gfswave025", archive),
+      start < GFS_WAVE_OM_START ? fetchWw3ErddapWaves(lat, lon, start, GFS_WAVE_OM_START - 3600e3) : {},
+    ]);
+    // (Each hour from GFS-Wave where it has a wave height, else from the ERDDAP archive.)
+    for (const [t, o] of Object.entries(old)) if (!sea[t] || sea[t].wave_hs === null) sea[t] = o;
     return weatherRecentCut(wx, sea, hours);
+  }
+  // NOAA's operational WAVEWATCH III global wave model on ERDDAP (WW3_BASE_URL, PacIOOS's copy:
+  // 0.5°, hourly, from 2017; since March 2021 the wave part of GFS - GFS-Wave - on a coarser grid),
+  // for the hours from startMs to endMs at the grid cell nearest the point: total sea significant
+  // height, peak period and peak direction. Read every 3rd hour (about 4 times faster than hourly
+  // from this server: ~10 s per 6 months and variable), one variable per request (combined ones are
+  // far slower), in 6-month chunks, 3 requests at a time; then linearly interpolated to each hour
+  // (direction along the shorter arc). {iso hour: {wave_hs, wave_tp, wave_dir}}; a failed request
+  // leaves its months out, a land cell gives {}.
+  async function fetchWw3ErddapWaves(lat, lon, startMs, endMs) {
+    const STEP = 3 * 3600e3, CHUNK = 182 * 864e5; // (182 days: a whole number of 3-hour steps)
+    const VARS = [["Thgt", "wave_hs"], ["Tper", "wave_tp"], ["Tdir", "wave_dir"]];
+    const iso = (ms) => new Date(ms).toISOString().replace(".000Z", "Z");
+    const a0 = Math.floor(startMs / STEP) * STEP, b0 = Math.ceil(endMs / STEP) * STEP;
+    const tasks = [];
+    for (let a = a0; a <= b0; a += CHUNK) for (const [v] of VARS) tasks.push([v, a, Math.min(b0, a + CHUNK - STEP)]);
+    const got = Object.fromEntries(VARS.map(([v]) => [v, new Map()]));
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(3, tasks.length) }, async () => {
+      while (next < tasks.length) {
+        const [v, a, b] = tasks[next++];
+        try {
+          const url = `${WW3_BASE_URL}.csv?${v}%5B(${iso(a)}):3:(${iso(b)})%5D%5B0%5D%5B(${lat.toFixed(3)})%5D%5B(${ww3Lon360(lon).toFixed(3)})%5D`;
+          const res = await fetchWithTimeout(url, 180000);
+          if (!res.ok) continue;
+          const parsed = parseWw3Csv(await res.text(), v);
+          if (parsed) parsed.times.forEach((t, i) => { if (Number.isFinite(parsed.values[i])) got[v].set(Date.parse(t), parsed.values[i]); });
+        } catch { /* left out */ }
+      }
+    }));
+    // (Interpolated between the times actually returned: ERDDAP's stride counts records, so after a
+    // gap in the archive - e.g. 4-6 July 2022 - its picks are no longer at 00, 03, 06… UTC. No values
+    // across a gap of more than 6 h.)
+    const series = VARS.map(([v, key]) => [key, [...got[v].entries()].sort((x, y) => x[0] - y[0])]);
+    const pos = series.map(() => 0), out = {};
+    for (let ms = Math.ceil(startMs / 3600e3) * 3600e3; ms <= endMs; ms += 3600e3) {
+      const o = {};
+      series.forEach(([key, arr], k) => {
+        while (pos[k] + 1 < arr.length && arr[pos[k] + 1][0] <= ms) pos[k]++;
+        const A = arr[pos[k]], B = arr[pos[k] + 1];
+        if (!A || A[0] > ms) { o[key] = null; return; }
+        if (A[0] === ms) { o[key] = A[1]; return; }
+        if (!B || B[0] - A[0] > 6 * 3600e3) { o[key] = null; return; }
+        const r = (ms - A[0]) / (B[0] - A[0]), va = A[1], vb = B[1];
+        if (key === "wave_dir") { const d = ((vb - va + 540) % 360) - 180; o[key] = (((va + d * r) % 360) + 360) % 360; }
+        else o[key] = va + (vb - va) * r;
+      });
+      if (o.wave_hs !== null) out[iso(ms)] = o;
+    }
+    return out;
   }
 
   // The Met Office's AMM15 analysis-forecast on Copernicus Marine's ARCO Zarr stores (CORS-open,
