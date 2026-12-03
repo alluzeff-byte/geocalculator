@@ -666,6 +666,26 @@
   .synoptic-pdf-wrap { position: relative; }
   .synoptic-pdf-click { position: absolute; inset: 0; cursor: zoom-in; }
   #synopticSurface, #synopticSource { max-width: 100%; }
+  /* Satellite tab */
+  #satSource, #satProduct, #satArea, #satPass { max-width: 100%; }
+  .sat-checks { display: flex; flex-wrap: wrap; gap: 14px; }
+  .sat-point-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sat-point-row input[type="number"] { width: 7.5em; }
+  .sat-point-row[hidden], .sat-eum[hidden], .sat-metno[hidden] { display: none; }
+  .sat-time-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sat-time-row input[type="time"] { width: 8em; }
+  .sat-frame { position: relative; display: inline-block; max-width: 100%; margin: 10px auto 6px; }
+  .sat-frame .synoptic-img { margin: 0; background: #1b1f24; }
+  .sat-frame[hidden] { display: none; }
+  .sat-marker { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; }
+  .sat-marker::before, .sat-marker::after { content: ""; position: absolute; background: #ff3b30; box-shadow: 0 0 0 1px rgba(0,0,0,0.6); }
+  .sat-marker::before { left: 10px; top: 0; width: 2px; height: 22px; }
+  .sat-marker::after { top: 10px; left: 0; height: 2px; width: 22px; }
+  .sat-marker[hidden] { display: none; }
+  .sat-anim { display: flex; align-items: center; gap: 10px; max-width: 640px; margin: 4px auto 0; }
+  .sat-anim input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .sat-anim[hidden] { display: none; }
+  .sat-anim span { font: 600 0.8rem var(--font-mono); color: var(--ink-muted); white-space: nowrap; }
   #depthSource { max-width: 100%; }
 
   .coord-clip { display: flex; gap: 6px; flex: 0 0 auto; }
@@ -1359,6 +1379,7 @@
     <button type="button" class="tab-btn" data-tab="weather" role="tab" aria-selected="false">Weather</button>
     <button type="button" class="tab-btn" data-tab="forecast" role="tab" aria-selected="false">Forecast</button>
     <button type="button" class="tab-btn" data-tab="synoptic" role="tab" aria-selected="false">Synoptic</button>
+    <button type="button" class="tab-btn" data-tab="satellite" role="tab" aria-selected="false">Satellite</button>
     <button type="button" class="tab-btn" data-tab="parameters" role="tab" aria-selected="false">Parameters</button>
   </div>
   </div>
@@ -2665,6 +2686,116 @@
         <dd><b>Latest &ndash; colour / b&amp;w</b>: the Met Office surface analysis as on its website, every 12 hours for the last ~7 days &ndash; between them and the archive (about a month behind) there's a gap of a few weeks, which NOAA's Atlantic charts and the GFS based draw cover. <b>Analysis &ndash; N Atlantic &amp; Europe</b> (ASXX): the Met Office surface analysis &ndash; isobars, fronts, highs and lows from Greenland and the Atlantic to Europe &ndash; every 6 hours (00, 06, 12, 18 UTC), April 2003 to last month. <b>Northern / Southern Hemisphere</b>: hemispheric surface analyses, every 12 hours (00, 12 UTC), from August 2003. <b>North Atlantic</b>: surface charts every 6 hours (some days also hourly ones), August 2003 to November 2012. <b>British Isles</b>: surface charts for the British Isles and near continent, August 2003 to November 2018 &ndash; with long gaps (some months hold a single chart), in later years hourly (a month's list then takes several seconds to load). Before 2010 all Met Office series have large gaps. <b>NOAA OPC east / west</b>: the Atlantic surface analysis (fronts, isobars every 4 hPa, gale and storm warnings), black and white, turned upright here. <b>NOAA WPC</b>: North America with its coastal waters. <b>DWD</b>: colour analyses with fronts and isobars, large images (about 4.6 MB each).</dd>
         <dt>Date, time and stepping</dt>
         <dd>Pick a date: the charts held for that day appear as times (UTC, the chart's validity time) &ndash; the first is shown. Previous / Next step chart by chart, across days and months. Where the archive holds two charts for one time (re-issues), the later one is shown. The analyses are images; the hemisphere and regional charts are PDFs (1&ndash;2 MB each, shown in the browser's PDF viewer, where they can be zoomed). Click the chart to open it full screen in its own window (Esc closes it) &ndash; PDFs can be zoomed there. Open the archive page or download the original file with the links under the chart.</dd>
+      </dl>
+    </dialog>
+  </div>
+
+  <div class="tab-panel" data-tab-panel="satellite" hidden>
+    <div class="points">
+      <div class="point-card">
+        <div class="point-card-header">
+          <h2>Image</h2>
+          <button type="button" class="tides-help-btn" id="satHelpBtn" aria-haspopup="dialog">Help</button>
+        </div>
+        <div class="field-row">
+          <label class="axis-label" for="satSource">Source</label>
+          <select class="field-input dd-input" id="satSource">
+            <option value="eum" selected>EUMETSAT Meteosat (2020&ndash;now)</option>
+            <option value="metno">MET Norway polar (2 days)</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label class="axis-label" for="satProduct" id="satProductLabel">Product</label>
+          <!-- (Filled from SAT_PRODUCTS / SAT_METNO_CHANNELS.) -->
+          <select class="field-input dd-input" id="satProduct"></select>
+        </div>
+        <div class="field-row">
+          <label class="axis-label" for="satArea">Area</label>
+          <!-- (Filled from SAT_AREAS / SAT_METNO_AREAS.) -->
+          <select class="field-input dd-input" id="satArea"></select>
+        </div>
+        <div class="field-row sat-point-row" id="satPointRow" hidden>
+          <label class="axis-label" for="satLat">Lat</label>
+          <input type="number" class="field-input" id="satLat" min="-90" max="90" step="0.01" value="60.39" title="Latitude, decimal degrees (north +)" />
+          <label class="axis-label" for="satLon">Lon</label>
+          <input type="number" class="field-input" id="satLon" min="-180" max="180" step="0.01" value="5.32" title="Longitude, decimal degrees (east +)" />
+          <label class="axis-label" for="satSize">Size</label>
+          <select class="field-input dd-input" id="satSize">
+            <option value="500">500 km</option>
+            <option value="1000" selected>1000 km</option>
+            <option value="2000">2000 km</option>
+            <option value="4000">4000 km</option>
+          </select>
+        </div>
+        <div class="field-row sat-checks sat-eum" id="satOverlays">
+          <label class="checkbox-3d-label" for="satCoast"><input type="checkbox" id="satCoast" checked /> Coastlines &amp; borders</label>
+          <label class="checkbox-3d-label" for="satGrid"><input type="checkbox" id="satGrid" /> Lat/lon grid</label>
+        </div>
+      </div>
+      <div class="point-card">
+        <h2>Date &amp; time</h2>
+        <div class="field-row sat-eum">
+          <label class="axis-label" for="satDate">Date &amp; time (UTC)</label>
+          <div class="sat-time-row">
+            <input type="date" class="field-input" id="satDate" min="2020-09-01" />
+            <input type="time" class="field-input" id="satTime" step="300" />
+          </div>
+        </div>
+        <div class="field-row sat-metno" hidden>
+          <label class="axis-label" for="satPass">Pass (UTC)</label>
+          <select class="field-input dd-input" id="satPass"></select>
+        </div>
+        <div class="synoptic-nav">
+          <button type="button" class="route-btn" id="satPrev" title="The previous image">&#9664; Previous</button>
+          <button type="button" class="route-btn" id="satNext" title="The next image">Next &#9654;</button>
+          <button type="button" class="route-btn" id="satLatest" title="The newest image">Latest</button>
+        </div>
+        <div class="field-row sat-eum" style="margin-top: 12px;">
+          <label class="axis-label" for="satLoop">Loop</label>
+          <div class="sat-time-row">
+            <select class="field-input dd-input" id="satLoop" title="The period the loop covers, ending at the shown time">
+              <option value="3">3 hours</option>
+              <option value="6" selected>6 hours</option>
+              <option value="12">12 hours</option>
+              <option value="24">24 hours</option>
+              <option value="48">48 hours</option>
+            </select>
+            <button type="button" class="route-btn" id="satPlay" title="Load the images of the period and play them as a loop">&#9654; Play</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-error" id="satStatusError" aria-live="polite"></div>
+
+    <div class="readout synoptic-readout">
+      <span class="caption" id="satCaption">Satellite image</span>
+      <span class="loading-hourglass" id="satLoading" role="status" aria-label="Loading" hidden></span>
+      <div class="sat-frame" id="satFrame" hidden>
+        <img id="satImg" class="synoptic-img" alt="" title="Click to open full screen" />
+        <div class="sat-marker" id="satMarker" hidden></div>
+      </div>
+      <div class="sat-anim" id="satAnim" hidden>
+        <input type="range" id="satSlider" min="0" max="0" value="0" aria-label="Loop frame" />
+        <span id="satFrameLabel"></span>
+      </div>
+      <div class="method" id="satMethod">EUMETSAT EUMETView</div>
+    </div>
+
+    <dialog id="satHelpDialog" class="tides-help-dialog">
+      <div class="tides-help-header">
+        <h2>Satellite images explained</h2>
+        <button type="button" class="tides-help-close" id="satHelpCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <dl class="tides-help-body">
+        <dt>Sources</dt>
+        <dd><b>EUMETSAT &ndash; Meteosat</b>: images from the European geostationary weather satellites, read from EUMETSAT's EUMETView map service (view.eumetsat.int, no key; &copy; EUMETSAT). <b>MTG</b> (Meteosat Third Generation, Meteosat-12 at 0&deg;) gives a new full-disk image every 10 minutes, from September 2024 (some products later); <b>MSG</b> (Meteosat Second Generation) every 15 minutes, from September 2020. New images appear about 20&ndash;25 minutes after their time. Meteosat sees Northern Europe at a low angle, so towards the Arctic (beyond about 70&deg;N) clouds look smeared and positions shift slightly; north of about 78&deg;N there is little to see. <b>MET Norway &ndash; polar passes</b>: images from the polar-orbiting satellites Metop and NOAA (AVHRR instrument, about 1 km detail), received and cut to Nordic areas by the Norwegian Meteorological Institute (api.met.no, CC BY 4.0), with coastlines drawn in. Each pass shows the strip the satellite saw &ndash; the rest of the area is blank. About a dozen passes a day, kept for 2 days. Much sharper than Meteosat in the far north.</dd>
+        <dt>Products</dt>
+        <dd><b>GeoColour</b>: natural-looking colour by day; at night the infrared image, with low cloud and fog in blue and city lights from a fixed background. The best all-round view. <b>True colour</b>: as the eye sees it (daylight only). <b>Infrared 10.5 / 10.8 &micro;m</b>: cloud-top temperature, day and night &ndash; the whiter, the colder and higher the cloud. <b>Visible 0.6 &micro;m</b>: reflected sunlight (daylight only; the winter Arctic stays dark). <b>Infrared + lightning</b>: MTG's Lightning Imager's flash area of the last minutes over the infrared image. <b>Cloud type / cloud phase</b>: colours separate low, medium and high cloud and ice from water clouds (daylight). <b>Fog / low cloud</b>: low stratus and fog stand out (at night they show bluish-white). <b>Snow</b>: snow and ice in red against cloud (daylight). <b>Airmass</b>: air masses and jet streams &ndash; red/orange is dry, descending stratospheric air (behind cold fronts, near deepening lows), green is warm moist tropical air, blue/violet cold polar air, white thick high cloud. <b>Water vapour 6.2 &micro;m</b>: moisture in the middle and upper troposphere &ndash; dark is dry. <b>Natural colour</b>: daylight RGB where ice cloud and snow look cyan, water cloud white. <b>Convection</b>: strong updrafts show yellow. <b>Day microphysics</b>: cloud particle sizes (daylight). MET Norway: <b>colour composite</b> (AVHRR channels 1, 2 and 4: daylight colour, infrared at night), <b>infrared</b> (channel 4, 10.8 &micro;m) and <b>near-infrared</b> (channel 2, daylight only).</dd>
+        <dt>Area</dt>
+        <dd>EUMETSAT images are drawn in the European equal-area projection (ETRS89-LAEA, EPSG:3035), so Northern Europe keeps its shape. Pick a preset area or <b>Around a point</b>: a box of the chosen size centred on the given latitude and longitude, marked with a red cross. Coastlines, borders and a 10&deg; lat/lon grid can be drawn on top.</dd>
+        <dt>Time and loop</dt>
+        <dd>Pick a date and time (UTC): the image at or before it is shown (times snap to the product's 10- or 15-minute steps). Previous / Next step one image; Latest jumps to the newest. <b>Play</b> loads the images of the chosen period, ending at the shown time, and loops them (up to about 40 frames: every image for 3 hours, fewer for longer periods); Pause stops it, and Previous / Next or the slider step through it frame by frame; changing the product, area or time ends the loop. Click the image to open it full screen in a larger size in its own window (Esc closes it).</dd>
       </dl>
     </dialog>
   </div>
@@ -22039,6 +22170,528 @@
     });
   }
 
+  // --- Satellite tab: Meteosat images from EUMETSAT's EUMETView WMS (no key, CORS-open; checked
+  // 2026-12-03: GetMap honours TIME back to 2020, ~1 s per image, nearest-time matching within a
+  // step, and a time outside a layer's range answers with an XML ServiceException), drawn in
+  // ETRS89-LAEA (EPSG:3035, WMS 1.1.1 so the BBOX is easting,northing) with EUMETView's own
+  // coastline / border / graticule layers on top. And MET Norway's polar-orbiter passes
+  // (api.met.no polarsatellite 1.1: ready-made 850 px PNGs of 8 Nordic areas, the last ~2 days,
+  // listed in available.json; CORS-open). Each EUMETView layer has a small per-layer
+  // GetCapabilities (/geoserver/<workspace>/<layer>/ows, ~6 kB) whose time dimension gives the
+  // layer's first / newest time and step.
+  const SAT_WMS_URL = "https://view.eumetsat.int/geoserver/wms";
+  const SAT_EUM_BASE = "https://view.eumetsat.int/geoserver";
+  const SAT_METNO_URL = "https://api.met.no/weatherapi/polarsatellite/1.1";
+  const SAT_IMG_WIDTH = 1000; // px of the readout image (full screen asks for the screen's size)
+  const SAT_MAX_FRAMES = 40; // a loop's most images (~50-100 kB each)
+  const SAT_FRAME_MS = 450;
+  const SAT_CAPS_MS = 3 * 60000; // how long a layer's time range is trusted
+  const SAT_METNO_LIST_MS = 5 * 60000;
+  // layers: EUMETView layer(s), drawn in order - the first one's time dimension counts; step: its
+  // minutes between images (the capabilities' own period wins).
+  const SAT_PRODUCTS = [
+    { key: "mtg_geocolour", group: "MTG – every 10 min", label: "GeoColour", layers: ["mtg_fd:rgb_geocolour"], step: 10 },
+    { key: "mtg_ir", group: "MTG – every 10 min", label: "Infrared 10.5 µm", layers: ["mtg_fd:ir105_hrfi"], step: 10 },
+    { key: "mtg_li", group: "MTG – every 10 min", label: "Infrared + lightning", layers: ["mtg_fd:ir105_hrfi", "mtg_fd:li_afa"], step: 10 },
+    { key: "mtg_vis", group: "MTG – every 10 min", label: "Visible 0.6 µm (daylight)", layers: ["mtg_fd:vis06_hrfi"], step: 10 },
+    { key: "mtg_true", group: "MTG – every 10 min", label: "True colour (daylight)", layers: ["mtg_fd:rgb_truecolour"], step: 10 },
+    { key: "mtg_cloudtype", group: "MTG – every 10 min", label: "Cloud type", layers: ["mtg_fd:rgb_cloudtype"], step: 10 },
+    { key: "mtg_cloudphase", group: "MTG – every 10 min", label: "Cloud phase", layers: ["mtg_fd:rgb_cloudphase"], step: 10 },
+    { key: "mtg_fog", group: "MTG – every 10 min", label: "Fog / low cloud", layers: ["mtg_fd:rgb_fog"], step: 10 },
+    { key: "mtg_snow", group: "MTG – every 10 min", label: "Snow", layers: ["mtg_fd:rgb_snow"], step: 10 },
+    { key: "msg_airmass", group: "MSG – every 15 min", label: "Airmass", layers: ["msg_fes:rgb_airmass"], step: 15 },
+    { key: "msg_wv", group: "MSG – every 15 min", label: "Water vapour 6.2 µm", layers: ["msg_fes:wv062"], step: 15 },
+    { key: "msg_ir", group: "MSG – every 15 min", label: "Infrared 10.8 µm", layers: ["msg_fes:ir108"], step: 15 },
+    { key: "msg_vis", group: "MSG – every 15 min", label: "Visible 0.6 µm (daylight)", layers: ["msg_fes:vis006"], step: 15 },
+    { key: "msg_natural", group: "MSG – every 15 min", label: "Natural colour (daylight)", layers: ["msg_fes:rgb_naturalenhncd"], step: 15 },
+    { key: "msg_convection", group: "MSG – every 15 min", label: "Convection (daylight)", layers: ["msg_fes:rgb_convection"], step: 15 },
+    { key: "msg_micro", group: "MSG – every 15 min", label: "Day microphysics (daylight)", layers: ["msg_fes:rgb_microphysics"], step: 15 },
+    { key: "msg_fog", group: "MSG – every 15 min", label: "Fog / low cloud", layers: ["msg_fes:rgb_fog"], step: 15 },
+  ];
+  // Preset areas: centre and size (km) in the LAEA plane.
+  const SAT_AREAS = [
+    { key: "neu", label: "Northern Europe", lat: 62, lon: 12, w: 3200, h: 2700 },
+    { key: "nsea", label: "North Sea", lat: 56.5, lon: 3, w: 1200, h: 1100 },
+    { key: "norw", label: "Norwegian & Barents Sea", lat: 70, lon: 18, w: 2600, h: 1800 },
+    { key: "baltic", label: "Baltic Sea", lat: 59, lon: 20, w: 1400, h: 1400 },
+    { key: "uk", label: "British Isles", lat: 54.5, lon: -4, w: 1300, h: 1300 },
+    { key: "natl", label: "North Atlantic & Europe", lat: 55, lon: -8, w: 6500, h: 4800 },
+    { key: "point", label: "Around a point…" },
+  ];
+  // MET Norway's area codes, named from the images' own titles.
+  const SAT_METNO_AREAS = [
+    ["ns", "South Norway & North Sea"], ["nm", "Mid-Norway"], ["nr", "North Norway"], ["ne", "Northern Europe"],
+    ["is", "North Atlantic"], ["sf", "Svalbard"], ["sv", "Arctic Ocean (Barents)"], ["npol", "North Pole"],
+  ];
+  const SAT_METNO_CHANNELS = [
+    ["rgb", "Colour composite"], ["ch4", "Infrared 10.8 µm"], ["ch2", "Near-infrared (daylight)"],
+  ];
+
+  const sat = { t: null, seq: 0, busy: 0, imgUrl: null, fullSrc: null, shown: false, anim: null, metno: null, metnoAt: 0 };
+  const satCaps = new Map(); // layer -> { at, start, end, step (ms) }
+
+  // ETRS89-LAEA (EPSG:3035) forward, ellipsoidal (EPSG Guidance Note 7-2): [easting, northing] m.
+  function satLaea(lat, lon) {
+    const a = 6378137, e2 = 0.0066943800229, e = Math.sqrt(e2), rad = Math.PI / 180;
+    const q = (phi) => {
+      const s = Math.sin(phi);
+      return (1 - e2) * (s / (1 - e2 * s * s) - (1 / (2 * e)) * Math.log((1 - e * s) / (1 + e * s)));
+    };
+    const qP = q(Math.PI / 2), phi0 = 52 * rad;
+    const b0 = Math.asin(q(phi0) / qP), b = Math.asin(Math.max(-1, Math.min(1, q(lat * rad) / qP)));
+    const Rq = a * Math.sqrt(qP / 2);
+    const D = (a * Math.cos(phi0)) / Math.sqrt(1 - e2 * Math.sin(phi0) ** 2) / (Rq * Math.cos(b0));
+    const dl = (lon - 10) * rad;
+    const B = Rq * Math.sqrt(2 / (1 + Math.sin(b0) * Math.sin(b) + Math.cos(b0) * Math.cos(b) * Math.cos(dl)));
+    return [4321000 + B * D * Math.cos(b) * Math.sin(dl), 3210000 + (B / D) * (Math.cos(b0) * Math.sin(b) - Math.sin(b0) * Math.cos(b) * Math.cos(dl))];
+  }
+
+  const satSource = () => document.getElementById("satSource").value;
+  const satProduct = () => SAT_PRODUCTS.find((p) => p.key === document.getElementById("satProduct").value) || SAT_PRODUCTS[0];
+  const satFmt = (t) => new Date(t).toISOString().slice(0, 16).replace("T", " ");
+
+  function satBusy(on) {
+    sat.busy = Math.max(0, sat.busy + (on ? 1 : -1));
+    document.getElementById("satLoading").hidden = sat.busy === 0;
+  }
+  function satError(message) {
+    document.getElementById("satStatusError").textContent = message || "";
+  }
+
+  // The picked area as { bbox: [minE, minN, maxE, maxN], aspect (w/h), label, point }; throws on
+  // a bad point.
+  function satBox() {
+    const key = document.getElementById("satArea").value;
+    let area = SAT_AREAS.find((a) => a.key === key) || SAT_AREAS[0], label = area.label, point = false;
+    if (key === "point") {
+      const lat = parseFloat(document.getElementById("satLat").value), lon = parseFloat(document.getElementById("satLon").value);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 85 || Math.abs(lon) > 180) {
+        throw new Error("Enter the point's latitude (−85 to 85) and longitude (−180 to 180) in decimal degrees.");
+      }
+      const size = parseFloat(document.getElementById("satSize").value);
+      area = { lat, lon, w: size, h: size * 0.8 };
+      label = `${size} km around ${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
+      point = true;
+    }
+    const [x, y] = satLaea(area.lat, area.lon), hw = (area.w * 1000) / 2, hh = (area.h * 1000) / 2;
+    return { bbox: [x - hw, y - hh, x + hw, y + hh], aspect: area.w / area.h, label, point };
+  }
+
+  function satWmsUrl(product, t, width, box) {
+    const layers = [...product.layers];
+    if (document.getElementById("satCoast").checked) layers.push("backgrounds:ne_10m_coastline", "backgrounds:ne_boundary_lines_land");
+    if (document.getElementById("satGrid").checked) layers.push("backgrounds:graticules-light");
+    const height = Math.round(width / box.aspect);
+    return `${SAT_WMS_URL}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${encodeURIComponent(layers.join(","))}&STYLES=` +
+      `&SRS=EPSG:3035&BBOX=${box.bbox.map((v) => Math.round(v)).join(",")}&WIDTH=${width}&HEIGHT=${height}` +
+      `&FORMAT=image/jpeg&TIME=${new Date(t).toISOString().slice(0, 19)}Z`;
+  }
+
+  // A layer's time range from its own capabilities: { start, end, step } (ms).
+  async function satLayerTimes(product, fresh = false) {
+    const layer = product.layers[0], hit = satCaps.get(layer);
+    if (hit && !fresh && Date.now() - hit.at < SAT_CAPS_MS) return hit;
+    const [ws, name] = layer.split(":");
+    let res;
+    try {
+      res = await fetchWithTimeout(`${SAT_EUM_BASE}/${ws}/${name}/ows?service=WMS&version=1.3.0&request=GetCapabilities`, 30000);
+    } catch {
+      throw new Error("EUMETView couldn't be reached. Please try again.");
+    }
+    if (!res.ok) throw new Error(`EUMETView answered ${res.status}. Please try again later.`);
+    const m = (await res.text()).match(/<Dimension name="time"[^>]*>([^<]+)</);
+    if (!m) throw new Error("EUMETView didn't say which times it has for this product.");
+    const text = m[1].trim();
+    let start, end, step = product.step * 60000;
+    if (/^[^,]+\/[^,]+\/P/.test(text)) {
+      const [s, e, p] = text.split("/");
+      start = Date.parse(s); end = Date.parse(e);
+      const pm = p.match(/^PT(?:(\d+)H)?(?:(\d+)M)?$/);
+      if (pm && (pm[1] || pm[2])) step = ((+pm[1] || 0) * 60 + (+pm[2] || 0)) * 60000;
+    } else {
+      const list = text.split(",");
+      start = Date.parse(list[0].split("/")[0]); end = Date.parse(list[list.length - 1].split("/").pop());
+    }
+    if (!Number.isFinite(start) || !Number.isFinite(end)) throw new Error("EUMETView's time list couldn't be read.");
+    const times = { at: Date.now(), start, end, step };
+    satCaps.set(layer, times);
+    return times;
+  }
+
+  // An image as a blob URL; EUMETView answers a time it lacks with XML, not an image.
+  async function satFetchImage(url, who) {
+    let res;
+    try {
+      res = await fetchWithTimeout(url, 45000);
+    } catch {
+      throw new Error(`${who} didn't answer. Please try again.`);
+    }
+    if (!res.ok) throw new Error(`${who} answered ${res.status}. Please try again later.`);
+    if (!(res.headers.get("content-type") || "").startsWith("image/")) {
+      const text = await res.text();
+      throw new Error(/InvalidDimensionValue|nearest/i.test(text) ? `${who} has no image for this time.` : `${who} couldn't draw this image.`);
+    }
+    return URL.createObjectURL(await res.blob());
+  }
+
+  function satSetImage(url, caption, method, marker) {
+    if (sat.imgUrl && sat.imgUrl !== url && !(sat.anim && sat.anim.frames.includes(sat.imgUrl))) URL.revokeObjectURL(sat.imgUrl);
+    sat.imgUrl = url;
+    document.getElementById("satImg").src = url;
+    document.getElementById("satImg").alt = caption;
+    document.getElementById("satFrame").hidden = false;
+    document.getElementById("satMarker").hidden = !marker;
+    document.getElementById("satCaption").textContent = caption;
+    document.getElementById("satMethod").textContent = method;
+    sat.shown = true;
+  }
+
+  // EUMETSAT: shows the image at or before t (clamped to the product's range).
+  async function satShowEum(t, { fresh = false } = {}) {
+    const seq = ++sat.seq, product = satProduct();
+    satError("");
+    let box;
+    try { box = satBox(); } catch (e) { satError(e.message); return; }
+    satBusy(true);
+    try {
+      const times = await satLayerTimes(product, fresh);
+      if (seq !== sat.seq) return;
+      let note = "";
+      if (t == null || t > times.end) t = times.end;
+      if (t < times.start) { t = times.start; note = `This product starts on ${satFmt(times.start)} UTC – showing its first image.`; }
+      t = times.start + Math.floor((t - times.start) / times.step) * times.step;
+      sat.t = t;
+      satSyncTimeInputs(t);
+      const url = await satFetchImage(satWmsUrl(product, t, SAT_IMG_WIDTH, box), "EUMETView");
+      if (seq !== sat.seq) { URL.revokeObjectURL(url); return; }
+      const sensor = product.layers[0].startsWith("mtg") ? "MTG" : "MSG";
+      satSetImage(url, `${sensor} ${product.label} · ${satFmt(t)} UTC · ${box.label}`,
+        `© EUMETSAT · EUMETView ${product.layers.join(" + ")} · an image every ${times.step / 60000} min, newest ${satFmt(times.end)} UTC`, box.point);
+      satError(note);
+    } catch (e) {
+      if (seq === sat.seq) satError(e.message);
+    } finally {
+      satBusy(false);
+    }
+  }
+
+  function satSyncTimeInputs(t) {
+    const iso = new Date(t).toISOString();
+    document.getElementById("satDate").value = iso.slice(0, 10);
+    document.getElementById("satTime").value = iso.slice(11, 16);
+  }
+
+  // MET Norway: every pass of the last ~2 days, [{ area, channel, time (ms), uri }].
+  async function satMetnoList(fresh = false) {
+    if (sat.metno && !fresh && Date.now() - sat.metnoAt < SAT_METNO_LIST_MS) return sat.metno;
+    let res;
+    try {
+      res = await fetchWithTimeout(`${SAT_METNO_URL}/available.json`, 45000);
+    } catch {
+      throw new Error("MET Norway's satellite service couldn't be reached. Please try again.");
+    }
+    if (!res.ok) throw new Error(`MET Norway answered ${res.status}. Please try again later.`);
+    const list = (await res.json()).map((x) => ({ area: x.params.area, channel: x.params.channel, time: Date.parse(x.params.time), uri: x.uri }));
+    sat.metno = list.filter((x) => Number.isFinite(x.time) && x.uri);
+    sat.metnoAt = Date.now();
+    return sat.metno;
+  }
+
+  // Fills the Pass menu (newest first) for the picked area and channel, keeping the picked pass.
+  async function satFillPasses(fresh = false) {
+    const list = await satMetnoList(fresh);
+    const area = document.getElementById("satArea").value, channel = document.getElementById("satProduct").value;
+    const select = document.getElementById("satPass"), keep = select.value;
+    const passes = list.filter((x) => x.area === area && x.channel === channel).sort((a, b) => b.time - a.time);
+    select.textContent = "";
+    passes.forEach((p) => select.add(new Option(`${satFmt(p.time)} UTC`, p.uri)));
+    if (passes.some((p) => p.uri === keep)) select.value = keep;
+    return passes;
+  }
+
+  async function satShowMetno({ fresh = false, step = 0 } = {}) {
+    const seq = ++sat.seq;
+    satError("");
+    satBusy(true);
+    try {
+      const passes = await satFillPasses(fresh);
+      if (seq !== sat.seq) return;
+      if (!passes.length) { satError("MET Norway has no passes for this area and channel just now."); return; }
+      const select = document.getElementById("satPass");
+      let i = Math.max(0, select.selectedIndex);
+      if (fresh) i = 0;
+      // (The menu is newest first: Previous = further down.)
+      if (step) {
+        const j = i - step;
+        if (j < 0) { satError("No later pass yet."); return; }
+        if (j >= passes.length) { satError("No earlier pass – MET Norway keeps about 2 days."); return; }
+        i = j;
+      }
+      select.selectedIndex = i;
+      const pass = passes[i];
+      const url = await satFetchImage(pass.uri, "MET Norway");
+      if (seq !== sat.seq) { URL.revokeObjectURL(url); return; }
+      const area = SAT_METNO_AREAS.find(([k]) => k === pass.area), channel = SAT_METNO_CHANNELS.find(([k]) => k === pass.channel);
+      sat.fullSrc = pass.uri;
+      satSetImage(url, `${channel ? channel[1] : pass.channel} · ${satFmt(pass.time)} UTC · ${area ? area[1] : pass.area}`,
+        `MET Norway polar satellite images (Metop / NOAA AVHRR), CC BY 4.0 · ${passes.length} passes in the last ~2 days · the image's own title gives Norwegian local time`, false);
+    } catch (e) {
+      if (seq === sat.seq) satError(e.message);
+    } finally {
+      satBusy(false);
+    }
+  }
+
+  // --- The loop (EUMETSAT only): the period's images, loaded 4 at a time, then cycled.
+  function satAnimButton() {
+    const a = sat.anim;
+    document.getElementById("satPlay").innerHTML = a && a.timer ? "&#10074;&#10074; Pause" : "&#9654; Play";
+  }
+
+  function satStopAnim() {
+    const a = sat.anim;
+    if (!a) return;
+    clearTimeout(a.timer);
+    sat.anim = null;
+    a.frames.forEach((u) => { if (u && u !== sat.imgUrl) URL.revokeObjectURL(u); });
+    document.getElementById("satAnim").hidden = true;
+    satAnimButton();
+  }
+
+  function satShowFrame(i) {
+    const a = sat.anim;
+    if (!a || !a.frames[i]) return;
+    a.i = i;
+    sat.t = a.times[i];
+    satSyncTimeInputs(sat.t);
+    document.getElementById("satSlider").value = i;
+    document.getElementById("satFrameLabel").textContent = `${i + 1} / ${a.times.length}`;
+    satSetImage(a.frames[i], `${a.caption} · ${satFmt(a.times[i])} UTC · ${a.label}`, a.method, a.point);
+  }
+
+  function satTick() {
+    const a = sat.anim;
+    if (!a) return;
+    let i = a.i;
+    for (let k = 0; k < a.times.length; k++) { i = (i + 1) % a.times.length; if (a.frames[i]) break; }
+    satShowFrame(i);
+    a.timer = setTimeout(satTick, i === a.times.length - 1 ? SAT_FRAME_MS * 4 : SAT_FRAME_MS);
+  }
+
+  async function satPlay() {
+    const a = sat.anim;
+    if (a && a.loaded) {
+      // Pause / resume the loaded loop.
+      if (a.timer) { clearTimeout(a.timer); a.timer = null; } else satTick();
+      satAnimButton();
+      return;
+    }
+    if (a) return; // (still loading)
+    const product = satProduct();
+    let box;
+    try { box = satBox(); } catch (e) { satError(e.message); return; }
+    satError("");
+    const seq = ++sat.seq;
+    satBusy(true);
+    try {
+      const times = await satLayerTimes(product);
+      if (seq !== sat.seq) return;
+      const end = sat.t == null ? times.end : sat.t;
+      const span = parseFloat(document.getElementById("satLoop").value) * 3600000;
+      let frameStep = times.step;
+      while (span / frameStep + 1 > SAT_MAX_FRAMES) frameStep += times.step;
+      const list = [];
+      for (let t = end - Math.floor(span / frameStep) * frameStep; t <= end; t += frameStep) if (t >= times.start) list.push(t);
+      const sensor = product.layers[0].startsWith("mtg") ? "MTG" : "MSG";
+      const anim = {
+        times: list, frames: new Array(list.length).fill(null), i: list.length - 1, timer: null, loaded: false, point: box.point, label: box.label,
+        caption: `${sensor} ${product.label}`,
+        method: `© EUMETSAT · EUMETView ${product.layers.join(" + ")} · loop of ${list.length} images, every ${frameStep / 60000} min`,
+      };
+      sat.anim = anim;
+      const slider = document.getElementById("satSlider");
+      slider.max = list.length - 1;
+      slider.value = list.length - 1;
+      document.getElementById("satAnim").hidden = false;
+      document.getElementById("satPlay").textContent = "Loading…";
+      let next = 0, done = 0;
+      const label = document.getElementById("satFrameLabel");
+      label.textContent = `Loading 0 / ${list.length}`;
+      const worker = async () => {
+        while (next < list.length && sat.anim === anim) {
+          const k = next++;
+          try { anim.frames[k] = await satFetchImage(satWmsUrl(product, list[k], SAT_IMG_WIDTH, box), "EUMETView"); } catch { /* (a gap: skipped) */ }
+          done++;
+          if (sat.anim === anim) label.textContent = `Loading ${done} / ${list.length}`;
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      if (sat.anim !== anim) { anim.frames.forEach((u) => u && URL.revokeObjectURL(u)); return; }
+      const got = anim.frames.filter(Boolean).length;
+      if (!got) { satStopAnim(); satError("EUMETView had none of the loop's images."); return; }
+      if (got < list.length) satError(`${list.length - got} of the loop's ${list.length} images are missing (gaps in EUMETView's archive).`);
+      anim.loaded = true;
+      anim.i = -1;
+      satTick();
+      satAnimButton();
+    } catch (e) {
+      if (seq === sat.seq) { satStopAnim(); satError(e.message); }
+    } finally {
+      satBusy(false);
+    }
+  }
+
+  // The shown image in a window of its own, filling the screen: EUMETSAT's drawn afresh at the
+  // screen's size, MET Norway's as it is. One window, reused; Esc closes it.
+  function satOpenFull() {
+    if (!sat.shown) return;
+    const caption = document.getElementById("satCaption").textContent;
+    let src, credit;
+    if (satSource() === "eum") {
+      let box;
+      try { box = satBox(); } catch { return; }
+      const W = screen.availWidth || 1280, H = (screen.availHeight || 800) - 30;
+      const width = Math.min(3000, Math.round(W / H > box.aspect ? H * box.aspect : W));
+      src = satWmsUrl(satProduct(), sat.t, width, box);
+      credit = "© EUMETSAT";
+    } else {
+      src = sat.fullSrc;
+      credit = "MET Norway, CC BY 4.0";
+    }
+    if (!src) return;
+    const w = screen.availWidth || 1280, h = screen.availHeight || 800;
+    const win = window.open("", "geocalcSatelliteFull", `width=${w},height=${h},left=0,top=0`);
+    if (!win) { satError("The image window was blocked. Please allow pop-ups and try again."); return; }
+    try { win.moveTo(0, 0); win.resizeTo(w, h); } catch {}
+    win.document.open();
+    win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeXml(caption)}</title><style>` +
+      "html,body{margin:0;height:100%;background:#1b1f24;color:#e8eaed;font:13px -apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}" +
+      ".bar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#111417}" +
+      ".bar span{opacity:.75}.bar button{margin-left:12px;font:600 12px inherit;padding:3px 10px;border:1px solid #555;border-radius:4px;background:#2a2f36;color:#e8eaed;cursor:pointer}" +
+      "img{display:block;width:100%;height:calc(100% - 30px);object-fit:contain}" +
+      `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b><span>${escapeXml(credit)} · Esc closes` +
+      '<button type="button" onclick="window.close()">Close</button></span></div>' +
+      `<img src="${escapeXml(src)}" alt="${escapeXml(caption)}">` +
+      '<script>document.addEventListener("keydown",function(e){if(e.key==="Escape")window.close();});<\/script></body></html>');
+    win.document.close();
+    win.focus();
+  }
+
+  // Fills the Product and Area menus for the picked source and shows its fields.
+  function satFillMenus() {
+    const eum = satSource() === "eum";
+    const product = document.getElementById("satProduct"), area = document.getElementById("satArea");
+    product.textContent = "";
+    area.textContent = "";
+    if (eum) {
+      const groups = {};
+      SAT_PRODUCTS.forEach((p) => {
+        if (!groups[p.group]) { groups[p.group] = document.createElement("optgroup"); groups[p.group].label = p.group; product.appendChild(groups[p.group]); }
+        groups[p.group].appendChild(new Option(p.label, p.key));
+      });
+      SAT_AREAS.forEach((a) => area.add(new Option(a.label, a.key)));
+    } else {
+      SAT_METNO_CHANNELS.forEach(([k, l]) => product.add(new Option(l, k)));
+      SAT_METNO_AREAS.forEach(([k, l]) => area.add(new Option(l, k)));
+    }
+    document.getElementById("satProductLabel").textContent = eum ? "Product" : "Channel";
+    document.querySelectorAll('[data-tab-panel="satellite"] .sat-eum').forEach((el) => { el.hidden = !eum; });
+    document.querySelectorAll('[data-tab-panel="satellite"] .sat-metno').forEach((el) => { el.hidden = eum; });
+    satSyncPointRow();
+  }
+
+  function satSyncPointRow() {
+    document.getElementById("satPointRow").hidden = !(satSource() === "eum" && document.getElementById("satArea").value === "point");
+  }
+
+  // Redraws the current image (time kept) after a menu or field change.
+  function satReload() {
+    satStopAnim();
+    if (satSource() === "eum") satShowEum(sat.t);
+    else satShowMetno();
+  }
+
+  function satStep(dir) {
+    const a = sat.anim;
+    if (a && a.loaded) {
+      // In a loop: step its frames (and pause).
+      clearTimeout(a.timer); a.timer = null; satAnimButton();
+      let i = a.i;
+      for (let k = 0; k < a.times.length; k++) { i += dir; if (i < 0 || i >= a.times.length || a.frames[i]) break; }
+      if (i >= 0 && i < a.times.length) satShowFrame(i);
+      return;
+    }
+    satStopAnim();
+    if (satSource() !== "eum") { satShowMetno({ step: dir }); return; }
+    if (sat.t == null) { satShowEum(null, { fresh: true }); return; }
+    const times = satCaps.get(satProduct().layers[0]);
+    const stepMs = times ? times.step : satProduct().step * 60000;
+    const t = sat.t + dir * stepMs;
+    if (times && t < times.start) { satError("No earlier image for this product."); return; }
+    if (times && t > times.end) {
+      // Maybe a newer image has come in since.
+      satLayerTimes(satProduct(), true).then((fresh) => {
+        if (t > fresh.end) satError("No later image yet – new ones appear about 20–25 minutes after their time.");
+        else satShowEum(t);
+      }).catch((e) => satError(e.message));
+      return;
+    }
+    satShowEum(t);
+  }
+
+  function initSatelliteTab() {
+    satFillMenus();
+    document.getElementById("satDate").max = new Date().toISOString().slice(0, 10);
+    document.getElementById("satSource").addEventListener("change", () => {
+      satStopAnim();
+      satFillMenus();
+      if (satSource() === "eum") satShowEum(sat.t);
+      else satShowMetno({ fresh: true });
+    });
+    document.getElementById("satProduct").addEventListener("change", satReload);
+    document.getElementById("satArea").addEventListener("change", () => { satSyncPointRow(); satReload(); });
+    ["satLat", "satLon", "satSize", "satCoast", "satGrid"].forEach((id) => document.getElementById(id).addEventListener("change", satReload));
+    document.getElementById("satLoop").addEventListener("change", satStopAnim);
+    const onTime = () => {
+      const d = document.getElementById("satDate").value, tm = document.getElementById("satTime").value || "00:00";
+      if (!d) return;
+      const t = Date.parse(`${d}T${tm}:00Z`);
+      if (Number.isFinite(t)) { satStopAnim(); satShowEum(t); }
+    };
+    document.getElementById("satDate").addEventListener("change", onTime);
+    document.getElementById("satTime").addEventListener("change", onTime);
+    document.getElementById("satPass").addEventListener("change", () => satShowMetno());
+    document.getElementById("satPrev").addEventListener("click", () => satStep(-1));
+    document.getElementById("satNext").addEventListener("click", () => satStep(1));
+    document.getElementById("satLatest").addEventListener("click", () => {
+      satStopAnim();
+      if (satSource() === "eum") satShowEum(null, { fresh: true });
+      else satShowMetno({ fresh: true });
+    });
+    document.getElementById("satPlay").addEventListener("click", satPlay);
+    document.getElementById("satSlider").addEventListener("input", (e) => {
+      const a = sat.anim;
+      if (!a || !a.loaded) return;
+      clearTimeout(a.timer); a.timer = null; satAnimButton();
+      let i = +e.target.value;
+      // (A missing frame: the nearest earlier one.)
+      while (i > 0 && !a.frames[i]) i--;
+      satShowFrame(i);
+    });
+    document.getElementById("satImg").addEventListener("click", satOpenFull);
+    const help = document.getElementById("satHelpDialog");
+    document.getElementById("satHelpBtn").addEventListener("click", () => help.showModal());
+    document.getElementById("satHelpCloseBtn").addEventListener("click", () => help.close());
+    help.addEventListener("click", (e) => {
+      const r = help.getBoundingClientRect();
+      if (e.target === help && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) help.close();
+    });
+    // The newest image loads when the tab is first opened.
+    document.querySelector('.tab-btn[data-tab="satellite"]').addEventListener("click", () => {
+      if (!sat.shown && !sat.busy) satShowEum(null, { fresh: true });
+    });
+  }
+
   function switchTab(tabName) {
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       const active = btn.dataset.tab === tabName;
@@ -22223,6 +22876,7 @@
     initWeatherTab();
     initForecastTab();
     initSynopticTab();
+    initSatelliteTab();
     initSeasonSelect(OCEAN_TAB);
     initModelSelect(OCEAN_TAB);
     initParameterSelect(OCEAN_TAB);
