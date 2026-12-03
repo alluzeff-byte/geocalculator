@@ -2700,6 +2700,7 @@
           <select class="field-input dd-input" id="satSource">
             <option value="eum" selected>EUMETSAT Meteosat (2020&ndash;now)</option>
             <option value="metno">MET Norway polar (2 days)</option>
+            <option value="radar">Met Office rain radar (UK, 2 years)</option>
           </select>
         </div>
         <div class="field-row">
@@ -2784,13 +2785,13 @@
       </div>
       <dl class="tides-help-body">
         <dt>Sources</dt>
-        <dd><b>EUMETSAT &ndash; Meteosat</b>: images from the European geostationary weather satellites, read from EUMETSAT's EUMETView map service (view.eumetsat.int, no key; &copy; EUMETSAT). <b>MTG</b> (Meteosat Third Generation, Meteosat-12 at 0&deg;) gives a new full-disk image every 10 minutes, from September 2024 (some products later); <b>MSG</b> (Meteosat Second Generation) every 15 minutes, from September 2020. New images appear about 20&ndash;25 minutes after their time. Meteosat sees Northern Europe at a low angle, so towards the Arctic (beyond about 70&deg;N) clouds look smeared and positions shift slightly; north of about 78&deg;N there is little to see. <b>Metop ASCAT ocean winds</b> come from the same EUMETView service: wind vectors measured by the scatterometers on the polar-orbiting satellites Metop-B and Metop-C, from May 2022, about 10 hours behind real time. <b>MET Norway &ndash; polar passes</b>: images from the polar-orbiting satellites Metop and NOAA (AVHRR instrument, about 1 km detail), received and cut to Nordic areas by the Norwegian Meteorological Institute (api.met.no, CC BY 4.0), with coastlines drawn in. Each pass shows the strip the satellite saw &ndash; the rest of the area is blank. About a dozen passes a day, kept for 2 days. Much sharper than Meteosat in the far north.</dd>
+        <dd><b>EUMETSAT &ndash; Meteosat</b>: images from the European geostationary weather satellites, read from EUMETSAT's EUMETView map service (view.eumetsat.int, no key; &copy; EUMETSAT). <b>MTG</b> (Meteosat Third Generation, Meteosat-12 at 0&deg;) gives a new full-disk image every 10 minutes, from September 2024 (some products later); <b>MSG</b> (Meteosat Second Generation) every 15 minutes, from September 2020. New images appear about 20&ndash;25 minutes after their time. Meteosat sees Northern Europe at a low angle, so towards the Arctic (beyond about 70&deg;N) clouds look smeared and positions shift slightly; north of about 78&deg;N there is little to see. <b>Metop ASCAT ocean winds</b> come from the same EUMETView service: wind vectors measured by the scatterometers on the polar-orbiting satellites Metop-B and Metop-C, from May 2022, about 10 hours behind real time. <b>MET Norway &ndash; polar passes</b>: images from the polar-orbiting satellites Metop and NOAA (AVHRR instrument, about 1 km detail), received and cut to Nordic areas by the Norwegian Meteorological Institute (api.met.no, CC BY 4.0), with coastlines drawn in. Each pass shows the strip the satellite saw &ndash; the rest of the area is blank. About a dozen passes a day, kept for 2 days. Much sharper than Meteosat in the far north. <b>Met Office rain radar</b>: the UK and Irish weather radar network's composite of rain rate (rain, drizzle, snow and hail falling), 1&nbsp;km cells, a picture every 15 minutes, from the Met Office's open data on Amazon Web Services (no key; British Crown copyright, the Met Office, CC BY-SA 4.0), about 20 minutes after its time and kept for 2 years. The files are HDF5, read in the browser with NIST's jsfive library (loaded from jsDelivr when first needed) and redrawn here in the tab's map projection; each picture is 130&ndash;360&nbsp;kB.</dd>
         <dt>Products</dt>
-        <dd><b>GeoColour</b>: natural-looking colour by day; at night the infrared image, with low cloud and fog in blue and city lights from a fixed background. The best all-round view. <b>True colour</b>: as the eye sees it (daylight only). <b>Infrared 10.5 / 10.8 &micro;m</b>: cloud-top temperature, day and night &ndash; the whiter, the colder and higher the cloud. <b>Visible 0.6 &micro;m</b>: reflected sunlight (daylight only; the winter Arctic stays dark). <b>Infrared + lightning</b>: MTG's Lightning Imager's flash area of the last minutes over the infrared image. <b>Cloud type / cloud phase</b>: colours separate low, medium and high cloud and ice from water clouds (daylight). <b>Fog / low cloud</b>: low stratus and fog stand out (at night they show bluish-white). <b>Snow</b>: snow and ice in red against cloud (daylight). <b>Airmass</b>: air masses and jet streams &ndash; red/orange is dry, descending stratospheric air (behind cold fronts, near deepening lows), green is warm moist tropical air, blue/violet cold polar air, white thick high cloud. <b>Water vapour 6.2 &micro;m</b>: moisture in the middle and upper troposphere &ndash; dark is dry. <b>Natural colour</b>: daylight RGB where ice cloud and snow look cyan, water cloud white. <b>Convection</b>: strong updrafts show yellow. <b>Day microphysics</b>: cloud particle sizes (daylight). <b>ASCAT ocean winds</b>: the wind 10&nbsp;m above the sea in 12.5&nbsp;km cells, as arrows pointing where the wind blows to, coloured by speed (the scale under the image, m/s; from about 24&nbsp;m/s, orange to red, gale to storm force). Each Metop sees two strips about 550&nbsp;km wide on either side of its track, with a gap beneath it; all passes of both satellites in the 12 hours up to the chosen time are drawn, the newest on top, over the infrared image at that time. Over Northern Europe the passes come mostly between about 08 and 12 UTC and between 18 and 22 UTC, so the morning or evening passes are always included. Over land and sea ice there are no winds. The time steps by one orbit (about 100 minutes). MET Norway: <b>colour composite</b> (AVHRR channels 1, 2 and 4: daylight colour, infrared at night), <b>infrared</b> (channel 4, 10.8 &micro;m) and <b>near-infrared</b> (channel 2, daylight only).</dd>
+        <dd><b>GeoColour</b>: natural-looking colour by day; at night the infrared image, with low cloud and fog in blue and city lights from a fixed background. The best all-round view. <b>True colour</b>: as the eye sees it (daylight only). <b>Infrared 10.5 / 10.8 &micro;m</b>: cloud-top temperature, day and night &ndash; the whiter, the colder and higher the cloud. <b>Visible 0.6 &micro;m</b>: reflected sunlight (daylight only; the winter Arctic stays dark). <b>Infrared + lightning</b>: MTG's Lightning Imager's flash area of the last minutes over the infrared image. <b>Cloud type / cloud phase</b>: colours separate low, medium and high cloud and ice from water clouds (daylight). <b>Fog / low cloud</b>: low stratus and fog stand out (at night they show bluish-white). <b>Snow</b>: snow and ice in red against cloud (daylight). <b>Airmass</b>: air masses and jet streams &ndash; red/orange is dry, descending stratospheric air (behind cold fronts, near deepening lows), green is warm moist tropical air, blue/violet cold polar air, white thick high cloud. <b>Water vapour 6.2 &micro;m</b>: moisture in the middle and upper troposphere &ndash; dark is dry. <b>Natural colour</b>: daylight RGB where ice cloud and snow look cyan, water cloud white. <b>Convection</b>: strong updrafts show yellow. <b>Day microphysics</b>: cloud particle sizes (daylight). <b>ASCAT ocean winds</b>: the wind 10&nbsp;m above the sea in 12.5&nbsp;km cells, as arrows pointing where the wind blows to, coloured by speed (the scale under the image, m/s; from about 24&nbsp;m/s, orange to red, gale to storm force). Each Metop sees two strips about 550&nbsp;km wide on either side of its track, with a gap beneath it; all passes of both satellites in the 12 hours up to the chosen time are drawn, the newest on top, over the infrared image at that time. Over Northern Europe the passes come mostly between about 08 and 12 UTC and between 18 and 22 UTC, so the morning or evening passes are always included. Over land and sea ice there are no winds. The time steps by one orbit (about 100 minutes). Radar: <b>rain rate</b> in mm/h, coloured by the key in the image's bottom-left corner (light blue under 0.5, blue to 2, green 2&ndash;4, yellow 4&ndash;8, orange 8&ndash;16, red 16&ndash;32, magenta above 32 &ndash; heavy showers and thunderstorms); the radars reach about 250&nbsp;km, and beyond that the map is shaded. Radar sees rain in the air, not at the ground, so light drizzle far from a radar or under the beam can be missed, and hills, sea clutter or snow melting aloft can show where little reaches the ground. On the map or over the MTG infrared image at the same time. MET Norway: <b>colour composite</b> (AVHRR channels 1, 2 and 4: daylight colour, infrared at night), <b>infrared</b> (channel 4, 10.8 &micro;m) and <b>near-infrared</b> (channel 2, daylight only).</dd>
         <dt>Area</dt>
         <dd>EUMETSAT images are drawn in the European equal-area projection (ETRS89-LAEA, EPSG:3035), so Northern Europe keeps its shape. Pick a preset area or <b>Around a point</b>: a box of the chosen size centred on the given latitude and longitude, marked with a red cross. Coastlines, borders and a 10&deg; lat/lon grid can be drawn on top.</dd>
         <dt>Time</dt>
-        <dd>Pick a date and time (UTC): the image at or before it is shown (times snap to the product's 10- or 15-minute steps, ASCAT's to its ~100-minute orbits). Previous / Next step one image (for MET Norway, one pass); Latest jumps to the newest. Click the image to open it full screen in a larger size in its own window (Esc closes it).</dd>
+        <dd>Every image carries its time (UTC) in its bottom-right corner &ndash; also full screen, in the animation and in saved GIFs; for ASCAT the span of the passes drawn. Pick a date and time (UTC): the image at or before it is shown (times snap to the product's 10- or 15-minute steps, ASCAT's to its ~100-minute orbits). Previous / Next step one image (for MET Norway, one pass); Latest jumps to the newest. Click the image to open it full screen in a larger size in its own window (Esc closes it).</dd>
         <dt>Animation</dt>
         <dd><b>Play</b> opens the animation in a window of its own, as on the Synoptic tab: the images of the chosen period (3 to 48 hours; for ASCAT 12 to 48) up to the image shown in the tab, oldest first, looping with a pause on the newest. In the window: &#9664; / &#9654; (or the arrow keys) step a frame, Pause / Play (or the space bar), a speed menu, a Period menu, a slider to any frame, <b>Help</b> on the product and the controls, and <b>Save</b> to write the animation as a GIF file. Long periods are thinned to at most about 72 frames (e.g. every 40 minutes for 48 hours of MTG images); images missing from the archive are skipped. Each image is about 100&nbsp;kB, so a long animation takes a little while to load. For MET Norway the frames are the passes over the area &ndash; each covers only part of it.</dd>
       </dl>
@@ -22190,6 +22191,22 @@
   const SAT_ASCAT_ORBIT_MS = 100 * 60000;
   const SAT_MTG_START = Date.UTC(2024, 8, 23); // (before it, ASCAT's background is MSG's infrared)
   const SAT_ASCAT_LEGEND = `${SAT_WMS_URL}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetLegendGraphic&FORMAT=image/png&LAYER=eps:m03_ascat_wind`;
+  // Met Office UK rainfall radar: the open-data bucket of the composite surface rain rate (AWS Open
+  // Data, CC BY-SA; checked 2026-12-03): S3 listing and files CORS-open, no key; one ODIM HDF5
+  // file every 15 min (radar/YYYY/MM/DD/YYYYMMDDHHMM_ODIM_ng_radar_rainrate_composite_1km_UK.h5,
+  // 130-360 kB), ~20 min after its time, a rolling 2-year archive. dataset1/data1/data: float32
+  // mm/h on a 1725 x 2175 grid of 1 km cells (rows from the top) in a transverse Mercator on Airy
+  // (+lat_0=49 +lon_0=-2 +k=0.999601 +x_0=400000 +y_0=-100000) whose top-left corner is
+  // (-405000, 1550000) m; -1 = outside the radars' reach, 0 = no rain. Read with jsfive (as the
+  // Weather tab's Copernicus moorings), reprojected here onto the tab's LAEA image.
+  const SAT_RADAR_BASE = "https://met-office-radar-obs-data.s3.eu-west-2.amazonaws.com";
+  const SAT_RADAR_KEEP_DAYS = 730;
+  const SAT_RADAR_PRODUCTS = [
+    { key: "radar_map", label: "Rain rate on map", radar: true, layers: [], step: 15,
+      info: "Rain, drizzle, snow and hail falling, in mm/h, from the Met Office's UK and Irish weather radars (1 km cells, a picture every 15 minutes), on a grey map. Shaded: beyond the radars' reach." },
+    { key: "radar_ir", label: "Rain rate over infrared satellite", radar: true, ir: true, layers: [], step: 15,
+      info: "Rain rate from the Met Office's UK and Irish weather radars, in mm/h, over the MTG infrared satellite image at the same time (whiter = colder, higher cloud). Shaded: beyond the radars' reach." },
+  ];
   // layers: EUMETView layer(s), drawn in order - the first one's time dimension counts; step: its
   // minutes between images (the capabilities' own period wins); info: the animation window's Help.
   const SAT_PRODUCTS = [
@@ -22240,6 +22257,15 @@
     { key: "natl", label: "North Atlantic & Europe", lat: 55, lon: -8, w: 6500, h: 4800 },
     { key: "point", label: "Around a point…" },
   ];
+  // The radar's areas (its grid covers about 44-63°N, 18°W-16°E; the radars reach ~250 km).
+  const SAT_RADAR_AREAS = [
+    { key: "uk", label: "British Isles", lat: 54.5, lon: -4, w: 1300, h: 1300 },
+    { key: "seng", label: "Southern England & Wales", lat: 51.8, lon: -2.2, w: 760, h: 560 },
+    { key: "neng", label: "Northern England & Scotland", lat: 56.4, lon: -3.6, w: 700, h: 820 },
+    { key: "ire", label: "Ireland", lat: 53.4, lon: -7.8, w: 560, h: 560 },
+    { key: "nsea", label: "North Sea", lat: 56.5, lon: 3, w: 1200, h: 1100 },
+    { key: "point", label: "Around a point…" },
+  ];
   // MET Norway's area codes, named from the images' own titles.
   const SAT_METNO_AREAS = [
     ["ns", "South Norway & North Sea"], ["nm", "Mid-Norway"], ["nr", "North Norway"], ["ne", "Northern Europe"],
@@ -22271,9 +22297,13 @@
   }
 
   const satSource = () => document.getElementById("satSource").value;
-  const satProduct = () => SAT_PRODUCTS.find((p) => p.key === document.getElementById("satProduct").value) || SAT_PRODUCTS[0];
+  const satProduct = () => {
+    const key = document.getElementById("satProduct").value;
+    return [...SAT_PRODUCTS, ...SAT_RADAR_PRODUCTS].find((p) => p.key === key) || (satSource() === "radar" ? SAT_RADAR_PRODUCTS[0] : SAT_PRODUCTS[0]);
+  };
+  const satAreas = () => (satSource() === "radar" ? SAT_RADAR_AREAS : SAT_AREAS);
   const satFmt = (t) => new Date(t).toISOString().slice(0, 16).replace("T", " ");
-  const satSensor = (product) => (product.ascat ? "Metop" : product.layers[0].startsWith("mtg") ? "MTG" : "MSG");
+  const satSensor = (product) => (product.radar ? "Met Office radar" : product.ascat ? "Metop" : product.layers[0].startsWith("mtg") ? "MTG" : "MSG");
   const satLongLabel = (t) => {
     const d = new Date(t);
     return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")} UTC ${d.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" })}`;
@@ -22291,7 +22321,8 @@
   // a bad point.
   function satBox() {
     const key = document.getElementById("satArea").value;
-    let area = SAT_AREAS.find((a) => a.key === key) || SAT_AREAS[0], label = area.label, point = false;
+    const areas = satAreas();
+    let area = areas.find((a) => a.key === key) || areas[0], label = area.label, point = false;
     if (key === "point") {
       const lat = parseFloat(document.getElementById("satLat").value), lon = parseFloat(document.getElementById("satLon").value);
       if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 85 || Math.abs(lon) > 180) {
@@ -22322,29 +22353,56 @@
     return layers;
   }
 
-  // The image(s) one frame is drawn from, bottom first: a single JPEG (overlays included), or for
+  // The radar file of time t (on its 15-minute grid).
+  function satRadarUrl(t) {
+    const d = new Date(t), p2 = (x) => String(x).padStart(2, "0");
+    const Y = d.getUTCFullYear(), M = p2(d.getUTCMonth() + 1), D = p2(d.getUTCDate());
+    return `${SAT_RADAR_BASE}/radar/${Y}/${M}/${D}/${Y}${M}${D}${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}_ODIM_ng_radar_rainrate_composite_1km_UK.h5`;
+  }
+
+  // The image(s) one frame is drawn from, bottom first: a single JPEG (overlays included); for
   // ASCAT the infrared background, each pass of the window for both Metops (oldest first, so the
-  // newest lies on top) and the overlays.
+  // newest lies on top) and the overlays; for the radar a grey map or the infrared image, the radar
+  // (drawn here from its file - an object part) and the overlays.
   function satFrameParts(product, t, width, box) {
     const overlays = satOverlayLayers();
+    // (No TIME on the overlays: the same for every frame, so fetched once.)
+    const tail = overlays.length ? [satGetMap(overlays, null, width, box, true)] : [];
+    if (product.radar) {
+      const bg = product.ir ? satGetMap(["mtg_fd:ir105_hrfi"], t, width, box) : satGetMap(["osmgray:dark"], null, width, box);
+      return [bg, { radar: satRadarUrl(t), lib: CINS_JSFIVE_URL, bbox: box.bbox.map((v) => Math.round(v)), w: width, h: Math.round(width / box.aspect) }, ...tail];
+    }
     if (!product.ascat) return [satGetMap([...product.layers, ...overlays], t, width, box)];
     const parts = [satGetMap([t >= SAT_MTG_START ? "mtg_fd:ir105_hrfi" : "msg_fes:ir108"], t, width, box)];
     for (let k = Math.floor(SAT_ASCAT_WINDOW_MS / SAT_ASCAT_ORBIT_MS); k >= 0; k--) {
       product.layers.forEach((layer) => parts.push(satGetMap([layer], t - k * SAT_ASCAT_ORBIT_MS, width, box, true)));
     }
-    // (No TIME: the same overlay for every frame, so it's fetched once.)
-    if (overlays.length) parts.push(satGetMap(overlays, null, width, box, true));
-    return parts;
+    return parts.concat(tail);
   }
 
-  // Fetches a frame's parts and stacks them: a Blob (JPEG). The first part must load; a later one
-  // that fails (a missing pass) is left out. Self-contained - the animation window runs it too
-  // (serialized with toString), so plain ES5 and no outer names; its state lives on the window:
-  // at most 6 requests in flight (EUMETView answers 503 when flooded - one retry), and the
-  // transparent parts (ASCAT passes, overlays - shared by neighbouring frames) cached as Blobs.
-  function satComposeParts(urls, who) {
-    var lim = window.__satLimit || (window.__satLimit = { n: 0, q: [] });
-    var cache = window.__satCache || (window.__satCache = new Map());
+  // The stamp in an image's bottom-right corner (UTC).
+  function satStamp(product, t) {
+    if (product && product.ascat) return `passes ${satFmt(t - SAT_ASCAT_WINDOW_MS)} – ${satFmt(t).slice(11)} UTC`;
+    return `${satFmt(t)} UTC`;
+  }
+
+  // Fetches a frame's parts and stacks them on a canvas: a Blob (JPEG), with OPTS.stamp written
+  // in its bottom-right corner and, with OPTS.rain, the radar's colour key in its bottom-left. A
+  // part is an image URL, or { radar (an HDF5 file's URL), lib (jsfive's URL), bbox (LAEA m), w,
+  // h }: the radar's rain rate drawn onto that image. The first part and a radar part must load;
+  // a later one that fails (a missing ASCAT pass) is left out. Self-contained - the animation
+  // window runs it too (serialized with toString), so plain ES5 and no outer names; its state
+  // lives on the window: at most 6 requests in flight (EUMETView answers 503 when flooded - one
+  // retry), the parts without a time of their own or transparent (base map, ASCAT passes,
+  // overlays - shared by neighbouring frames) cached as Blobs, and the radar's pixel lookup per
+  // image size.
+  function satComposeParts(parts, who, opts) {
+    opts = opts || {};
+    var W = window;
+    var lim = W.__satLimit || (W.__satLimit = { n: 0, q: [] });
+    var cache = W.__satCache || (W.__satCache = new Map());
+    // Rain rate colour scale, mm/h: from each value up to the next.
+    var RAIN = [[0.01, 158, 201, 255], [0.5, 79, 155, 255], [1, 31, 92, 255], [2, 46, 196, 46], [4, 255, 226, 26], [8, 255, 154, 23], [16, 255, 42, 26], [32, 232, 28, 255]];
     function slot() { return new Promise(function (res) { if (lim.n < 6) { lim.n++; res(); } else lim.q.push(res); }); }
     function release() { var nx = lim.q.shift(); if (nx) nx(); else lim.n--; }
     function once(u) {
@@ -22353,42 +22411,177 @@
         return fetch(u, { signal: ctl.signal }).finally(function () { clearTimeout(timer); release(); });
       });
     }
-    function load(u, retried) {
+    function load(u, src, retried) {
       return once(u).catch(function () {
-        throw new Error(who + " didn't answer. Please try again.");
+        throw new Error(src + " didn't answer. Please try again.");
       }).then(function (r) {
         if ((r.status === 503 || r.status === 429) && !retried) {
-          return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return load(u, true); });
+          return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return load(u, src, true); });
         }
-        if (!r.ok) throw new Error(who + " answered " + r.status + ". Please try again later.");
-        if ((r.headers.get("content-type") || "").indexOf("image/") !== 0) {
+        if (r.status === 404 || r.status === 403) throw new Error(src + " has no image for this time.");
+        if (!r.ok) throw new Error(src + " answered " + r.status + ". Please try again later.");
+        var type = r.headers.get("content-type") || "";
+        if (/xml|text/.test(type)) {
           return r.text().then(function (x) {
-            throw new Error(/InvalidDimensionValue|nearest/i.test(x) ? who + " has no image for this time." : who + " couldn't draw this image.");
+            throw new Error(/InvalidDimensionValue|nearest/i.test(x) ? src + " has no image for this time." : src + " couldn't draw this image.");
           });
         }
         return r.blob();
       });
     }
     function cached(u) {
-      if (u.indexOf("TRANSPARENT=TRUE") < 0) return load(u);
+      if (u.indexOf("TRANSPARENT=TRUE") < 0 && u.indexOf("&TIME=") >= 0) return load(u, who);
       if (!cache.has(u)) {
-        var p = load(u);
+        var p = load(u, who);
         cache.set(u, p);
         p.catch(function () { cache.delete(u); });
         if (cache.size > 300) cache.delete(cache.keys().next().value);
       }
       return cache.get(u);
     }
-    if (urls.length === 1) return load(urls[0]);
-    return Promise.all(urls.map(function (u, k) {
+    // ETRS89-LAEA (EPSG:3035) inverse -> [lat, lon]; the radar grid's transverse Mercator (Airy,
+    // OS series) forward -> [x, y] m.
+    function laeaInv(E, N) {
+      var a = 6378137, e2 = 0.0066943800229, e = Math.sqrt(e2), rad = Math.PI / 180;
+      function q(phi) { var s = Math.sin(phi); return (1 - e2) * (s / (1 - e2 * s * s) - (1 / (2 * e)) * Math.log((1 - e * s) / (1 + e * s))); }
+      var qP = q(Math.PI / 2), phi0 = 52 * rad, b0 = Math.asin(q(phi0) / qP), Rq = a * Math.sqrt(qP / 2);
+      var D = (a * Math.cos(phi0)) / Math.sqrt(1 - e2 * Math.sin(phi0) * Math.sin(phi0)) / (Rq * Math.cos(b0));
+      var x = E - 4321000, y = N - 3210000, rho = Math.sqrt((x / D) * (x / D) + (D * y) * (D * y));
+      if (rho < 1e-9) return [52, 10];
+      var C = 2 * Math.asin(Math.min(1, rho / (2 * Rq)));
+      var bp = Math.asin(Math.cos(C) * Math.sin(b0) + (D * y * Math.sin(C) * Math.cos(b0)) / rho);
+      var lam = 10 * rad + Math.atan2(x * Math.sin(C), D * rho * Math.cos(b0) * Math.cos(C) - D * D * y * Math.sin(b0) * Math.sin(C));
+      var e4 = e2 * e2, e6 = e4 * e2;
+      var phi = bp + (e2 / 3 + 31 * e4 / 180 + 517 * e6 / 5040) * Math.sin(2 * bp) + (23 * e4 / 360 + 251 * e6 / 3780) * Math.sin(4 * bp) + (761 * e6 / 45360) * Math.sin(6 * bp);
+      return [phi / rad, lam / rad];
+    }
+    function tm(lat, lon) {
+      var a = 6377563.396, b = 6356256.909, F0 = 0.999601, rad = Math.PI / 180, phi0 = 49 * rad, lam0 = -2 * rad;
+      var e2 = (a * a - b * b) / (a * a), n = (a - b) / (a + b), n2 = n * n, n3 = n2 * n;
+      var phi = lat * rad, s = Math.sin(phi), c = Math.cos(phi), t = Math.tan(phi), t2 = t * t;
+      var nu = a * F0 / Math.sqrt(1 - e2 * s * s), rho = a * F0 * (1 - e2) / Math.pow(1 - e2 * s * s, 1.5), eta2 = nu / rho - 1;
+      var dp = phi - phi0, sp = phi + phi0;
+      var M = b * F0 * ((1 + n + 1.25 * n2 + 1.25 * n3) * dp - (3 * n + 3 * n2 + 2.625 * n3) * Math.sin(dp) * Math.cos(sp) + (1.875 * n2 + 1.875 * n3) * Math.sin(2 * dp) * Math.cos(2 * sp) - (35 / 24) * n3 * Math.sin(3 * dp) * Math.cos(3 * sp));
+      var II = nu / 2 * s * c, III = nu / 24 * s * c * c * c * (5 - t2 + 9 * eta2), IIIA = nu / 720 * s * Math.pow(c, 5) * (61 - 58 * t2 + t2 * t2);
+      var IV = nu * c, V = nu / 6 * c * c * c * (nu / rho - t2), VI = nu / 120 * Math.pow(c, 5) * (5 - 18 * t2 + t2 * t2 + 14 * eta2 - 58 * t2 * eta2);
+      var L = lon * rad - lam0, L2 = L * L;
+      return [400000 + IV * L + V * L2 * L + VI * L2 * L2 * L, M - 100000 + II * L2 + III * L2 * L2 + IIIA * L2 * L2 * L2];
+    }
+    // Each image pixel's radar cell (row-major index, -1 outside the grid).
+    function radarIndex(part) {
+      var idx = new Int32Array(part.w * part.h), bb = part.bbox;
+      var dx = (bb[2] - bb[0]) / part.w, dy = (bb[3] - bb[1]) / part.h;
+      for (var j = 0; j < part.h; j++) {
+        for (var i = 0; i < part.w; i++) {
+          var ll = laeaInv(bb[0] + (i + 0.5) * dx, bb[3] - (j + 0.5) * dy), xy = tm(ll[0], ll[1]);
+          var col = Math.floor((xy[0] + 405000) / 1000), row = Math.floor((1550000 - xy[1]) / 1000);
+          idx[j * part.w + i] = col >= 0 && col < 1725 && row >= 0 && row < 2175 ? row * 1725 + col : -1;
+        }
+      }
+      return idx;
+    }
+    function radarLayer(part) {
+      var src = "The Met Office radar archive";
+      var lib = W.__satJsfive || (W.__satJsfive = import(part.lib).catch(function () {
+        W.__satJsfive = null;
+        throw new Error("The HDF5 reader (jsfive) couldn't be loaded from jsDelivr - check your connection.");
+      }));
+      return Promise.all([lib, load(part.radar, src).then(function (b) { return b.arrayBuffer(); })]).then(function (r) {
+        var data;
+        try { data = new r[0].File(r[1], "radar.h5").get("dataset1/data1/data").value; } catch (e) { throw new Error("The radar file couldn't be read."); }
+        var idxCache = W.__satRadarIdx || (W.__satRadarIdx = new Map()), key = part.bbox.join(",") + "|" + part.w + "x" + part.h;
+        var idx = idxCache.get(key);
+        if (!idx) {
+          idx = radarIndex(part);
+          idxCache.set(key, idx);
+          if (idxCache.size > 4) idxCache.delete(idxCache.keys().next().value);
+        }
+        var c = document.createElement("canvas");
+        c.width = part.w; c.height = part.h;
+        var ctx = c.getContext("2d"), img = ctx.createImageData(part.w, part.h), px = img.data;
+        for (var p = 0; p < idx.length; p++) {
+          var k = idx[p];
+          if (k < 0) continue;
+          var v = data[k], o = p * 4;
+          if (v < 0) { px[o + 3] = 100; continue; } // (beyond the radars' reach: shaded)
+          if (!(v >= RAIN[0][0])) continue;
+          var m = RAIN.length - 1;
+          while (m > 0 && v < RAIN[m][0]) m--;
+          px[o] = RAIN[m][1]; px[o + 1] = RAIN[m][2]; px[o + 2] = RAIN[m][3]; px[o + 3] = 235;
+        }
+        ctx.putImageData(img, 0, 0);
+        return c;
+      });
+    }
+    function box(ctx, x, y, w, h) { ctx.fillStyle = "rgba(0,0,0,0.62)"; ctx.fillRect(x, y, w, h); }
+    return Promise.all(parts.map(function (u, k) {
+      if (typeof u !== "string") return radarLayer(u);
       return cached(u).then(function (b) { return createImageBitmap(b); }).catch(function (e) { if (k === 0) throw e; return null; });
-    })).then(function (bmps) {
+    })).then(function (layers) {
       var c = document.createElement("canvas");
-      c.width = bmps[0].width; c.height = bmps[0].height;
-      var ctx = c.getContext("2d");
-      bmps.forEach(function (b) { if (b) { ctx.drawImage(b, 0, 0, c.width, c.height); b.close(); } });
+      c.width = layers[0].width; c.height = layers[0].height;
+      var ctx = c.getContext("2d"), Wd = c.width, Ht = c.height;
+      layers.forEach(function (b) { if (b) { ctx.drawImage(b, 0, 0, Wd, Ht); if (b.close) b.close(); } });
+      var fs = Math.max(12, Math.round(Wd / 62)), pad = Math.round(fs * 0.45);
+      ctx.font = "600 " + fs + "px -apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+      ctx.textBaseline = "middle";
+      if (opts.stamp) {
+        var tw = ctx.measureText(opts.stamp).width, bw = tw + 2 * pad, bh = fs + 2 * pad;
+        box(ctx, Wd - bw - pad, Ht - bh - pad, bw, bh);
+        ctx.fillStyle = "#fff";
+        ctx.fillText(opts.stamp, Wd - bw, Ht - pad - bh / 2 + 1);
+      }
+      if (opts.rain) {
+        // The colour key: a swatch per class with its lower value under it, then "mm/h".
+        var sw = Math.round(fs * 2.1), sh = Math.round(fs * 0.8), lfs = Math.max(10, Math.round(fs * 0.78));
+        var unitW = Math.round(fs * 3.2), kw = RAIN.length * sw + unitW + 2 * pad, kh = sh + lfs + 3 * pad;
+        var x0 = pad, y0 = Ht - kh - pad;
+        box(ctx, x0, y0, kw, kh);
+        ctx.font = "600 " + lfs + "px -apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+        RAIN.forEach(function (r, m) {
+          var x = x0 + pad + m * sw;
+          ctx.fillStyle = "rgb(" + r[1] + "," + r[2] + "," + r[3] + ")";
+          ctx.fillRect(x, y0 + pad, sw - 1, sh);
+          ctx.fillStyle = "#fff";
+          ctx.fillText(m === 0 ? "0" : String(r[0]), x, y0 + pad + sh + pad / 2 + lfs / 2);
+        });
+        ctx.fillText("mm/h", x0 + pad + RAIN.length * sw + pad, y0 + pad + sh / 2);
+      }
       return new Promise(function (resolve) { c.toBlob(resolve, "image/jpeg", 0.9); });
     });
+  }
+
+  // The time range of a product: EUMETView layers from their capabilities, the radar from its
+  // bucket (the newest file of today or yesterday; the archive keeps 2 years).
+  function satTimes(product, fresh = false) {
+    return product.radar ? satRadarTimes(fresh) : satLayerTimes(product, fresh);
+  }
+  const satTimesKey = (product) => (product.radar ? "radar" : product.layers[0]);
+  async function satRadarTimes(fresh = false) {
+    const hit = satCaps.get("radar");
+    if (hit && !fresh && Date.now() - hit.at < SAT_CAPS_MS) return hit;
+    const step = 15 * 60000;
+    let end = null;
+    for (let back = 0; back < 3 && end == null; back++) {
+      const d = new Date(Date.now() - back * 864e5), p2 = (x) => String(x).padStart(2, "0");
+      const prefix = `radar/${d.getUTCFullYear()}/${p2(d.getUTCMonth() + 1)}/${p2(d.getUTCDate())}/`;
+      let res;
+      try {
+        res = await fetchWithTimeout(`${SAT_RADAR_BASE}/?list-type=2&prefix=${encodeURIComponent(prefix)}`, 30000);
+      } catch {
+        throw new Error("The Met Office radar archive couldn't be reached. Please try again.");
+      }
+      if (!res.ok) throw new Error(`The Met Office radar archive answered ${res.status}. Please try again later.`);
+      const times = [...(await res.text()).matchAll(/(\d{12})_ODIM_ng_radar_rainrate/g)]
+        .map((m) => Date.UTC(+m[1].slice(0, 4), +m[1].slice(4, 6) - 1, +m[1].slice(6, 8), +m[1].slice(8, 10), +m[1].slice(10, 12)));
+      if (times.length) end = Math.max(...times);
+    }
+    if (end == null) throw new Error("The Met Office radar archive has no files for the last days.");
+    // (The rolling archive's first day, a day in hand.)
+    const start = Math.ceil((Date.now() - (SAT_RADAR_KEEP_DAYS - 1) * 864e5) / 864e5) * 864e5;
+    const times = { at: Date.now(), start, end, step };
+    satCaps.set("radar", times);
+    return times;
   }
 
   // A layer's time range from its own capabilities: { start, end, step } (ms).
@@ -22439,10 +22632,11 @@
 
   function satEumCaption(product, t, box) {
     if (product.ascat) return `Metop ASCAT ocean winds · passes ${satFmt(t - SAT_ASCAT_WINDOW_MS)}–${satFmt(t).slice(11)} UTC · ${box.label}`;
+    if (product.radar) return `Met Office radar ${product.label.toLowerCase()} · ${satFmt(t)} UTC · ${box.label}`;
     return `${satSensor(product)} ${product.label} · ${satFmt(t)} UTC · ${box.label}`;
   }
 
-  // EUMETSAT: shows the image at or before t (clamped to the product's range).
+  // EUMETSAT and the radar: shows the image at or before t (clamped to the product's range).
   async function satShowEum(t, { fresh = false } = {}) {
     const seq = ++sat.seq, product = satProduct();
     satError("");
@@ -22450,17 +22644,22 @@
     try { box = satBox(); } catch (e) { satError(e.message); return; }
     satBusy(true);
     try {
-      const times = await satLayerTimes(product, fresh);
+      const times = await satTimes(product, fresh);
       if (seq !== sat.seq) return;
       let note = "";
       if (t == null || t > times.end) t = times.end;
-      if (t < times.start) { t = times.start; note = `This product starts on ${satFmt(times.start)} UTC – showing its first image.`; }
+      if (t < times.start) {
+        t = times.start;
+        note = product.radar ? `The radar archive keeps 2 years – showing its first image (${satFmt(times.start)} UTC).` : `This product starts on ${satFmt(times.start)} UTC – showing its first image.`;
+      }
       t = times.start + Math.floor((t - times.start) / times.step) * times.step;
       sat.t = t;
       satSyncTimeInputs(t);
-      const url = URL.createObjectURL(await satComposeParts(satFrameParts(product, t, SAT_IMG_WIDTH, box), "EUMETView"));
+      const url = URL.createObjectURL(await satComposeParts(satFrameParts(product, t, SAT_IMG_WIDTH, box), "EUMETView", { stamp: satStamp(product, t), rain: product.radar }));
       if (seq !== sat.seq) { URL.revokeObjectURL(url); return; }
-      const method = product.ascat
+      const method = product.radar
+        ? `Met Office UK composite rain rate (1 km, CC BY-SA, from the AWS open-data archive)${product.ir ? " over © EUMETSAT MTG infrared" : ""} · a picture every 15 min, newest ${satFmt(times.end)} UTC`
+        : product.ascat
         ? `© EUMETSAT · EUMETView Metop-B and -C ASCAT 12.5 km coastal winds over ${t >= SAT_MTG_START ? "MTG" : "MSG"} infrared · a pass every ~100 min, newest ${satFmt(times.end)} UTC`
         : `© EUMETSAT · EUMETView ${product.layers.join(" + ")} · an image every ${times.step / 60000} min, newest ${satFmt(times.end)} UTC`;
       satSetImage(url, satEumCaption(product, t, box), method, box.point, product.ascat ? SAT_ASCAT_LEGEND : null);
@@ -22531,7 +22730,7 @@
       }
       select.selectedIndex = i;
       const pass = passes[i];
-      const url = URL.createObjectURL(await satComposeParts([pass.uri], "MET Norway"));
+      const url = URL.createObjectURL(await satComposeParts([pass.uri], "MET Norway", { stamp: satStamp(null, pass.time) }));
       if (seq !== sat.seq) { URL.revokeObjectURL(url); return; }
       const names = satMetnoNames(pass);
       sat.fullSrc = pass.uri;
@@ -22544,13 +22743,14 @@
     }
   }
 
-  // The shown image in a window of its own, filling the screen: EUMETSAT's drawn afresh at the
-  // screen's size, MET Norway's as it is. One window, reused; Esc closes it.
+  // The shown image in a window of its own, filling the screen: EUMETSAT's and the radar's drawn
+  // afresh at the screen's size, MET Norway's as it is. One window, reused; Esc closes it.
   async function satOpenFull() {
     if (!sat.shown) return;
-    const caption = document.getElementById("satCaption").textContent, eum = satSource() === "eum";
+    const caption = document.getElementById("satCaption").textContent, source = satSource(), grid = source !== "metno";
     let box = null;
-    if (eum) { try { box = satBox(); } catch { return; } }
+    if (grid) { try { box = satBox(); } catch { return; } }
+    const credit = source === "radar" ? "Met Office, CC BY-SA" + (satProduct().ir ? " · © EUMETSAT" : "") : source === "eum" ? "© EUMETSAT" : "MET Norway, CC BY 4.0";
     // (Opened before the image loads, so the pop-up isn't blocked as not user-initiated.)
     const w = screen.availWidth || 1280, h = screen.availHeight || 800;
     const win = window.open("", "geocalcSatelliteFull", `width=${w},height=${h},left=0,top=0`);
@@ -22563,23 +22763,28 @@
         ".bar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#111417}" +
         ".bar span{opacity:.75}.bar button{margin-left:12px;font:600 12px inherit;padding:3px 10px;border:1px solid #555;border-radius:4px;background:#2a2f36;color:#e8eaed;cursor:pointer}" +
         "img.main{display:block;width:100%;height:calc(100% - 30px);object-fit:contain}.leg{position:fixed;right:10px;bottom:10px;width:320px;background:#fff;border-radius:4px}" +
-        `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b><span>${eum ? "© EUMETSAT" : "MET Norway, CC BY 4.0"} · Esc closes` +
+        `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b><span>${escapeXml(credit)} · Esc closes` +
         '<button type="button" onclick="window.close()">Close</button></span></div>' + body +
         '<script>document.addEventListener("keydown",function(e){if(e.key==="Escape")window.close();});<\/script></body></html>');
       win.document.close();
     };
-    if (!eum) { page(`<img class="main" src="${escapeXml(sat.fullSrc || "")}" alt="${escapeXml(caption)}">`); win.focus(); return; }
     page("<p style=\"padding:12px\">Loading…</p>");
     const product = satProduct();
-    const W = w, H = h - 30;
-    const width = Math.min(3000, Math.round(W / H > box.aspect ? H * box.aspect : W));
     satBusy(true);
     try {
-      const blob = await satComposeParts(satFrameParts(product, sat.t, width, box), "EUMETView");
+      let blob;
+      if (grid) {
+        const W = w, H = h - 30;
+        const width = Math.min(3000, Math.round(W / H > box.aspect ? H * box.aspect : W));
+        blob = await satComposeParts(satFrameParts(product, sat.t, width, box), "EUMETView", { stamp: satStamp(product, sat.t), rain: product.radar });
+      } else {
+        const pass = (sat.metno || []).find((x) => x.uri === sat.fullSrc);
+        blob = await satComposeParts([sat.fullSrc], "MET Norway", { stamp: pass ? satStamp(null, pass.time) : "" });
+      }
       if (win.closed) return;
       // (A data URL, not a blob URL: it outlives this page's later revokes.)
       const dataUrl = await new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(blob); });
-      page(`<img class="main" src="${dataUrl}" alt="${escapeXml(caption)}">` + (product.ascat ? `<img class="leg" src="${escapeXml(SAT_ASCAT_LEGEND)}" alt="Wind speed, m/s">` : ""));
+      page(`<img class="main" src="${dataUrl}" alt="${escapeXml(caption)}">` + (grid && product.ascat ? `<img class="leg" src="${escapeXml(SAT_ASCAT_LEGEND)}" alt="Wind speed, m/s">` : ""));
       win.focus();
     } catch (e) {
       satError(e.message);
@@ -22594,7 +22799,7 @@
   // tab's. Frames: [{ t, label, parts }], oldest first, for the longest period; the window picks
   // the period's frames (thinned to at most ~72) and builds each from its parts itself.
   async function satOpenAnimation() {
-    const eum = satSource() === "eum";
+    const source = satSource(), eum = source !== "metno";
     let box = null;
     if (eum) { try { box = satBox(); } catch (e) { satError(e.message); return; } }
     // (Opened before the time list loads, so the pop-up isn't blocked as not user-initiated.)
@@ -22606,10 +22811,10 @@
     win.document.close();
     satError("");
     satBusy(true);
-    let frames, title, credit, name, info, legend = null, periods;
+    let frames, title, credit, name, info, legend = null, periods, rain = false;
     try {
       if (eum) {
-        const product = satProduct(), times = await satLayerTimes(product);
+        const product = satProduct(), times = await satTimes(product);
         const end = sat.t == null ? times.end : Math.min(sat.t, times.end);
         // (The image size that fills the window's stage.)
         // (Capped at 1100 px: EUMETView takes about twice as long for 1400 px.)
@@ -22617,18 +22822,19 @@
         frames = [];
         for (let k = Math.floor((SAT_ANIM_SPAN_H * 3600000) / times.step); k >= 0; k--) {
           const t = end - k * times.step;
-          if (t >= times.start) frames.push({ t, label: satLongLabel(t), parts: satFrameParts(product, t, width, box) });
+          if (t >= times.start) frames.push({ t, label: satLongLabel(t), stamp: satStamp(product, t), parts: satFrameParts(product, t, width, box) });
         }
-        title = product.ascat ? `Metop ASCAT ocean winds · ${box.label}` : `${satSensor(product)} ${product.label} · ${box.label}`;
-        credit = "© EUMETSAT · EUMETView";
-        name = `EUMETSAT_${product.key}`;
+        title = product.ascat ? `Metop ASCAT ocean winds · ${box.label}` : product.radar ? `Met Office radar ${product.label.toLowerCase()} · ${box.label}` : `${satSensor(product)} ${product.label} · ${box.label}`;
+        credit = product.radar ? `Met Office, CC BY-SA${product.ir ? " · © EUMETSAT" : ""}` : "© EUMETSAT · EUMETView";
+        name = product.radar ? `MetOffice_${product.key}` : `EUMETSAT_${product.key}`;
+        rain = !!product.radar;
         info = product.info + (product.ascat ? " Each frame shows the passes of the 12 hours up to its time, so frames ~100 min apart share most of their passes." : "");
         if (product.ascat) legend = SAT_ASCAT_LEGEND;
         periods = product.ascat ? [12, 24, 48] : [3, 6, 12, 24, 48];
       } else {
         const passes = await satFillPasses();
         const shown = passes[Math.max(0, document.getElementById("satPass").selectedIndex)];
-        frames = passes.filter((p) => !shown || p.time <= shown.time).reverse().map((p) => ({ t: p.time, label: satLongLabel(p.time), parts: [p.uri] }));
+        frames = passes.filter((p) => !shown || p.time <= shown.time).reverse().map((p) => ({ t: p.time, label: satLongLabel(p.time), stamp: satStamp(null, p.time), parts: [p.uri] }));
         const names = satMetnoNames(passes[0] || { area: document.getElementById("satArea").value, channel: document.getElementById("satProduct").value });
         title = `MET Norway ${names.channel[1]} · ${names.area}`;
         credit = "MET Norway, CC BY 4.0";
@@ -22678,14 +22884,15 @@
       '<button onclick="window.close()">Close</button></div>' +
       `<div id="stage">${legend ? `<img id="legend" src="${escapeXml(legend)}" alt="Wind speed, m/s">` : ""}</div><div id="help" hidden>${help}</div>` +
       `<script>var satComposeParts = ${satComposeParts.toString()};\n(${satAnimationPage.toString()})(${JSON.stringify(frames).replace(/</g, "\\u003c")}, ` +
-      `${JSON.stringify({ name, encoder: GIFENC_URL, periods, period, who: eum ? "EUMETView" : "MET Norway" }).replace(/</g, "\\u003c")});<\/script></body></html>`);
+      `${JSON.stringify({ name, encoder: GIFENC_URL, periods, period, rain, who: eum ? "EUMETView" : "MET Norway" }).replace(/</g, "\\u003c")});<\/script></body></html>`);
     win.document.close();
     win.focus();
   }
 
   // The animation window's own script (runs in the pop-up, serialized with toString; it uses the
   // window's satComposeParts). ALL: every frame of the longest period, oldest first, { t, label,
-  // parts }; OPTS: { name (file name start), encoder (gifenc's URL), periods / period (hours), who }.
+  // parts, stamp }; OPTS: { name (file name start), encoder (gifenc's URL), periods / period
+  // (hours), rain (the radar's colour key), who }.
   function satAnimationPage(ALL, OPTS) {
     var stage = document.getElementById("stage"), slider = document.getElementById("t"), lab = document.getElementById("lab");
     var msg = document.getElementById("msg"), playBtn = document.getElementById("play"), spd = document.getElementById("spd");
@@ -22724,7 +22931,7 @@
       function worker() {
         if (g !== gen || next >= FRAMES.length) return Promise.resolve();
         var k = next++;
-        return satComposeParts(FRAMES[k].parts, OPTS.who).then(function (blob) {
+        return satComposeParts(FRAMES[k].parts, OPTS.who, { stamp: FRAMES[k].stamp, rain: OPTS.rain }).then(function (blob) {
           if (g !== gen) return;
           blobs[k] = URL.createObjectURL(blob);
           imgs[k].src = blobs[k];
@@ -22835,11 +23042,14 @@
 
   // Fills the Product and Area menus for the picked source and shows its fields.
   function satFillMenus() {
-    const eum = satSource() === "eum";
+    const source = satSource(), eum = source === "eum", metno = source === "metno";
     const product = document.getElementById("satProduct"), area = document.getElementById("satArea");
     product.textContent = "";
     area.textContent = "";
-    if (eum) {
+    if (source === "radar") {
+      SAT_RADAR_PRODUCTS.forEach((p) => product.add(new Option(p.label, p.key)));
+      SAT_RADAR_AREAS.forEach((a) => area.add(new Option(a.label, a.key)));
+    } else if (eum) {
       const groups = {};
       SAT_PRODUCTS.forEach((p) => {
         if (!groups[p.group]) { groups[p.group] = document.createElement("optgroup"); groups[p.group].label = p.group; product.appendChild(groups[p.group]); }
@@ -22850,33 +23060,35 @@
       SAT_METNO_CHANNELS.forEach(([k, l]) => product.add(new Option(l, k)));
       SAT_METNO_AREAS.forEach(([k, l]) => area.add(new Option(l, k)));
     }
-    document.getElementById("satProductLabel").textContent = eum ? "Product" : "Channel";
-    document.querySelectorAll('[data-tab-panel="satellite"] .sat-eum').forEach((el) => { el.hidden = !eum; });
-    document.querySelectorAll('[data-tab-panel="satellite"] .sat-metno').forEach((el) => { el.hidden = eum; });
+    document.getElementById("satProductLabel").textContent = metno ? "Channel" : "Product";
+    // (.sat-eum: the fields of the gridded sources - EUMETSAT and the radar.)
+    document.querySelectorAll('[data-tab-panel="satellite"] .sat-eum').forEach((el) => { el.hidden = metno; });
+    document.querySelectorAll('[data-tab-panel="satellite"] .sat-metno').forEach((el) => { el.hidden = !metno; });
     satSyncPointRow();
   }
 
   function satSyncPointRow() {
-    document.getElementById("satPointRow").hidden = !(satSource() === "eum" && document.getElementById("satArea").value === "point");
+    document.getElementById("satPointRow").hidden = !(satSource() !== "metno" && document.getElementById("satArea").value === "point");
   }
 
   // Redraws the current image (time kept) after a menu or field change.
   function satReload() {
-    if (satSource() === "eum") satShowEum(sat.t);
+    if (satSource() !== "metno") satShowEum(sat.t);
     else satShowMetno();
   }
 
   function satStep(dir) {
-    if (satSource() !== "eum") { satShowMetno({ step: dir }); return; }
+    if (satSource() === "metno") { satShowMetno({ step: dir }); return; }
     if (sat.t == null) { satShowEum(null, { fresh: true }); return; }
-    const times = satCaps.get(satProduct().layers[0]);
+    const times = satCaps.get(satTimesKey(satProduct()));
     const stepMs = times ? times.step : satProduct().step * 60000;
     const t = sat.t + dir * stepMs;
     if (times && t < times.start) { satError("No earlier image for this product."); return; }
     if (times && t > times.end) {
       // Maybe a newer image has come in since.
-      satLayerTimes(satProduct(), true).then((fresh) => {
-        if (t > fresh.end) satError(satProduct().ascat ? "No later pass yet – ASCAT winds appear about 10 hours after the pass." : "No later image yet – new ones appear about 20–25 minutes after their time.");
+      satTimes(satProduct(), true).then((fresh) => {
+        const product = satProduct();
+        if (t > fresh.end) satError(product.ascat ? "No later pass yet – ASCAT winds appear about 10 hours after the pass." : product.radar ? "No later radar picture yet – they appear about 20 minutes after their time." : "No later image yet – new ones appear about 20–25 minutes after their time.");
         else satShowEum(t);
       }).catch((e) => satError(e.message));
       return;
@@ -22889,7 +23101,7 @@
     document.getElementById("satDate").max = new Date().toISOString().slice(0, 10);
     document.getElementById("satSource").addEventListener("change", () => {
       satFillMenus();
-      if (satSource() === "eum") satShowEum(sat.t);
+      if (satSource() !== "metno") satShowEum(sat.t);
       else satShowMetno({ fresh: true });
     });
     document.getElementById("satProduct").addEventListener("change", satReload);
@@ -22907,7 +23119,7 @@
     document.getElementById("satPrev").addEventListener("click", () => satStep(-1));
     document.getElementById("satNext").addEventListener("click", () => satStep(1));
     document.getElementById("satLatest").addEventListener("click", () => {
-      if (satSource() === "eum") satShowEum(null, { fresh: true });
+      if (satSource() !== "metno") satShowEum(null, { fresh: true });
       else satShowMetno({ fresh: true });
     });
     document.getElementById("satPlay").addEventListener("click", satOpenAnimation);
