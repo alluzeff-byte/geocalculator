@@ -2653,7 +2653,7 @@
         <div class="synoptic-nav">
           <button type="button" class="route-btn" id="synopticPrev" title="The previous chart">&#9664; Previous</button>
           <button type="button" class="route-btn" id="synopticNext" title="The next chart">Next &#9654;</button>
-          <button type="button" class="route-btn" id="synopticGifBtn" title="All charts the source keeps (DWD: the last ~2 days, Met Office website: ~7 days) as an animation, in a window of its own" hidden>Anim</button>
+          <button type="button" class="route-btn" id="synopticGifBtn" title="All charts the source keeps (DWD: the last ~2 days, Met Office website: ~7 days) as an animation, in a window of its own" hidden>&#9654; Play</button>
         </div>
       </div>
     </div>
@@ -2683,7 +2683,7 @@
         <dt>Surface</dt>
         <dd><b>Latest &ndash; colour / b&amp;w</b>: the Met Office surface analysis as on its website, every 12 hours for the last ~7 days &ndash; between them and the archive (about a month behind) there's a gap of a few weeks, which NOAA's Atlantic charts and the GFS based draw cover. <b>Analysis &ndash; N Atlantic &amp; Europe</b> (ASXX): the Met Office surface analysis &ndash; isobars, fronts, highs and lows from Greenland and the Atlantic to Europe &ndash; every 6 hours (00, 06, 12, 18 UTC), April 2003 to last month. <b>Northern / Southern Hemisphere</b>: hemispheric surface analyses, every 12 hours (00, 12 UTC), from August 2003. <b>North Atlantic</b>: surface charts every 6 hours (some days also hourly ones), August 2003 to November 2012. <b>British Isles</b>: surface charts for the British Isles and near continent, August 2003 to November 2018 &ndash; with long gaps (some months hold a single chart), in later years hourly (a month's list then takes several seconds to load). Before 2010 all Met Office series have large gaps. <b>NOAA OPC east / west</b>: the Atlantic surface analysis (fronts, isobars every 4 hPa, gale and storm warnings), black and white, turned upright here. <b>NOAA WPC</b>: North America with its coastal waters. <b>DWD</b>: colour analyses with fronts and isobars, large images (about 4.6 MB each).</dd>
         <dt>Date, time and stepping</dt>
-        <dd>Pick a date: the charts held for that day appear as times (UTC, the chart's validity time) &ndash; the first is shown. Previous / Next step chart by chart, across days and months. Where the archive holds two charts for one time (re-issues), the later one is shown. The analyses are images; the hemisphere and regional charts are PDFs (1&ndash;2 MB each, shown in the browser's PDF viewer, where they can be zoomed). Click the chart to open it full screen in its own window (Esc closes it) &ndash; PDFs can be zoomed there. For image charts, there and in the animation window the mouse wheel zooms in and out about the pointer (drag to move, double-click or 0 to reset), and a right-click on the chart offers <b>Copy image</b> and <b>Save image</b> (named e.g. DWD_dwdna_20261204_0600.png) &ndash; read through the app's Worker where the chart's host doesn't allow it directly; for NOAA WPC charts the browser's own menu opens instead. Shift+right-click always opens the browser's menu. Open the archive page or download the original file with the links under the chart.</dd>
+        <dd>Pick a date: the charts held for that day appear as times (UTC, the chart's validity time) &ndash; the first is shown. Previous / Next step chart by chart, across days and months. Where the archive holds two charts for one time (re-issues), the later one is shown. The analyses are images; the hemisphere and regional charts are PDFs (1&ndash;2 MB each, shown in the browser's PDF viewer, where they can be zoomed). Click the chart to open it full screen in its own window (Esc closes it) &ndash; PDFs can be zoomed there; its <b>Help</b> button explains how to read the station plots (temperature, pressure and its change, dew point, cloud cover, wind, weather) and the lines. For image charts, there and in the animation window the mouse wheel zooms in and out about the pointer (drag to move, double-click or 0 to reset), and a right-click on the chart offers <b>Copy image</b> and <b>Save image</b> (named e.g. DWD_dwdna_20261204_0600.png) &ndash; read through the app's Worker where the chart's host doesn't allow it directly; for NOAA WPC charts the browser's own menu opens instead. Shift+right-click always opens the browser's menu. Open the archive page or download the original file with the links under the chart.</dd>
       </dl>
     </dialog>
   </div>
@@ -21714,6 +21714,34 @@
   // The shown chart in a window of its own, filling the screen: the image scaled to fit, or the PDF
   // in the browser's viewer (to zoom in). One window, reused; Esc closes it.
   let synopticFullWin = null;
+  // The chart window's Help: how to read a station plot (WMO's surface plotting model, as DWD and
+  // others draw it), with the plot from a DWD chart as the example, and the window's controls.
+  const SYNOPTIC_PLOT_HELP =
+    "<h3>Reading a station plot</h3>" +
+    "<p>Each weather station is a small circle with its observation written around it, always in the same places (WMO's surface plotting model; any item may be missing). An example from a DWD chart:</p>" +
+    '<div class="ex"><svg viewBox="0 0 150 110" width="180" height="132" aria-label="Station plot: 16, 223, 02, 10, circle with a cross, wind shaft">' +
+    '<g font-family="Arial,sans-serif" font-size="17" fill="#111"><text x="30" y="34">16</text><text x="78" y="26">223</text><text x="84" y="45">02</text><text x="22" y="92">10</text></g>' +
+    '<g fill="none" stroke="#111" stroke-width="1.6"><circle cx="66" cy="74" r="6"/><path d="M60 74h12M66 68v12M72 74 L96 66 L101 72"/></g></svg>' +
+    "<table><tr><td>16</td><td>air temperature, &deg;C</td></tr><tr><td>223</td><td>sea-level pressure: 1022.3&nbsp;hPa</td></tr>" +
+    "<tr><td>02</td><td>pressure change over the last 3 hours: 0.2&nbsp;hPa</td></tr><tr><td>10</td><td>dew point, &deg;C</td></tr>" +
+    "<tr><td>&oplus;</td><td>the station; its filling is the cloud cover</td></tr><tr><td>line</td><td>the wind, blowing along it into the circle</td></tr></table></div>" +
+    "<h3>Where each item goes</h3>" +
+    '<table class="grid"><tr><td></td><td>temperature</td><td>high and middle clouds (symbols)</td><td>pressure</td><td></td></tr>' +
+    "<tr><td>visibility</td><td>present weather</td><td><b>&#9711;</b> cloud cover + wind</td><td>pressure change</td><td>its trend</td></tr>" +
+    "<tr><td></td><td>dew point</td><td>low clouds, amount, base</td><td>past weather</td><td></td></tr></table>" +
+    "<h3>The items</h3>" +
+    "<p><b>Pressure</b> (top right) is the sea-level pressure in tenths of a hectopascal, without its leading 9 or 10: put 10 in front of a number under 500 and 9 in front of the rest, then a decimal point before the last figure &ndash; 223 is 1022.3&nbsp;hPa, 987 is 998.7&nbsp;hPa. Compare with the isobars, drawn every 5&nbsp;hPa.</p>" +
+    "<p><b>Pressure change</b> (right of the circle) is how much it rose or fell in the last 3 hours, in tenths of a hectopascal (02 = 0.2&nbsp;hPa, 15 = 1.5&nbsp;hPa); the small sign after it shows how: / rising, \\ falling, &ndash; steady, &#8730; fell then rose, &and; rose then fell (the side that ends higher tells whether it is now higher or lower than 3 hours ago). Large falls are the sign of an approaching low or front.</p>" +
+    "<p><b>Temperature</b> (top left) and <b>dew point</b> (bottom left) in whole &deg;C; the closer they are, the more humid the air (equal: fog or cloud at the ground).</p>" +
+    "<p><b>Cloud cover</b>, in eighths of the sky (oktas), by how much of the circle is filled: &#9675; clear, &#9681; four eighths (half), &#9679; overcast; &otimes; sky obscured (fog, heavy snow) or the amount can't be seen. &oplus; (a circle with an upright cross) is DWD's sign for no cloud observation &ndash; it is mostly automatic stations, so it is most common where those are (Spain, Italy, the Balkans).</p>" +
+    "<p><b>Wind</b>: the line points to where the wind blows <i>from</i> and ends at the circle. The feathers at its far end give the speed: a long one 10&nbsp;knots (about 5&nbsp;m/s), a short one 5&nbsp;knots, a filled triangle 50&nbsp;knots; a line with no feather is under about 3&nbsp;knots. Calm is a second circle round the station.</p>" +
+    "<p><b>Present weather</b> (left of the circle), e.g. &bull; rain, , drizzle, &lowast; snow, &#9661; with &bull; or &lowast; above it showers, &equiv; fog, = mist, &infin; haze, a sign like an R with a lightning-bolt foot thunderstorm. Two or three of a sign (&bull;&bull;, &bull;&bull;&bull;) mean moderate or heavy. <b>Visibility</b> (far left) is a code: up to 50 it is tenths of a km (20 = 2&nbsp;km), 56&ndash;80 is that number less 50 in km (65 = 15&nbsp;km), 81&ndash;89 is 30&ndash;70&nbsp;km in 5&nbsp;km steps (84 = 45&nbsp;km).</p>" +
+    "<p><b>Clouds</b>: small symbols above the circle are the high and middle clouds, below it the low clouds, with the amount of low cloud (oktas) and a code for the height of its base.</p>" +
+    "<h3>The lines</h3>" +
+    "<p><b>Isobars</b>, black, every 5&nbsp;hPa, labelled in hPa; the closer they are, the stronger the wind, which blows nearly along them (anticlockwise round a low in the northern hemisphere). <b>H</b> is a high and <b>T</b> (German <i>Tief</i>; L on English charts) a low, with its central pressure under it. <b>Fronts</b>: blue with triangles cold, red with half-circles warm, purple with both occluded; the symbols point the way the front moves.</p>" +
+    "<h3>This window</h3>" +
+    "<p>The <b>mouse wheel</b> zooms in and out about the pointer; drag to move the zoomed chart, double-click or press 0 to see all of it again. A <b>right-click</b> copies the chart or saves it as a file; Shift+right-click opens the browser's own menu. Esc closes this help, then the window.</p>";
+
   function openSynopticFull() {
     if (!synopticShown) return;
     const seriesKey = document.getElementById("synopticSurface").value, series = SYNOPTIC_SERIES[seriesKey];
@@ -21735,10 +21763,16 @@
       ".bar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#111417}" +
       ".bar span{opacity:.75}.bar button{margin-left:12px;font:600 12px inherit;padding:3px 10px;border:1px solid #555;border-radius:4px;background:#2a2f36;color:#e8eaed;cursor:pointer}" +
       "#v,iframe{display:block;width:100%;height:calc(100% - 30px);border:0}#v{background:#fff}#v img{display:block;width:100%;height:100%;object-fit:contain}" +
+      "#help{position:absolute;top:40px;right:12px;width:min(560px,calc(100% - 24px));max-height:calc(100% - 60px);overflow:auto;background:#22272e;border:1px solid #555;border-radius:6px;padding:4px 16px 10px;z-index:3;box-shadow:0 6px 24px rgba(0,0,0,.5);line-height:1.45}" +
+      "#help h3{font-size:14px;margin:12px 0 4px}#help p{margin:4px 0}#help[hidden]{display:none}#help table{border-collapse:collapse}#help td{padding:1px 6px;vertical-align:top}" +
+      "#help .ex{display:flex;gap:14px;align-items:center;margin:6px 0}#help svg{background:#cfd3d8;border-radius:4px;flex:none}#help .ex td:first-child{font-weight:700;white-space:nowrap}" +
+      "#help .grid td{border:1px dashed #666;text-align:center;font-size:12px;padding:4px 6px}" +
       // (Close as well as Esc - inside the PDF viewer the keyboard goes to the viewer.)
       `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b><span>${escapeXml(SYNOPTIC_CREDITS[series.provider])} · ${isImg ? "Wheel zooms · right-click copies or saves · " : ""}Esc closes` +
-      '<button type="button" onclick="window.close()">Close</button></span></div>' + body +
-      '<script>document.addEventListener("keydown",function(e){if(e.key==="Escape")window.close();});<\/script></body></html>');
+      '<button type="button" id="helpBtn" title="How to read the station plots and lines, and the controls">Help</button><button type="button" onclick="window.close()">Close</button></span></div>' + body +
+      `<div id="help" hidden>${SYNOPTIC_PLOT_HELP}</div>` +
+      '<script>var hp=document.getElementById("help");document.getElementById("helpBtn").onclick=function(){hp.hidden=!hp.hidden;};' +
+      'document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!hp.hidden)hp.hidden=true;else window.close();}});<\/script></body></html>');
     win.document.close();
     win.focus();
   }
@@ -22006,7 +22040,7 @@
     syncSynopticGifBtn();
   }
 
-  // The Anim button: DWD's and the Met Office website's surfaces only.
+  // The Play button: DWD's and the Met Office website's surfaces only.
   function syncSynopticGifBtn() {
     document.getElementById("synopticGifBtn").hidden = !SYNOPTIC_ANIM_PROVIDERS.includes(SYNOPTIC_SERIES[document.getElementById("synopticSurface").value].provider);
   }
