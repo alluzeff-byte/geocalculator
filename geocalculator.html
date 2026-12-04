@@ -651,6 +651,10 @@
   .weather-station-col .map-btn { padding: 8px 14px; }
   .weather-dlp-btn { margin-top: 8px; padding: 8px 14px; }
   .weather-btn-row { display: flex; gap: 8px; }
+  .weather-data-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .weather-data-row > div[hidden], .weather-station-col > [hidden] { display: none; }
+  .weather-data-row select { width: 100%; }
+  .weather-data-row:has(> #weatherModeCol[hidden]) { grid-template-columns: 1fr; }
   .synoptic-times { display: flex; flex-wrap: wrap; gap: 6px; min-height: 34px; }
   .synoptic-times button { font: 600 0.85rem var(--font-mono); padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
   .synoptic-times button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -2814,7 +2818,8 @@
             <select class="field-input dd-input" id="weatherStation" aria-labelledby="label-weatherStation">
               <option value="">Select a station…</option>
             </select>
-            <button type="button" class="map-btn" data-mappoint="W" aria-label="Pick a station from a map">Map</button>
+            <select class="field-input dd-input" id="weatherSurfaceParam" aria-labelledby="label-weatherStation" hidden></select>
+            <button type="button" class="map-btn" id="weatherMapBtn" data-mappoint="W" aria-label="Pick a station from a map">Map</button>
           </div>
         </div>
       </div>
@@ -2823,12 +2828,21 @@
           <h2>Source</h2>
           <button type="button" class="tides-help-btn" id="weatherHelpBtn" aria-haspopup="dialog">Help</button>
         </div>
-        <div class="field-row">
-          <label class="axis-label" for="weatherData">Data</label>
-          <select class="field-input dd-input" id="weatherData">
-            <option value="measurements" selected>Measurements</option>
-            <option value="models">Models</option>
-          </select>
+        <div class="field-row weather-data-row">
+          <div>
+            <label class="axis-label" for="weatherData">Data</label>
+            <select class="field-input dd-input" id="weatherData">
+              <option value="measurements" selected>Measurements</option>
+              <option value="models">Models</option>
+            </select>
+          </div>
+          <div id="weatherModeCol" hidden>
+            <label class="axis-label" for="weatherMode">Mode</label>
+            <select class="field-input dd-input" id="weatherMode">
+              <option value="point" selected>Point</option>
+              <option value="surface">Surface</option>
+            </select>
+          </div>
         </div>
         <div class="field-row">
           <label class="axis-label" for="weatherSource">Source</label>
@@ -2887,6 +2901,9 @@
         <dd>Live observations from the Met Office's own synoptic weather stations (UK, Channel Islands, Isle of Man, plus a few Met &Eacute;ireann stations), via the Met Office Weather DataHub Land Observations API. Stations report hourly, and the latest report is shown with its observation time (UTC) below the readings. Clicking a value charts the last 48 hours; the chart's Period menu can shorten that to 24 hours. Pick a station from the Station dropdown, or click Map to choose one of the orange dots. The station list is a local snapshot of 105 stations &ndash; the Met Office quotes about 150, so a few may be missing.</dd>
         <dt>Data</dt>
         <dd><b>Measurements</b>: observations from weather stations, buoys and platforms (the sources below). <b>Models</b>: model data for a point instead of a station (ERA5 and NORA3 reanalyses and the ECMWF IFS historical analysis, days to weeks behind; the latest analyses of Open-Meteo, MET Norway, the Met Office, NOAA GFS and Copernicus Marine, up to the current hour) &ndash; the Location menu then lists your saved locations (Location_Geo.xlsx) and the station you last viewed under Measurements, so a station&rsquo;s observations can be compared with the model at the same place.</dd>
+        <dt>Mode (Models)</dt>
+        <dd><b>Point</b>: the model at one location, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the Location menu becomes a <b>Parameter</b> menu (the parameters this model has: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, current speed), and the Series button becomes <b>Surface</b>, which opens the map in its own window (changing the model or parameter here redraws it). The map shows the model&rsquo;s values at one hour (at first its newest; &#9664; / &#9654; or the arrow keys step an hour, three for Copernicus Marine&rsquo;s waves; <b>Latest</b> goes back to the newest) as colours with a scale in the corner, isolines with their values, and for wind, waves and currents arrows showing where they go. Pointing at the map gives the value there. Pan and zoom freely; <b>Draw this view</b> (highlighted when the view has moved off the area drawn or zoomed well into it) reads the model again for the area shown &ndash; zooming in gives finer detail.
+          Where the model has no value nothing is drawn: sea parameters stop at the coast and are never interpolated across land (nor are regional models beyond their area); a grid cell is only coloured from corners that have values. Where the data come from: the regional models are read on their own grids (NORA3 and MET Norway&rsquo;s WW3 4&nbsp;km from MET Norway&rsquo;s THREDDS server, the Met Office AMM15 and Copernicus Marine&rsquo;s global model from Copernicus Marine), thinned to about 200&ndash;400 points a side; everything else from Open-Meteo at about 450 points spread over the view (Open-Meteo counts each point as one call of its free allowance &ndash; 600 a minute, 5000 an hour &ndash; so this is coarser over a large area, and near the coast the sea values stop short of it; zoom in for more detail; if the allowance runs out the window says so and tries again after the wait). Coastlines and borders: Natural Earth; base map: Esri.</dd>
         <dt>Latest analysis (Open-Meteo)</dt>
         <dd>The newest model state for the point, up to the current hour: Open-Meteo&rsquo;s forecast API (no key; CC BY 4.0) with its &ldquo;best match&rdquo; &ndash; for each place the most detailed of the national and global models that cover it (e.g. DWD ICON-D2, M&eacute;t&eacute;o-France AROME, Met Office UKV, MET Norway MEPS, ECMWF IFS, NOAA GFS), each hour taken from the latest run, i.e. its analysis or first forecast hours. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, snow depth and the weather code &ndash; and at sea, from Open-Meteo&rsquo;s marine API (its best wave model: e.g. ECMWF WAM, M&eacute;t&eacute;o-France MFWAM, DWD EWAM), significant wave height, peak and mean period, direction and sea surface temperature. Open-Meteo doesn&rsquo;t say which model it picked, so Geocalculator finds out by comparing the best-match values with each model&rsquo;s own (2&nbsp;m temperature for the weather, Hs for the waves, SST for the sea temperature) and names it under the readout and on each chart; &ldquo;a blend, closest &hellip;&rdquo; means no single model matched exactly. Other parameters (e.g. visibility) can come from another model where the named one lacks them. The readout loads the last 10 days; chart periods reach back up to 90 days. Model values for the nearest grid cell, not measurements.</dd>
         <dt>ERA5 (ECMWF reanalysis)</dt>
@@ -14700,6 +14717,869 @@
     return reports.slice(0, last + 1);
   }
 
+  // --- Weather tab, Data: Models, Mode: Surface ---
+  // A map of one parameter of the selected model at one hour, in its own window (wxSurfacePage):
+  // the model's values on a grid over the window's view, coloured and contoured. Where the model has
+  // no value (sea parameters over land, outside a regional model's area) nothing is drawn - the
+  // window only fills triangles of the grid whose corners all have values, so nothing is ever
+  // interpolated across land.
+  // The parameters (keys as the readout's report fields). levels: fixed contour/colour classes
+  // (skewed quantities); min: lowest possible value; arrows: the direction drawn over it ("from" -
+  // wind and waves, "to" - currents).
+  const WX_SURFACE_PARAMS = {
+    temperature: { label: "Air temperature", unit: "°C", dec: 1, cmap: "temp" },
+    dew_point: { label: "Dew point", unit: "°C", dec: 1, cmap: "temp" },
+    humidity: { label: "Humidity", unit: "%", dec: 0, cmap: "humid", min: 0, max: 100 },
+    mslp: { label: "Pressure (sea level)", unit: "hPa", dec: 1, cmap: "press", minStep: 1 },
+    precip: { label: "Precipitation (1 h)", unit: "mm", dec: 1, cmap: "precip", min: 0, levels: [0.1, 0.2, 0.5, 1, 2, 3, 5, 7, 10, 15, 20, 30, 50] },
+    snow: { label: "Snow depth", unit: "cm", dec: 0, cmap: "snow", min: 0, levels: [1, 2, 5, 10, 20, 30, 50, 75, 100, 150, 200, 300] },
+    wind_speed: { label: "Wind speed (10 m)", unit: "m/s", dec: 1, cmap: "wind", min: 0, arrows: "from" },
+    wind_gust: { label: "Wind gust", unit: "m/s", dec: 1, cmap: "wind", min: 0 },
+    visibility: { label: "Visibility", unit: "km", dec: 1, cmap: "vis", min: 0, levels: [0.2, 0.5, 1, 2, 4, 6, 8, 10, 15, 20, 30, 40, 50, 70] },
+    cloud_base: { label: "Cloud base", unit: "m", dec: 0, cmap: "cloud", min: 0, levels: [100, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000, 6000, 8000] },
+    wave_hs: { label: "Wave height (Hs)", unit: "m", dec: 1, cmap: "wave", min: 0, arrows: "from", sea: true },
+    wave_tp: { label: "Wave peak period", unit: "s", dec: 1, cmap: "period", min: 0, sea: true },
+    wave_tm: { label: "Wave mean period", unit: "s", dec: 1, cmap: "period", min: 0, sea: true },
+    sea_temp: { label: "Sea temperature", unit: "°C", dec: 1, cmap: "temp", sea: true },
+    current_speed: { label: "Current speed", unit: "m/s", dec: 2, cmap: "current", min: 0, arrows: "to", sea: true },
+  };
+  // Open-Meteo variable(s) of each parameter: [variable, direction variable, scale].
+  const WX_SURF_OM_ATM = {
+    temperature: ["temperature_2m"], dew_point: ["dew_point_2m"], humidity: ["relative_humidity_2m"], mslp: ["pressure_msl"],
+    precip: ["precipitation"], snow: ["snow_depth", null, 100], wind_speed: ["wind_speed_10m", "wind_direction_10m"],
+    wind_gust: ["wind_gusts_10m"], visibility: ["visibility", null, 0.001], cloud_base: ["cloud_base"],
+  };
+  const WX_SURF_OM_SEA = { wave_hs: ["wave_height", "wave_direction"], wave_tp: ["wave_peak_period"], wave_tm: ["wave_period"], sea_temp: ["sea_surface_temperature"] };
+  const WX_SURF_FORECAST = "api.open-meteo.com/v1/forecast", WX_SURF_ARCHIVE = "archive-api.open-meteo.com/v1/archive", WX_SURF_MARINE = "marine-api.open-meteo.com/v1/marine";
+  const wxSurfOm = (host, model, keys, table) => Object.fromEntries(keys.map((k) => [k, { kind: "om", host, model, v: table[k][0], dir: table[k][1] || null, scale: table[k][2] || 1 }]));
+  const WX_SURF_ATM_ALL = ["temperature", "dew_point", "humidity", "mslp", "precip", "snow", "wind_speed", "wind_gust", "visibility", "cloud_base"];
+  // Per model source: its parameters (in the readout's order) and where each comes from - the same
+  // models as the source's point readout. latest: how its newest hour is found ("now" - the current
+  // hour; "probe" - Open-Meteo's archive at one point; "nora3" - its newest published month).
+  const WX_SURFACE_SOURCES = {
+    era5: { latest: { kind: "probe", host: WX_SURF_ARCHIVE, model: "era5" }, params: {
+      ...wxSurfOm(WX_SURF_ARCHIVE, "era5", ["temperature", "dew_point", "humidity", "mslp", "precip", "snow", "wind_speed", "wind_gust"], WX_SURF_OM_ATM),
+      ...wxSurfOm(WX_SURF_MARINE, "era5_ocean", ["wave_hs", "wave_tm"], WX_SURF_OM_SEA) } },
+    ecmwfan: { latest: { kind: "probe", host: WX_SURF_ARCHIVE, model: "ecmwf_ifs_analysis_long_window" }, params: {
+      ...wxSurfOm(WX_SURF_ARCHIVE, "ecmwf_ifs_analysis_long_window", ["temperature", "dew_point", "humidity", "mslp"], WX_SURF_OM_ATM),
+      ...wxSurfOm(WX_SURF_ARCHIVE, "ecmwf_ifs", ["precip", "snow"], WX_SURF_OM_ATM),
+      ...wxSurfOm(WX_SURF_ARCHIVE, "ecmwf_ifs_analysis_long_window", ["wind_speed"], WX_SURF_OM_ATM),
+      ...wxSurfOm(WX_SURF_ARCHIVE, "ecmwf_ifs", ["wind_gust", "visibility"], WX_SURF_OM_ATM),
+      ...wxSurfOm(WX_SURF_MARINE, "ecmwf_wam025", ["wave_hs", "wave_tp", "wave_tm"], WX_SURF_OM_SEA) } },
+    omlatest: { latest: { kind: "now" }, params: {
+      ...wxSurfOm(WX_SURF_FORECAST, "best_match", WX_SURF_ATM_ALL, WX_SURF_OM_ATM),
+      ...wxSurfOm(WX_SURF_MARINE, null, ["wave_hs", "wave_tp", "wave_tm", "sea_temp"], WX_SURF_OM_SEA) } },
+    ukmolatest: { latest: { kind: "now" }, params: {
+      ...wxSurfOm(WX_SURF_FORECAST, "ukmo_seamless", WX_SURF_ATM_ALL, WX_SURF_OM_ATM),
+      wave_hs: { kind: "arco", ds: "amm15wav", v: "VHM0", dirV: "VMDR" }, wave_tp: { kind: "arco", ds: "amm15wav", v: "VTPK" }, wave_tm: { kind: "arco", ds: "amm15wav", v: "VTM02" },
+      sea_temp: { kind: "arco", ds: "amm15sst", v: "thetao" }, current_speed: { kind: "arco", ds: "amm15cur", v: "uo", v2: "vo" } } },
+    gfs: { latest: { kind: "now" }, params: {
+      ...wxSurfOm(WX_SURF_FORECAST, "gfs_seamless", WX_SURF_ATM_ALL, WX_SURF_OM_ATM),
+      ...wxSurfOm(WX_SURF_MARINE, "ncep_gfswave025", ["wave_hs", "wave_tm"], WX_SURF_OM_SEA) } },
+    metnolatest: { latest: { kind: "now" }, params: {
+      ...wxSurfOm(WX_SURF_FORECAST, "metno_seamless", WX_SURF_ATM_ALL, WX_SURF_OM_ATM),
+      wave_hs: { kind: "ww3", v: "hs", dirV: "dir" }, wave_tp: { kind: "ww3", v: "tp" }, wave_tm: { kind: "ww3", v: "t02" } } },
+    cmemslatest: { latest: { kind: "now" }, params: {
+      wave_hs: { kind: "arco", ds: "glowav", v: "VHM0", dirV: "VMDR" }, wave_tp: { kind: "arco", ds: "glowav", v: "VTPK" }, wave_tm: { kind: "arco", ds: "glowav", v: "VTM02" },
+      sea_temp: { kind: "arco", ds: "glophy", v: "thetao" }, current_speed: { kind: "arco", ds: "glophy", v: "uo", v2: "vo" } } },
+    nora3: { latest: { kind: "nora3" }, params: {
+      temperature: { kind: "nora3", v: "air_temperature_2m", offset: -273.15 }, humidity: { kind: "nora3", v: "relative_humidity_2m", scale: 100 },
+      mslp: { kind: "nora3", v: "air_pressure_at_sea_level", scale: 0.01 }, precip: { kind: "nora3", v: "precipitation_amount_hourly" },
+      wind_speed: { kind: "nora3", v: "wind_speed", dirV: "wind_direction" } } },
+  };
+  // Copernicus Marine's time-chunked ARCO stores (one hour of a whole area per chunk - the
+  // geoChunked ones the point readout uses hold years of a small tile). The store URL comes from the
+  // dataset's STAC entry; the regular grids as the point readout's. step: hours between fields.
+  const WX_SURF_ARCO = {
+    glophy: { geo: CMEMS_PHY_STORE, t0: CMEMS_PHY_T0, step: 1, lat0: -80, dlat: 1 / 12, nlat: 2041, lon0: -180, dlon: 1 / 12, nlon: 4320 },
+    glowav: { geo: CMEMS_WAV_STORE, t0: CMEMS_WAV_T0, step: 3, lat0: -80, dlat: 1 / 12, nlat: 2041, lon0: -180, dlon: 1 / 12, nlon: 4320,
+      known: { VHM0: [0.01, 0], VTPK: [0.01, 0], VTM02: [0.01, 0], VMDR: [0.01, 180] } },
+    amm15wav: { geo: AMM15_WAV.store, t0: AMM15_WAV.t0, step: 1, lat0: 46, dlat: (62.74324035644531 - 46) / 1239, nlat: 1240, lon0: -16, dlon: 29 / 957, nlon: 958,
+      known: { VHM0: [0.002, 0], VTPK: [0.01, 0], VTM02: [0.01, 0], VMDR: [0.1, 0] } },
+    amm15sst: { geo: AMM15_SST.store, t0: AMM15_SST.t0, step: 1, lat0: 46, dlat: (62.74324035644531 - 46) / 1239, nlat: 1240, lon0: -16, dlon: 29 / 957, nlon: 958, known: { thetao: [0.001, 25] } },
+    amm15cur: { geo: AMM15_CUR.store, t0: AMM15_CUR.t0, step: 1, lat0: 46, dlat: (62.74324035644531 - 46) / 1239, nlat: 1240, lon0: -16, dlon: 29 / 957, nlon: 958, known: { uo: [0.001, 0], vo: [0.001, 0] } },
+  };
+  const WX_SURF_OM_POINTS = 450; // Open-Meteo counts each point as a call: 600 a minute, 5000 an hour, 10000 a day
+  const WX_SURF_GRID_NODES = 200; // most grid nodes per side read from the model grids (NORA3, WW3; Copernicus twice as many)
+
+  function wxSurfaceParamsFor(sourceKey) {
+    const s = WX_SURFACE_SOURCES[sourceKey];
+    return s ? Object.keys(s.params) : [];
+  }
+
+  // The newest hour the source has for a parameter (ms), cached for 20 minutes.
+  const wxSurfLatestCache = new Map();
+  async function wxSurfaceLatest(sourceKey, paramKey) {
+    const src = WX_SURFACE_SOURCES[sourceKey], spec = src.params[paramKey], L = src.latest;
+    const hourNow = Math.floor(Date.now() / 3600e3) * 3600e3;
+    const step = spec.kind === "arco" ? WX_SURF_ARCO[spec.ds].step : 1;
+    if (L.kind === "now") {
+      if (step === 1) return hourNow;
+      const t0 = WX_SURF_ARCO[spec.ds].t0;
+      return t0 + Math.floor((hourNow - t0) / (step * 3600e3)) * step * 3600e3;
+    }
+    const key = sourceKey + "|" + (L.kind === "probe" && spec.host === WX_SURF_MARINE ? "sea" : "atm");
+    const hit = wxSurfLatestCache.get(key);
+    if (hit && Date.now() - hit.at < 20 * 60e3) return hit.ms;
+    let ms;
+    if (L.kind === "nora3") {
+      const [y, m] = await nora3LatestMonth();
+      ms = Date.UTC(y, m, 1) - 3600e3;
+    } else {
+      // One point (the middle of the North Sea - the lag is the same everywhere), the last 12 days.
+      const sea = spec.host === WX_SURF_MARINE, day = (x) => new Date(x).toISOString().slice(0, 10);
+      const q = new URLSearchParams({ latitude: "56", longitude: "3", hourly: sea ? "wave_height" : "temperature_2m", models: sea ? spec.model : L.model,
+        start_date: day(Date.now() - 12 * 864e5), end_date: day(Date.now()), timezone: "GMT" });
+      const res = await fetchWithTimeout(`https://${sea ? WX_SURF_MARINE : L.host}?${q}`, 45000);
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body || !body.hourly) throw new Error(`Open-Meteo: ${(body && body.reason) || `HTTP ${res.status}`}`);
+      const h = body.hourly, vals = h.wave_height || h.temperature_2m || [];
+      let i = vals.length - 1;
+      while (i >= 0 && !Number.isFinite(vals[i])) i--;
+      if (i < 0) throw new Error("The model has no recent data.");
+      ms = Date.parse(h.time[i] + ":00Z");
+    }
+    wxSurfLatestCache.set(key, { at: Date.now(), ms });
+    return ms;
+  }
+
+  // The grid of a parameter at one hour over bbox {s, n, w, e}: { nx, ny, lat, lon, val (NaN where
+  // the model has none), dir (degrees, or null), time } - row-major, south row first.
+  const wxSurfGridCache = new Map(); // key -> promise
+  function wxSurfaceGrid(sourceKey, paramKey, ms, bb) {
+    const spec = WX_SURFACE_SOURCES[sourceKey].params[paramKey];
+    const key = [sourceKey, paramKey, ms, bb.s, bb.n, bb.w, bb.e].join("|");
+    if (!wxSurfGridCache.has(key)) {
+      if (wxSurfGridCache.size > 40) wxSurfGridCache.delete(wxSurfGridCache.keys().next().value);
+      const p = (spec.kind === "om" ? wxSurfOpenMeteo(spec, ms, bb) : spec.kind === "nora3" ? wxSurfNora3(spec, ms, bb) : spec.kind === "ww3" ? wxSurfWw3(spec, ms, bb) : wxSurfArco(spec, ms, bb))
+        .then((g) => {
+          if (!Array.prototype.some.call(g.val, Number.isFinite)) throw new Error(`No ${WX_SURFACE_PARAMS[paramKey].label.toLowerCase()} values in this area at this time.`);
+          return g;
+        });
+      wxSurfGridCache.set(key, p);
+      p.catch(() => wxSurfGridCache.delete(key));
+    }
+    return wxSurfGridCache.get(key);
+  }
+  // Open-Meteo: up to WX_SURF_OM_POINTS points on a regular lat/lon grid (rows closer together in
+  // latitude by cos(lat), so the cells are about square on the map), one POST request (the
+  // coordinate lists are too long for a URL) for the whole UTC day - it costs the same as one hour,
+  // so stepping through the day's hours needs no more requests. Land points of the marine API come
+  // back null.
+  const wxSurfOmDays = new Map(); // key -> promise of { nx, ny, lat, lon, times: Map(ms -> index), list }
+  function wxSurfOmDay(spec, day, bb) {
+    const key = [spec.host, spec.model, spec.v, day, bb.s, bb.n, bb.w, bb.e].join("|");
+    if (!wxSurfOmDays.has(key)) {
+      if (wxSurfOmDays.size > 30) wxSurfOmDays.delete(wxSurfOmDays.keys().next().value);
+      const p = (async () => {
+        const cosc = Math.cos(((bb.s + bb.n) / 2) * Math.PI / 180);
+        const d0 = Math.sqrt(((bb.e - bb.w) * (bb.n - bb.s)) / Math.max(0.35, cosc) / WX_SURF_OM_POINTS);
+        let nx, ny, dlat, dlon;
+        for (let k = 0; ; k++) {
+          dlon = Math.round(d0 * (0.9 + 0.02 * k) * 1000) / 1000 || 0.001;
+          dlat = dlon * Math.max(0.35, cosc);
+          nx = Math.ceil((bb.e - bb.w) / dlon) + 1; ny = Math.ceil((bb.n - bb.s) / dlat) + 1;
+          if (nx * ny <= WX_SURF_OM_POINTS) break;
+        }
+        const lat = new Float64Array(nx * ny), lon = new Float64Array(nx * ny);
+        for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { lat[j * nx + i] = Math.min(89.9, bb.s + j * dlat); lon[j * nx + i] = Math.min(180, bb.w + i * dlon); }
+        const q = new URLSearchParams({ latitude: Array.from(lat, (x) => x.toFixed(3)).join(","), longitude: Array.from(lon, (x) => x.toFixed(3)).join(","),
+          hourly: [spec.v].concat(spec.dir ? [spec.dir] : []).join(","), start_date: day, end_date: day, timezone: "GMT", wind_speed_unit: "ms",
+          // (The marine API's default, "sea", would move a land point to the nearest sea cell - values
+          // spread onto land; "nearest" leaves land points empty.)
+          cell_selection: "nearest" });
+        if (spec.model) q.set("models", spec.model);
+        const res = await fetchWithTimeout(`https://${spec.host}`, 90000, { method: "POST", body: q });
+        const body = await res.json().catch(() => null);
+        if (res.status === 429) {
+          const wait = Math.max(5, Number(res.headers.get("retry-after")) || 60);
+          throw Object.assign(new Error(`Open-Meteo's free allowance (600 points a minute, 5000 an hour) is used up for now - trying again in about ${wait} s…`), { retryAfter: wait });
+        }
+        if (!res.ok || !body || body.error) throw new Error(`Open-Meteo: ${(body && body.reason) || `HTTP ${res.status}`}`);
+        const list = Array.isArray(body) ? body : [body];
+        const t = (list[0] && list[0].hourly && list[0].hourly.time) || [];
+        return { nx, ny, lat, lon, list, times: new Map(t.map((x, k) => [Date.parse(x + ":00Z"), k])) };
+      })();
+      wxSurfOmDays.set(key, p);
+      p.catch(() => wxSurfOmDays.delete(key));
+    }
+    return wxSurfOmDays.get(key);
+  }
+  async function wxSurfOpenMeteo(spec, ms, bb) {
+    const d = await wxSurfOmDay(spec, new Date(ms).toISOString().slice(0, 10), bb), k = d.times.get(ms);
+    if (k === undefined) throw new Error("Open-Meteo has no data for this hour.");
+    const n = d.nx * d.ny, val = new Float32Array(n).fill(NaN), dir = spec.dir ? new Float32Array(n).fill(NaN) : null;
+    d.list.forEach((r, i) => {
+      const h = r && r.hourly;
+      if (!h || i >= n) return;
+      const x = h[spec.v] && h[spec.v][k];
+      if (Number.isFinite(x)) val[i] = x * spec.scale;
+      if (dir) { const dd = h[spec.dir] && h[spec.dir][k]; if (Number.isFinite(dd)) dir[i] = dd; }
+    });
+    return { nx: d.nx, ny: d.ny, lat: d.lat, lon: d.lon, val, dir, time: ms };
+  }
+  // A curvilinear model grid read with OPeNDAP: index ranges of the bbox (from edge points through
+  // toIdx(lat, lon) -> [fi, fj] fractional), a stride for at most WX_SURF_GRID_NODES nodes per side.
+  function wxSurfIndexBox(bb, toIdx, ni, nj, maxNodes = WX_SURF_GRID_NODES) {
+    let i0 = Infinity, i1 = -Infinity, j0 = Infinity, j1 = -Infinity;
+    for (let k = 0; k <= 24; k++) {
+      const f = k / 24, la = bb.s + (bb.n - bb.s) * f, lo = bb.w + (bb.e - bb.w) * f;
+      [[la, bb.w], [la, bb.e], [bb.s, lo], [bb.n, lo], [(bb.s + bb.n) / 2, lo]].forEach(([a, b]) => {
+        const p = toIdx(a, b);
+        if (!p || !Number.isFinite(p[0])) return;
+        i0 = Math.min(i0, p[0]); i1 = Math.max(i1, p[0]); j0 = Math.min(j0, p[1]); j1 = Math.max(j1, p[1]);
+      });
+    }
+    i0 = Math.max(0, Math.floor(i0) - 2); j0 = Math.max(0, Math.floor(j0) - 2); i1 = Math.min(ni - 1, Math.ceil(i1) + 2); j1 = Math.min(nj - 1, Math.ceil(j1) + 2);
+    if (!(i1 > i0 && j1 > j0)) return null;
+    const st = Math.max(1, Math.ceil(Math.max(i1 - i0, j1 - j0) / maxNodes));
+    i1 = i0 + Math.floor((i1 - i0) / st) * st; j1 = j0 + Math.floor((j1 - j0) / st) * st;
+    return { i0, i1, j0, j1, st, nx: (i1 - i0) / st + 1, ny: (j1 - j0) / st + 1 };
+  }
+  async function wxSurfDap(url) {
+    const res = await fetchWithTimeout(url, 90000);
+    if (!res.ok) throw new Error(`MET Norway's THREDDS server didn't answer (HTTP ${res.status}).`);
+    return res.text();
+  }
+  async function wxSurfNora3(spec, ms, bb) {
+    const toIdx = (lat, lon) => { const { x, y } = nora3LambertXY(lat, lon); return [(x - NORA3_ATM_X_START) / NORA3_ATM_X_STEP, (y - NORA3_ATM_Y_START) / NORA3_ATM_Y_STEP]; };
+    const box = wxSurfIndexBox(bb, toIdx, NORA3_ATM_X_COUNT, NORA3_ATM_Y_COUNT);
+    if (!box) throw new Error("This area is outside NORA3's model area (Scandinavia, the North Sea, the Norwegian and Barents Seas, the north-east Atlantic).");
+    const d = new Date(ms), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, ti = Math.round((ms - Date.UTC(y, m - 1, 1)) / 3600e3);
+    const r = `%5B${box.j0}:${box.st}:${box.j1}%5D%5B${box.i0}:${box.st}:${box.i1}%5D`;
+    const one = (v) => `${v}%5B${ti}%5D%5B0%5D${r}`;
+    const text = await wxSurfDap(`${NORA3_ATM_BASE_URL}/arome3km_1hr_${y}${String(m).padStart(2, "0")}.nc.ascii?${[one(spec.v)].concat(spec.dirV ? [one(spec.dirV)] : []).join(",")},latitude${r},longitude${r}`);
+    const raw = parseDapAsciiBlock(text, spec.v), la = parseDapAsciiBlock(text, "latitude"), lo = parseDapAsciiBlock(text, "longitude");
+    const n = box.nx * box.ny;
+    if (!raw || !la || !lo || raw.length < n) throw new Error("NORA3 returned an unexpected response.");
+    const dr = spec.dirV ? parseDapAsciiBlock(text, spec.dirV) : null;
+    const ok = (x) => Number.isFinite(x) && Math.abs(x) < 1e30;
+    const val = Float32Array.from(raw.slice(0, n), (x) => (ok(x) ? x * (spec.scale || 1) + (spec.offset || 0) : NaN));
+    return { nx: box.nx, ny: box.ny, lat: Float64Array.from(la), lon: Float64Array.from(lo), val, dir: dr ? Float32Array.from(dr.slice(0, n), (x) => (ok(x) ? x : NaN)) : null, time: ms };
+  }
+  // MET Norway's WW3 4 km: the run file holding the hour (as fetchMetnoWw3Recent picks them).
+  async function wxSurfWw3(spec, ms, bb) {
+    const toIdx = (lat, lon) => {
+      const r = Math.PI / 180, pp = 22 * r, dl = lon * r - 140 * r, phi = lat * r;
+      const rlat = Math.asin(Math.sin(phi) * Math.sin(pp) + Math.cos(phi) * Math.cos(pp) * Math.cos(dl)) / r;
+      const rlon = Math.atan2(-Math.cos(phi) * Math.sin(dl), Math.cos(pp) * Math.sin(phi) - Math.sin(pp) * Math.cos(phi) * Math.cos(dl)) / r;
+      return [(rlon - 5.53) / 0.04, (rlat + 14.35) / 0.04];
+    };
+    const box = wxSurfIndexBox(bb, toIdx, 624, 1026);
+    if (!box) throw new Error("This area is outside MET Norway's WW3 4 km wave model (Norwegian waters, the North Sea, the Barents Sea).");
+    const dayMs = 864e5, day = Math.floor(ms / dayMs) * dayMs, today = Math.floor(Date.now() / dayMs) * dayMs;
+    const path = (x) => new Date(x).toISOString().slice(0, 10).replace(/-/g, "/");
+    let run = day + 6 * 3600e3;
+    if (day === today) {
+      const latest = await metnoWw3LatestRun(path(today));
+      if (latest !== null && ms >= today + (latest - 6) * 3600e3) run = today + latest * 3600e3;
+      else if (latest === null || latest < 6) run = today - dayMs + 6 * 3600e3;
+    }
+    const ti = Math.round((ms - (run - 6 * 3600e3)) / 3600e3);
+    if (ti < 0 || ti > 72) throw new Error("No WW3 run covers this hour.");
+    const rd = new Date(run), stamp = `${rd.toISOString().slice(0, 10).replace(/-/g, "")}T${String(rd.getUTCHours()).padStart(2, "0")}Z`;
+    const r = `%5B${box.j0}:${box.st}:${box.j1}%5D%5B${box.i0}:${box.st}:${box.i1}%5D`;
+    const one = (v) => `${v}%5B${ti}%5D${r}`;
+    const text = await wxSurfDap(`${METNO_WW3_URL}/${path(run)}/ww3_4km_${stamp}.nc.ascii?${[one(spec.v)].concat(spec.dirV ? [one(spec.dirV)] : []).join(",")},latitude${r},longitude${r}`);
+    const raw = parseDapAsciiBlock(text, spec.v), la = parseDapAsciiBlock(text, "latitude"), lo = parseDapAsciiBlock(text, "longitude");
+    const n = box.nx * box.ny;
+    if (!raw || !la || !lo || raw.length < n) throw new Error("MET Norway's WW3 returned an unexpected response.");
+    const dr = spec.dirV ? parseDapAsciiBlock(text, spec.dirV) : null;
+    const ok = (x) => Number.isFinite(x) && x > -900 && Math.abs(x) < 1e30;
+    return { nx: box.nx, ny: box.ny, lat: Float64Array.from(la), lon: Float64Array.from(lo),
+      val: Float32Array.from(raw.slice(0, n), (x) => (ok(x) ? x : NaN)), dir: dr ? Float32Array.from(dr.slice(0, n), (x) => (ok(x) ? x : NaN)) : null, time: ms };
+  }
+  // Copernicus Marine ARCO time-chunked store of a dataset: URL from its STAC entry, then each
+  // variable's .zarray/.zattrs (chunk shape, dtype, fill, scale/offset). Cached per page load.
+  const wxSurfArcoMeta = new Map();
+  function wxSurfArcoVar(dsKey, v) {
+    const key = dsKey + "/" + v;
+    if (!wxSurfArcoMeta.has(key)) {
+      const ds = WX_SURF_ARCO[dsKey];
+      const p = (async () => {
+        if (!ds.store) {
+          const m = ds.geo.match(/\/arco\/([^/]+)\/([^/]+)\/geoChunked\.zarr/);
+          const res = await fetchWithTimeout(`https://s3.waw3-1.cloudferro.com/mdl-metadata/metadata/${m[1]}/${m[2]}/dataset.stac.json`, 30000);
+          const stac = await res.json();
+          const href = stac && stac.assets && stac.assets.timeChunked && stac.assets.timeChunked.href;
+          if (!href) throw new Error("Copernicus Marine has no time-chunked copy of this dataset.");
+          ds.store = href.replace(/\/$/, "");
+        }
+        const [za, zt] = await Promise.all([`${ds.store}/${v}/.zarray`, `${ds.store}/${v}/.zattrs`].map((u) => fetchWithTimeout(u, 30000).then((r) => (r.ok ? r.json() : {}))));
+        if (!za.shape) throw new Error("Copernicus Marine returned an unexpected response.");
+        const known = (ds.known && ds.known[v]) || [1, 0];
+        return { shape: za.shape, chunks: za.chunks, dtype: za.dtype, fill: za.fill_value, blosc: !!(za.compressor && za.compressor.id === "blosc"),
+          scale: zt.scale_factor ?? known[0], offset: zt.add_offset ?? known[1], zfill: zt._FillValue };
+      })();
+      wxSurfArcoMeta.set(key, p);
+      p.catch(() => wxSurfArcoMeta.delete(key));
+    }
+    return wxSurfArcoMeta.get(key);
+  }
+  async function wxSurfArcoField(dsKey, v, ti, box) {
+    const ds = WX_SURF_ARCO[dsKey], meta = await wxSurfArcoVar(dsKey, v);
+    const nd = meta.shape.length, cT = meta.chunks[0], cY = meta.chunks[nd - 2], cX = meta.chunks[nd - 1];
+    const ct = Math.floor(ti / cT), tOff = ti - ct * cT;
+    const out = new Float32Array(box.nx * box.ny).fill(NaN);
+    const tasks = [];
+    for (let cy = Math.floor(box.j0 / cY); cy <= Math.floor(box.j1 / cY); cy++) for (let cx = Math.floor(box.i0 / cX); cx <= Math.floor(box.i1 / cX); cx++) tasks.push([cy, cx]);
+    const conv = (d) => (/f4$/.test(meta.dtype) ? new Float32Array(d.buffer, d.byteOffset, d.length >> 2) : /f8$/.test(meta.dtype) ? new Float64Array(d.buffer, d.byteOffset, d.length >> 3) : new Int16Array(d.buffer, d.byteOffset, d.length >> 1));
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(6, tasks.length) }, async () => {
+      while (next < tasks.length) {
+        const [cy, cx] = tasks[next++];
+        const url = `${ds.store}/${v}/${ct}.${nd === 4 ? "0." : ""}${cy}.${cx}`;
+        const res = await fetchWithTimeout(url, 90000);
+        if (res.status === 403 || res.status === 404) continue; // an all-land chunk
+        if (!res.ok) throw new Error(`Copernicus Marine didn't answer (HTTP ${res.status}).`);
+        const buf = new Uint8Array(await res.arrayBuffer()), arr = conv(meta.blosc ? bloscDecompress(buf) : buf);
+        for (let jj = 0; jj < box.ny; jj++) {
+          const j = box.j0 + jj * box.st;
+          if (Math.floor(j / cY) !== cy) continue;
+          for (let ii = 0; ii < box.nx; ii++) {
+            const i = box.i0 + ii * box.st;
+            if (Math.floor(i / cX) !== cx) continue;
+            const x = arr[(tOff * cY + (j - cy * cY)) * cX + (i - cx * cX)];
+            if (Number.isFinite(x) && x !== meta.fill && x !== meta.zfill && Math.abs(x) < 1e30) out[jj * box.nx + ii] = x * meta.scale + meta.offset;
+          }
+        }
+      }
+    }));
+    return out;
+  }
+  async function wxSurfArco(spec, ms, bb) {
+    const ds = WX_SURF_ARCO[spec.ds];
+    const ti = Math.round((ms - ds.t0) / (ds.step * 3600e3));
+    if (ti < 0) throw new Error("Copernicus Marine has no data this early.");
+    const toIdx = (lat, lon) => [(lon - ds.lon0) / ds.dlon, (lat - ds.lat0) / ds.dlat];
+    // (Whole chunks are read anyway, so a denser grid costs no more downloading.)
+    const box = wxSurfIndexBox(bb, toIdx, ds.nlon, ds.nlat, 2 * WX_SURF_GRID_NODES);
+    if (!box) throw new Error(spec.ds.startsWith("amm15") ? "This area is outside the Met Office's AMM15 shelf-seas model (46-63° N, 16° W-13° E)." : "This area is outside the model.");
+    const [a, b] = await Promise.all([wxSurfArcoField(spec.ds, spec.v, ti, box), spec.v2 || spec.dirV ? wxSurfArcoField(spec.ds, spec.v2 || spec.dirV, ti, box) : null]);
+    const n = box.nx * box.ny, lat = new Float64Array(n), lon = new Float64Array(n);
+    for (let jj = 0; jj < box.ny; jj++) for (let ii = 0; ii < box.nx; ii++) { lat[jj * box.nx + ii] = ds.lat0 + (box.j0 + jj * box.st) * ds.dlat; lon[jj * box.nx + ii] = ds.lon0 + (box.i0 + ii * box.st) * ds.dlon; }
+    let val = a, dir = spec.dirV ? b : null;
+    if (spec.v2) { // currents: speed, and the direction it flows to
+      val = new Float32Array(n); dir = new Float32Array(n);
+      for (let k = 0; k < n; k++) { val[k] = Math.hypot(a[k], b[k]); dir[k] = ((Math.atan2(a[k], b[k]) * 180) / Math.PI + 360) % 360; }
+    }
+    return { nx: box.nx, ny: box.ny, lat, lon, val, dir, time: ms };
+  }
+
+  // The window: one per page, reused; it asks this page for what to draw (window.__wxSurface).
+  let wxSurfaceWin = null;
+  const WX_SURFACE_VIEW_KEY = "geocalc_wx_surface_view";
+  function wxSurfaceSelection() {
+    const sourceKey = document.getElementById("weatherSource").value, paramKey = document.getElementById("weatherSurfaceParam").value;
+    const src = WEATHER_SOURCES[sourceKey];
+    if (!WX_SURFACE_SOURCES[sourceKey] || !WX_SURFACE_SOURCES[sourceKey].params[paramKey]) return null;
+    const spec = WX_SURFACE_SOURCES[sourceKey].params[paramKey];
+    return { sourceKey, paramKey, source: src.label, credit: src.credit, param: WX_SURFACE_PARAMS[paramKey],
+      step: spec.kind === "arco" ? WX_SURF_ARCO[spec.ds].step : 1, t0: spec.kind === "arco" ? WX_SURF_ARCO[spec.ds].t0 : 0 };
+  }
+  window.__wxSurface = {
+    selection: wxSurfaceSelection,
+    latest: (sel) => wxSurfaceLatest(sel.sourceKey, sel.paramKey),
+    grid: (sel, ms, bb) => wxSurfaceGrid(sel.sourceKey, sel.paramKey, ms, bb),
+    view() {
+      try { const v = JSON.parse(localStorage.getItem(WX_SURFACE_VIEW_KEY) || "null"); if (v && Number.isFinite(v.lat)) return v; } catch {}
+      // Else around the location last shown (or the British Isles).
+      const id = document.getElementById("weatherStation").value, m = /^(-?[\d.]+),(-?[\d.]+)$/.exec(id || "");
+      return m ? { lat: +m[1], lng: +m[2], zoom: 5 } : { lat: 55, lng: -3, zoom: 5 };
+    },
+    saveView(v) { try { localStorage.setItem(WX_SURFACE_VIEW_KEY, JSON.stringify(v)); } catch {} },
+  };
+  function openWeatherSurface() {
+    if (!wxSurfaceSelection()) { showWeatherError("Pick a parameter first."); return; }
+    if (wxSurfaceWin && !wxSurfaceWin.closed && wxSurfaceWin.__wxSurfaceRefresh) { wxSurfaceWin.__wxSurfaceRefresh(); wxSurfaceWin.focus(); return; }
+    const w = Math.min(1400, (screen.availWidth || 1400) - 40), h = Math.min(900, (screen.availHeight || 900) - 60);
+    const win = window.open("", "geocalcWxSurface", `width=${w},height=${h},left=${Math.max(0, Math.round(((screen.availWidth || w) - w) / 2))},top=${Math.max(0, Math.round(((screen.availHeight || h) - h) / 2))}`);
+    if (!win) { showWeatherError("The Surface window was blocked. Please allow pop-ups and try again."); return; }
+    wxSurfaceWin = win;
+    win.document.open();
+    win.document.write(wxSurfacePageHtml());
+    win.document.close();
+    win.focus();
+  }
+  // The selection changed in this page: an open window redraws.
+  function refreshWeatherSurfaceWin() {
+    if (wxSurfaceWin && !wxSurfaceWin.closed && wxSurfaceWin.__wxSurfaceRefresh) wxSurfaceWin.__wxSurfaceRefresh();
+  }
+
+  // The Surface window's script (serialized into the window - self-contained; the data comes from
+  // the opener's window.__wxSurface). A Leaflet map; the grid is refined (Catmull-Rom where all 16
+  // neighbours have values, else bilinear, else - a cell with one corner missing - the plane of its
+  // other three), then drawn as triangles: a triangle with a corner without a value is left out, so
+  // the colours and isolines stop at the coast instead of running across land.
+  function wxSurfacePage() {
+    var $ = function (id) { return document.getElementById(id); };
+    var api = window.opener && !window.opener.closed && window.opener.__wxSurface;
+    if (!api) { $("msg").textContent = "The Geocalculator page was closed."; return; }
+    var CMAPS = {
+      temp: [[0, "#313695"], [0.15, "#4575b4"], [0.3, "#74add1"], [0.42, "#abd9e9"], [0.5, "#e0f3f8"], [0.58, "#fee090"], [0.7, "#fdae61"], [0.85, "#f46d43"], [1, "#a50026"]],
+      humid: [[0, "#8c510a"], [0.3, "#d8b365"], [0.55, "#f6e8c3"], [0.75, "#5ab4ac"], [1, "#01665e"]],
+      press: [[0, "#440154"], [0.25, "#3b528b"], [0.5, "#21918c"], [0.75, "#5ec962"], [1, "#fde725"]],
+      precip: [[0, "#a6d8f0"], [0.2, "#3c8fd8"], [0.4, "#1f5fbf"], [0.55, "#2ca02c"], [0.7, "#f5d000"], [0.85, "#f07800"], [1, "#c00090"]],
+      snow: [[0, "#e3ecfa"], [0.4, "#9ecae1"], [0.7, "#4292c6"], [1, "#5e3c99"]],
+      wind: [[0, "#e0ecf4"], [0.2, "#9ebcda"], [0.35, "#41b6c4"], [0.5, "#78c679"], [0.62, "#fee08b"], [0.75, "#fc8d59"], [0.88, "#d73027"], [1, "#762a83"]],
+      vis: [[0, "#4d4d4d"], [0.35, "#9a9a9a"], [0.65, "#a6cee3"], [1, "#1f78b4"]],
+      cloud: [[0, "#525252"], [0.3, "#969696"], [0.6, "#9ecae1"], [1, "#2171b5"]],
+      wave: [[0, "#c7e9f1"], [0.18, "#7fcdbb"], [0.36, "#41b6c4"], [0.5, "#2c7fb8"], [0.62, "#f6d743"], [0.76, "#f39c12"], [0.9, "#d7301f"], [1, "#7a0177"]],
+      period: [[0, "#440154"], [0.25, "#3b528b"], [0.5, "#21918c"], [0.75, "#5ec962"], [1, "#fde725"]],
+      current: [[0, "#f1eef6"], [0.3, "#bdc9e1"], [0.55, "#74a9cf"], [0.8, "#0570b0"], [1, "#7a0177"]],
+    };
+    var hex = function (h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; };
+    function lut(name) {
+      var st = CMAPS[name] || CMAPS.temp, out = new Uint8ClampedArray(256 * 3);
+      for (var k = 0; k < 256; k++) {
+        var t = k / 255, a = 0;
+        while (a < st.length - 2 && st[a + 1][0] < t) a++;
+        var A = st[a], B = st[a + 1], r = Math.max(0, Math.min(1, (t - A[0]) / (B[0] - A[0] || 1))), ca = hex(A[1]), cb = hex(B[1]);
+        for (var c = 0; c < 3; c++) out[k * 3 + c] = ca[c] + (cb[c] - ca[c]) * r;
+      }
+      return out;
+    }
+    var nice = function (x) {
+      var p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p;
+      return p * (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10);
+    };
+    var fmt = function (x) { return String(Number(x.toFixed(3))); };
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+
+    var v0 = api.view();
+    var map = L.map("map", { zoomSnap: 0.25, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, minZoom: 2, maxZoom: 12 }).setView([v0.lat, v0.lng], v0.zoom);
+    var ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
+    L.tileLayer(ESRI + "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Esri, HERE, Garmin, &copy; OpenStreetMap contributors · coastlines: Natural Earth" }).addTo(map);
+    ["fill", "lbl", "lines"].forEach(function (n, k) { var p = map.createPane(n); p.style.zIndex = 350 + k * 10; p.style.pointerEvents = "none"; });
+    L.tileLayer(ESRI + "World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, pane: "lbl", opacity: 0.85 }).addTo(map);
+    var cFill = document.createElement("canvas"), cLines = document.createElement("canvas");
+    cFill.style.opacity = "0.8";
+    // Coastlines and borders over the colours (Natural Earth; the 1:10m coast when zoomed in).
+    var NE = "https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/", geo = {};
+    function geoLines(name) {
+      if (!geo[name]) {
+        geo[name] = "loading";
+        fetch(NE + name + ".geojson").then(function (r) { return r.json(); }).then(function (j) {
+          var out = [];
+          (j.features || []).forEach(function (f) {
+            var g = f.geometry; if (!g) return;
+            (g.type === "LineString" ? [g.coordinates] : g.type === "MultiLineString" ? g.coordinates : []).forEach(function (cs) {
+              var a = new Float32Array(cs.length * 2), bb = [180, 90, -180, -90];
+              cs.forEach(function (c, k) { a[k * 2] = c[0]; a[k * 2 + 1] = c[1]; bb[0] = Math.min(bb[0], c[0]); bb[1] = Math.min(bb[1], c[1]); bb[2] = Math.max(bb[2], c[0]); bb[3] = Math.max(bb[3], c[1]); });
+              out.push({ a: a, bb: bb });
+            });
+          });
+          geo[name] = out; render();
+        }).catch(function () { geo[name] = null; });
+      }
+      return Array.isArray(geo[name]) ? geo[name] : null;
+    }
+    function drawGeo(lc, lines, color, width) {
+      if (!lines) return;
+      var b = map.getBounds(), s = b.getSouth(), n = b.getNorth(), w = b.getWest(), e = b.getEast();
+      lc.strokeStyle = color; lc.lineWidth = width * dpr;
+      lc.beginPath();
+      lines.forEach(function (l) {
+        if (l.bb[2] < w || l.bb[0] > e || l.bb[3] < s || l.bb[1] > n) return;
+        for (var k = 0; k < l.a.length; k += 2) {
+          var pt = map.latLngToContainerPoint([l.a[k + 1], l.a[k]]);
+          if (k) lc.lineTo(pt.x * dpr, pt.y * dpr); else lc.moveTo(pt.x * dpr, pt.y * dpr);
+        }
+      });
+      lc.stroke();
+    }
+    map.getPane("fill").appendChild(cFill); map.getPane("lines").appendChild(cLines);
+
+    var sel = null, tMs = null, latestMs = null, grid = null, gridBB = null, R = null, scale = null, vbuf = null, seq = 0, retryTimer = null;
+    function msg(t, err) { var m = $("msg"); m.textContent = t || ""; m.className = err ? "err" : ""; }
+    function viewBB() {
+      var b = map.getBounds(), padX = (b.getEast() - b.getWest()) * 0.03, padY = (b.getNorth() - b.getSouth()) * 0.03, r = function (x) { return Math.round(x * 100) / 100; };
+      return { s: r(Math.max(-85, b.getSouth() - padY)), n: r(Math.min(85, b.getNorth() + padY)), w: r(Math.max(-180, b.getWest() - padX)), e: r(Math.min(180, b.getEast() + padX)) };
+    }
+    function timeLabel() {
+      $("tlab").textContent = tMs === null ? "—" : new Date(tMs).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+      $("next").disabled = tMs === null || latestMs === null || tMs >= latestMs;
+    }
+    function snap(ms) { var st = sel.step * 3600e3; return sel.t0 + Math.floor((ms - sel.t0) / st) * st; }
+    // (Re)read the selection from the main page; the newest hour; draw.
+    async function start() {
+      var s = api.selection();
+      if (!s) { msg("Pick a parameter in the Weather tab.", true); return; }
+      var sourceChanged = !sel || sel.sourceKey !== s.sourceKey;
+      sel = s;
+      document.title = sel.param.label + " · " + sel.source;
+      $("ttl").textContent = sel.param.label + " (" + sel.param.unit + ") · " + sel.source;
+      $("credit").textContent = sel.credit;
+      msg("Finding the newest hour…");
+      try { latestMs = await api.latest(sel); } catch (e) { msg(e.message || String(e), true); return; }
+      if (sourceChanged || tMs === null || tMs > latestMs) tMs = latestMs;
+      tMs = snap(tMs);
+      timeLabel();
+      load();
+    }
+    async function load() {
+      var my = ++seq, bb = viewBB();
+      clearTimeout(retryTimer);
+      msg("Loading…");
+      $("draw").classList.remove("hot");
+      try {
+        var g = await api.grid(sel, tMs, bb);
+        if (my !== seq) return;
+        grid = g; gridBB = bb;
+        R = refine(g);
+        render();
+        msg("");
+        $("res").textContent = g.nx + " × " + g.ny + " points";
+      } catch (e) {
+        if (my !== seq) return;
+        msg(e.message || String(e), true);
+        if (e.retryAfter) retryTimer = setTimeout(load, e.retryAfter * 1000 + 1000);
+      }
+    }
+    // The grid refined to about 220 nodes a side.
+    function refine(g) {
+      var p = sel.param, nx = g.nx, ny = g.ny, V = g.val;
+      var f = Math.max(1, Math.min(6, Math.round(220 / Math.max(nx, ny))));
+      var NX = (nx - 1) * f + 1, NY = (ny - 1) * f + 1, N = NX * NY;
+      var lat = new Float64Array(N), lon = new Float64Array(N), val = new Float32Array(N), du = g.dir ? new Float32Array(N) : null, dv = g.dir ? new Float32Array(N) : null;
+      var at = function (i, j) { return V[j * nx + i]; };
+      var cr = function (p0, p1, p2, p3, t) { return 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t); };
+      var vmin = Infinity, vmax = -Infinity;
+      for (var J = 0; J < NY; J++) {
+        var fy = J / f, j = Math.min(Math.floor(fy), ny - 2), ty = fy - j;
+        for (var I = 0; I < NX; I++) {
+          var fx = I / f, i = Math.min(Math.floor(fx), nx - 2), tx = fx - i, k = J * NX + I;
+          var ia = j * nx + i, ib = ia + 1, ic = ia + nx + 1, id = ia + nx;
+          var w00 = (1 - tx) * (1 - ty), w10 = tx * (1 - ty), w11 = tx * ty, w01 = (1 - tx) * ty;
+          lat[k] = g.lat[ia] * w00 + g.lat[ib] * w10 + g.lat[ic] * w11 + g.lat[id] * w01;
+          lon[k] = g.lon[ia] * w00 + g.lon[ib] * w10 + g.lon[ic] * w11 + g.lon[id] * w01;
+          var a = V[ia], b = V[ib], c = V[ic], d = V[id], fa = a === a, fb = b === b, fc = c === c, fd = d === d, n = fa + fb + fc + fd, x = NaN;
+          if (n === 4) {
+            x = a * w00 + b * w10 + c * w11 + d * w01;
+            if (tx > 1e-9 || ty > 1e-9) {
+              if (i > 0 && j > 0 && i < nx - 2 && j < ny - 2) {
+                var rows = [], okb = true;
+                for (var q = -1; q <= 2 && okb; q++) {
+                  var r0 = at(i - 1, j + q), r1 = at(i, j + q), r2 = at(i + 1, j + q), r3 = at(i + 2, j + q);
+                  if (!(r0 === r0 && r1 === r1 && r2 === r2 && r3 === r3)) okb = false; else rows.push(cr(r0, r1, r2, r3, tx));
+                }
+                if (okb) x = cr(rows[0], rows[1], rows[2], rows[3], ty);
+              }
+            }
+          } else if (n === 3) {
+            // The missing corner at (cx, cy): only the triangle of the other three, as a plane.
+            var cx, cy;
+            if (!fa) { cx = 0; cy = 0; } else if (!fb) { cx = 1; cy = 0; } else if (!fc) { cx = 1; cy = 1; } else { cx = 0; cy = 1; }
+            var gx = cx ? 1 - tx : tx, gy = cy ? 1 - ty : ty;
+            if (gx + gy >= 1 - 1e-9) {
+              // In flipped coordinates the missing corner is (0,0): p1 (1,0), p2 (0,1), o (1,1).
+              var C = function (X, Y) { var ii = cx ? 1 - X : X, jj = cy ? 1 - Y : Y; return [a, b, d, c][ii + jj * 2]; };
+              var p1 = C(1, 0), p2 = C(0, 1), o = C(1, 1);
+              x = p1 + p2 - o + (o - p2) * gx + (o - p1) * gy;
+            }
+          }
+          if (x === x) {
+            if (p.min !== undefined && x < p.min) x = p.min;
+            if (p.max !== undefined && x > p.max) x = p.max;
+            if (x < vmin) vmin = x; if (x > vmax) vmax = x;
+          }
+          val[k] = x;
+          if (du) {
+            var su = 0, sv = 0, sw = 0, D = g.dir;
+            [[ia, w00], [ib, w10], [ic, w11], [id, w01]].forEach(function (e) { var dd = D[e[0]]; if (dd === dd && V[e[0]] === V[e[0]]) { su += Math.sin(dd * Math.PI / 180) * e[1]; sv += Math.cos(dd * Math.PI / 180) * e[1]; sw += e[1]; } });
+            du[k] = sw > 0 ? su : NaN; dv[k] = sw > 0 ? sv : NaN;
+          }
+        }
+      }
+      return { NX: NX, NY: NY, lat: lat, lon: lon, val: val, du: du, dv: dv, vmin: vmin, vmax: vmax };
+    }
+    // Contour levels and the colour scale.
+    function scaleFor(p, vmin, vmax) {
+      if (p.levels) {
+        var L0 = p.levels.filter(function (x) { return x <= vmax * 1.0001; });
+        if (L0.length < 2) L0 = p.levels.slice(0, 2);
+        return { levels: L0, lo: L0[0], hi: L0[L0.length - 1], classes: true, below: true };
+      }
+      var raw = Math.max((vmax - vmin) / 12, p.minStep || 0, Math.pow(10, -p.dec));
+      // (Pressure in the usual 1, 2, 4… hPa steps.)
+      var step = p.cmap === "press" ? ([1, 2, 4, 8, 16].filter(function (x) { return x >= raw; })[0] || 20) : nice(raw);
+      var lo = Math.floor(vmin / step) * step, hi = Math.ceil(vmax / step) * step;
+      if (hi <= lo) hi = lo + step;
+      var lv = [];
+      for (var x = lo; x <= hi + step * 1e-6; x += step) lv.push(Math.round(x / step) * step);
+      return { levels: lv, lo: lo, hi: hi, step: step };
+    }
+    function tOf(s, x) {
+      if (!s.classes) return (x - s.lo) / (s.hi - s.lo);
+      var L0 = s.levels;
+      if (x <= L0[0]) return 0;
+      for (var k = 1; k < L0.length; k++) if (x <= L0[k]) return (k - 1 + (x - L0[k - 1]) / (L0[k] - L0[k - 1])) / (L0.length - 1);
+      return 1;
+    }
+    function render() {
+      var size = map.getSize(), W = Math.round(size.x * dpr), H = Math.round(size.y * dpr), origin = map.containerPointToLayerPoint([0, 0]);
+      [cFill, cLines].forEach(function (c) { c.width = W; c.height = H; c.style.width = size.x + "px"; c.style.height = size.y + "px"; L.DomUtil.setPosition(c, origin); });
+      var lc = cLines.getContext("2d");
+      lc.lineJoin = "round"; lc.lineCap = "round";
+      var z = map.getZoom();
+      drawGeo(lc, geoLines("ne_50m_admin_0_boundary_lines_land"), "rgba(70,70,70,0.75)", 0.8);
+      drawGeo(lc, z >= 6 ? geoLines("ne_10m_coastline") || geoLines("ne_50m_coastline") : geoLines("ne_50m_coastline"), "#262626", 1.1);
+      if (!R) return;
+      if (!(R.vmax >= R.vmin)) { vbuf = null; msg("Too few points with values in this view to draw a surface - zoom in.", true); return; }
+      var p = sel.param, s = scale = scaleFor(p, R.vmin, R.vmax), col = lut(p.cmap);
+      var NX = R.NX, NY = R.NY, N = NX * NY, PX = new Float32Array(N), PY = new Float32Array(N);
+      for (var k = 0; k < N; k++) { var pt = map.latLngToContainerPoint([R.lat[k], R.lon[k]]); PX[k] = pt.x * dpr; PY[k] = pt.y * dpr; }
+      var ctx = cFill.getContext("2d"), img = ctx.createImageData(W, H), px = img.data;
+      vbuf = new Float32Array(W * H).fill(NaN);
+      var AS = Math.round(52 * dpr), arrows = [];
+      var V = R.val;
+      function tri(i0, i1, i2) {
+        var x0 = PX[i0], y0 = PY[i0], x1 = PX[i1], y1 = PY[i1], x2 = PX[i2], y2 = PY[i2];
+        var minX = Math.max(0, Math.floor(Math.min(x0, x1, x2))), maxX = Math.min(W - 1, Math.ceil(Math.max(x0, x1, x2)));
+        var minY = Math.max(0, Math.floor(Math.min(y0, y1, y2))), maxY = Math.min(H - 1, Math.ceil(Math.max(y0, y1, y2)));
+        if (minX > maxX || minY > maxY) return;
+        var den = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2);
+        if (Math.abs(den) < 1e-9) return;
+        var v0 = V[i0], v1 = V[i1], v2 = V[i2], e = -1e-4;
+        for (var y = minY; y <= maxY; y++) {
+          var py = y + 0.5;
+          for (var x = minX; x <= maxX; x++) {
+            var pxx = x + 0.5;
+            var a = ((y1 - y2) * (pxx - x2) + (x2 - x1) * (py - y2)) / den;
+            if (a < e) continue;
+            var b = ((y2 - y0) * (pxx - x2) + (x0 - x2) * (py - y2)) / den;
+            if (b < e) continue;
+            var c = 1 - a - b;
+            if (c < e) continue;
+            var v = a * v0 + b * v1 + c * v2, o = y * W + x;
+            vbuf[o] = v;
+            if (s.below && v < s.lo) continue;
+            var t = tOf(s, v), li = Math.max(0, Math.min(255, Math.round(t * 255))) * 3;
+            px[o * 4] = col[li]; px[o * 4 + 1] = col[li + 1]; px[o * 4 + 2] = col[li + 2]; px[o * 4 + 3] = 255;
+          }
+        }
+        if (R.du) { // arrows at the lattice points inside this triangle
+          for (var gy = Math.ceil((minY - AS / 2) / AS); gy * AS + AS / 2 <= maxY; gy++) for (var gx = Math.ceil((minX - AS / 2) / AS); gx * AS + AS / 2 <= maxX; gx++) {
+            var X = gx * AS + AS / 2, Y = gy * AS + AS / 2;
+            var A = ((y1 - y2) * (X - x2) + (x2 - x1) * (Y - y2)) / den, B = ((y2 - y0) * (X - x2) + (x0 - x2) * (Y - y2)) / den, Cc = 1 - A - B;
+            if (A < 0 || B < 0 || Cc < 0) continue;
+            var u = A * R.du[i0] + B * R.du[i1] + Cc * R.du[i2], w = A * R.dv[i0] + B * R.dv[i1] + Cc * R.dv[i2];
+            if (u === u && w === w) arrows.push([X, Y, u, w]);
+          }
+        }
+      }
+      for (var J = 0; J < NY - 1; J++) for (var I = 0; I < NX - 1; I++) {
+        var a = J * NX + I, b = a + 1, c = a + NX + 1, d = a + NX;
+        var fa = V[a] === V[a], fb = V[b] === V[b], fc = V[c] === V[c], fd = V[d] === V[d], n = fa + fb + fc + fd;
+        if (n === 4) { tri(a, b, c); tri(a, c, d); }
+        else if (n === 3) { if (!fa) tri(b, c, d); else if (!fb) tri(a, c, d); else if (!fc) tri(a, b, d); else tri(a, b, c); }
+      }
+      ctx.putImageData(img, 0, 0);
+      // Isolines: marching squares over cells with all four values.
+      var labels = [];
+      s.levels.forEach(function (lv) {
+        var segs = [], ends = new Map();
+        var edgePt = function (i0, i1) { var va = V[i0], vb = V[i1], r = (lv - va) / (vb - va); return [PX[i0] + (PX[i1] - PX[i0]) * r, PY[i0] + (PY[i1] - PY[i0]) * r]; };
+        for (var J = 0; J < NY - 1; J++) for (var I = 0; I < NX - 1; I++) {
+          var a = J * NX + I, b = a + 1, c = a + NX + 1, d = a + NX;
+          var va = V[a], vb = V[b], vc = V[c], vd = V[d];
+          if (!(va === va && vb === vb && vc === vc && vd === vd)) continue;
+          var m = (va >= lv ? 1 : 0) | (vb >= lv ? 2 : 0) | (vc >= lv ? 4 : 0) | (vd >= lv ? 8 : 0);
+          if (m === 0 || m === 15) continue;
+          // edges: 0 bottom a-b, 1 right b-c, 2 top d-c, 3 left a-d (keys shared with the neighbours)
+          var E = [["h", a, b], ["v", b, c], ["h", d, c], ["v", a, d]];
+          var pairs;
+          switch (m) {
+            case 1: case 14: pairs = [[0, 3]]; break;
+            case 2: case 13: pairs = [[0, 1]]; break;
+            case 3: case 12: pairs = [[1, 3]]; break;
+            case 4: case 11: pairs = [[1, 2]]; break;
+            case 6: case 9: pairs = [[0, 2]]; break;
+            case 7: case 8: pairs = [[2, 3]]; break;
+            case 5: pairs = (va + vb + vc + vd) / 4 >= lv ? [[0, 1], [2, 3]] : [[0, 3], [1, 2]]; break;
+            case 10: pairs = (va + vb + vc + vd) / 4 >= lv ? [[0, 3], [1, 2]] : [[0, 1], [2, 3]]; break;
+          }
+          pairs.forEach(function (pr) {
+            var k1 = E[pr[0]][0] + E[pr[0]][1], k2 = E[pr[1]][0] + E[pr[1]][1];
+            var si = segs.length;
+            segs.push({ k: [k1, k2], p: [edgePt(E[pr[0]][1], E[pr[0]][2]), edgePt(E[pr[1]][1], E[pr[1]][2])], used: false });
+            [k1, k2].forEach(function (kk) { var l = ends.get(kk); if (l) l.push(si); else ends.set(kk, [si]); });
+          });
+        }
+        // Chain the segments into lines through their shared edge points.
+        segs.forEach(function (sg0, si0) {
+          if (sg0.used) return;
+          sg0.used = true;
+          var line = [sg0.p[0], sg0.p[1]];
+          [1, 0].forEach(function (endIdx) {
+            var key = sg0.k[endIdx];
+            for (;;) {
+              var l = ends.get(key) || [], nxt = -1;
+              for (var z = 0; z < l.length; z++) if (!segs[l[z]].used) { nxt = l[z]; break; }
+              if (nxt < 0) break;
+              var sg = segs[nxt]; sg.used = true;
+              var far = sg.k[0] === key ? 1 : 0;
+              if (endIdx === 1) line.push(sg.p[far]); else line.unshift(sg.p[far]);
+              key = sg.k[far];
+            }
+          });
+          lc.beginPath();
+          lc.moveTo(line[0][0], line[0][1]);
+          for (var z = 1; z < line.length; z++) lc.lineTo(line[z][0], line[z][1]);
+          lc.strokeStyle = "rgba(25,30,35,0.75)"; lc.lineWidth = 1.1 * dpr; lc.stroke();
+          // Labels along it, every ~320 px.
+          var len = 0, cum = [0];
+          for (z = 1; z < line.length; z++) { len += Math.hypot(line[z][0] - line[z - 1][0], line[z][1] - line[z - 1][1]); cum.push(len); }
+          if (len < 120 * dpr) return;
+          var gap = 320 * dpr;
+          for (var sd = Math.min(len / 2, gap / 2); sd < len; sd += gap) {
+            var q = 1; while (q < cum.length - 1 && cum[q] < sd) q++;
+            var A = line[q - 1], B = line[q], rr = (sd - cum[q - 1]) / ((cum[q] - cum[q - 1]) || 1);
+            var X = A[0] + (B[0] - A[0]) * rr, Y = A[1] + (B[1] - A[1]) * rr;
+            if (X < 20 * dpr || Y < 12 * dpr || X > W - 20 * dpr || Y > H - 12 * dpr) continue;
+            if (labels.some(function (o) { return Math.hypot(o[0] - X, o[1] - Y) < 70 * dpr; })) continue;
+            var ang = Math.atan2(B[1] - A[1], B[0] - A[0]);
+            if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI;
+            labels.push([X, Y, ang, fmt(lv)]);
+          }
+        });
+      });
+      lc.font = "700 " + Math.round(11 * dpr) + "px Segoe UI, Roboto, sans-serif";
+      lc.textAlign = "center"; lc.textBaseline = "middle";
+      labels.forEach(function (o) {
+        lc.save(); lc.translate(o[0], o[1]); lc.rotate(o[2]);
+        lc.lineWidth = 3.2 * dpr; lc.strokeStyle = "rgba(255,255,255,0.95)"; lc.strokeText(o[3], 0, 0);
+        lc.fillStyle = "#111"; lc.fillText(o[3], 0, 0);
+        lc.restore();
+      });
+      // Direction arrows (towards where it goes).
+      var toward = p.arrows === "from" ? 180 : 0;
+      arrows.forEach(function (o) {
+        var ang = Math.atan2(o[2], o[3]) + toward * Math.PI / 180, dx = Math.sin(ang), dy = -Math.cos(ang), Lh = 9 * dpr;
+        var x1 = o[0] - dx * Lh, y1 = o[1] - dy * Lh, x2 = o[0] + dx * Lh, y2 = o[1] + dy * Lh, hw = 4 * dpr;
+        [["rgba(255,255,255,0.9)", 3.4 * dpr], ["#1b1f24", 1.4 * dpr]].forEach(function (st) {
+          lc.strokeStyle = st[0]; lc.lineWidth = st[1];
+          lc.beginPath(); lc.moveTo(x1, y1); lc.lineTo(x2, y2);
+          lc.moveTo(x2 - dx * hw * 1.4 - dy * hw, y2 - dy * hw * 1.4 + dx * hw); lc.lineTo(x2, y2); lc.lineTo(x2 - dx * hw * 1.4 + dy * hw, y2 - dy * hw * 1.4 - dx * hw);
+          lc.stroke();
+        });
+      });
+      legend(s, col);
+      var vb = map.getBounds(), cover = gridBB && vb.getSouth() >= gridBB.s - 0.01 && vb.getNorth() <= gridBB.n + 0.01 && vb.getWest() >= gridBB.w - 0.01 && vb.getEast() <= gridBB.e + 0.01;
+      var small = gridBB && (vb.getNorth() - vb.getSouth()) * (vb.getEast() - vb.getWest()) < 0.3 * (gridBB.n - gridBB.s) * (gridBB.e - gridBB.w);
+      $("draw").classList.toggle("hot", !cover || small);
+    }
+    function legend(s, col) {
+      var c = $("legend"), Wc = 330, Hc = 50, x0 = 12, x1 = Wc - 12, y0 = 18, hb = 12;
+      c.width = Wc * dpr; c.height = Hc * dpr; c.style.width = Wc + "px"; c.style.height = Hc + "px";
+      var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, Wc, Hc);
+      g.fillStyle = "rgba(255,255,255,0.9)"; g.fillRect(0, 0, Wc, Hc);
+      g.font = "600 11px Segoe UI, Roboto, sans-serif"; g.fillStyle = "#17262a"; g.textBaseline = "alphabetic"; g.textAlign = "left";
+      g.fillText(sel.param.label + " (" + sel.param.unit + ")", x0, 13);
+      for (var x = x0; x < x1; x++) {
+        var t = (x - x0) / (x1 - x0), li = Math.round(t * 255) * 3;
+        g.fillStyle = "rgb(" + col[li] + "," + col[li + 1] + "," + col[li + 2] + ")"; g.fillRect(x, y0, 1, hb);
+      }
+      g.strokeStyle = "#8a9a9d"; g.lineWidth = 0.6; g.strokeRect(x0, y0, x1 - x0, hb);
+      var L0 = s.levels, every = Math.max(1, Math.ceil(L0.length / 9));
+      g.fillStyle = "#17262a"; g.textAlign = "center"; g.font = "10px Segoe UI, Roboto, sans-serif";
+      L0.forEach(function (lv, k) {
+        if (k % every) return;
+        var x = x0 + tOf(s, lv) * (x1 - x0);
+        g.fillRect(x - 0.3, y0 + hb, 0.6, 3);
+        g.fillText(fmt(lv), Math.max(x0 + 8, Math.min(x1 - 8, x)), y0 + hb + 14);
+      });
+      c.hidden = false;
+    }
+    map.on("moveend zoomend resize", function () {
+      render();
+      var c = map.getCenter();
+      api.saveView({ lat: c.lat, lng: c.lng, zoom: map.getZoom() });
+    });
+    map.on("mousemove", function (e) {
+      var h = $("hov");
+      if (!vbuf) { h.textContent = ""; return; }
+      var W = cFill.width, x = Math.round(e.containerPoint.x * dpr), y = Math.round(e.containerPoint.y * dpr), v = vbuf[y * W + x];
+      var ll = e.latlng, pos = Math.abs(ll.lat).toFixed(2) + "°" + (ll.lat >= 0 ? "N" : "S") + " " + Math.abs(ll.lng).toFixed(2) + "°" + (ll.lng >= 0 ? "E" : "W");
+      h.textContent = pos + "  " + (v === v ? v.toFixed(sel.param.dec) + " " + sel.param.unit : "no value");
+    });
+    map.on("mouseout", function () { $("hov").textContent = ""; });
+    function step(k) {
+      if (tMs === null) return;
+      var t = tMs + k * sel.step * 3600e3;
+      if (t > latestMs) return;
+      tMs = t; timeLabel(); load();
+    }
+    $("prev").onclick = function () { step(-1); };
+    $("next").onclick = function () { step(1); };
+    $("latest").onclick = function () { tMs = null; start(); };
+    $("draw").onclick = function () { load(); };
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") step(-1);
+      else if (e.key === "ArrowRight") step(1);
+      else if (e.key === "Escape") window.close();
+    });
+    window.__wxSurfaceRefresh = start;
+    start();
+  }
+  function wxSurfacePageHtml() {
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Surface</title>' +
+      '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">' +
+      "<style>html,body{margin:0;height:100%;font-family:-apple-system,Segoe UI,Roboto,sans-serif}" +
+      "#bar{position:absolute;inset:0 0 auto 0;height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#1b1f24;color:#e8eaed;font-size:12px;box-sizing:border-box;white-space:nowrap;overflow:hidden}" +
+      "#ttl{font-size:13px;font-weight:600}" +
+      "#bar button{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:5px;padding:4px 9px;font:inherit;font-weight:600;cursor:pointer}" +
+      "#bar button:hover{filter:brightness(1.2)}#bar button:disabled{opacity:.4;cursor:default}" +
+      "#bar #draw.hot{background:#2266d4;border-color:#2266d4;color:#fff}" +
+      "#tlab{font-family:ui-monospace,Consolas,monospace;font-weight:600;min-width:136px;text-align:center}" +
+      ".grp{display:inline-flex;align-items:center;gap:5px}" +
+      "#msg{color:#9aa0a6;overflow:hidden;text-overflow:ellipsis;min-width:0}#msg.err{color:#ff9b8f}" +
+      "#hov{margin-left:auto;font-family:ui-monospace,Consolas,monospace;color:#cfe3ff}" +
+      "#credit{position:absolute;right:0;bottom:16px;z-index:800;font-size:10px;color:#333;background:rgba(255,255,255,.75);padding:1px 6px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+      "#res{color:#9aa0a6}" +
+      "#map{position:absolute;inset:44px 0 0 0;background:#e8eef0}" +
+      "#legend{position:absolute;left:10px;bottom:22px;z-index:800;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}" +
+      "</style></head><body>" +
+      '<div id="bar"><span id="ttl"></span>' +
+      '<span class="grp"><button id="prev" type="button" title="An hour earlier (Left arrow)">&#9664;</button><span id="tlab">—</span>' +
+      '<button id="next" type="button" title="An hour later (Right arrow)">&#9654;</button><button id="latest" type="button">Latest</button></span>' +
+      '<button id="draw" type="button" title="Read the model again for the area now shown (finer points when zoomed in)">Draw this view</button>' +
+      '<span id="res"></span><span id="msg"></span><span id="hov"></span></div>' +
+      '<div id="map"></div><canvas id="legend" hidden></canvas><div id="credit"></div>' +
+      '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"><\/script>' +
+      "<script>(" + wxSurfacePage.toString() + ")();<\/script></body></html>";
+  }
+
+  // Mode (Data: Models only): Point - the readout for a location; Surface - the Location menu
+  // becomes a Parameter menu and the Series button opens the Surface window.
+  function weatherSurfaceMode() {
+    return document.getElementById("weatherData").value === "models" && document.getElementById("weatherMode").value === "surface";
+  }
+  // The Parameter menu: the selected model's parameters, keeping the one picked where it has it.
+  function populateWeatherSurfaceParams() {
+    const sel = document.getElementById("weatherSurfaceParam"), keep = sel.value;
+    const keys = wxSurfaceParamsFor(document.getElementById("weatherSource").value);
+    sel.innerHTML = "";
+    keys.forEach((k) => sel.add(new Option(WX_SURFACE_PARAMS[k].label, k)));
+    if (keys.includes(keep)) sel.value = keep;
+  }
+  function syncWeatherMode() {
+    const surface = weatherSurfaceMode();
+    document.getElementById("weatherStation").hidden = surface;
+    document.getElementById("weatherMapBtn").hidden = surface;
+    document.getElementById("weatherSurfaceParam").hidden = !surface;
+    const name = surface ? "Parameter" : document.getElementById("weatherData").value === "models" ? "Location" : "Station";
+    document.getElementById("weatherStationTitle").textContent = name;
+    document.getElementById("label-weatherStation").textContent = name;
+    const btn = document.getElementById("weatherSavedSeriesBtn");
+    btn.textContent = surface ? "Surface" : "Series";
+    btn.title = surface
+      ? "A map of the selected parameter from this model, in its own window: colours, isolines and (wind, waves, currents) direction arrows"
+      : "All series saved with a chart window's Add button (observations and Forecast tab forecasts), on one chart";
+    if (surface) refreshWeatherSurfaceWin();
+  }
+
   function weatherSource() {
     return WEATHER_SOURCES[document.getElementById("weatherSource").value];
   }
@@ -18428,13 +19308,18 @@
         try { weatherSeriesWin.postMessage({ type: "geocalc-series-added", message: addShownWeatherSeries(String(d.title || "")) }, "*"); } catch {}
       }
     });
-    document.getElementById("weatherSavedSeriesBtn").addEventListener("click", () => openSavedSeries());
+    // (In Surface mode the button opens the Surface window instead.)
+    document.getElementById("weatherSavedSeriesBtn").addEventListener("click", () => (weatherSurfaceMode() ? openWeatherSurface() : openSavedSeries()));
     document.getElementById("weatherSource").addEventListener("change", () => {
       syncWeatherKeyRow();
       populateWeatherStationSelect();
+      populateWeatherSurfaceParams();
       refreshWeather();
       refreshWeatherMapStations(); // an open station map switches to the new source's stations
+      refreshWeatherSurfaceWin();
     });
+    document.getElementById("weatherMode").addEventListener("change", syncWeatherMode);
+    document.getElementById("weatherSurfaceParam").addEventListener("change", refreshWeatherSurfaceWin);
     syncWeatherKeyRow();
     // Data: Measurements (station sources) or Models (ERA5) - the Source menu lists only that kind.
     // Switching back restores the measurement source and station that were shown.
@@ -18451,6 +19336,9 @@
       const dlp = document.getElementById("weatherDlpSaverBtn");
       dlp.disabled = models;
       dlp.title = models ? "The DLP saver is for measurements only" : "";
+      document.getElementById("weatherModeCol").hidden = !models;
+      populateWeatherSurfaceParams();
+      syncWeatherMode();
     };
     dataSel.addEventListener("change", () => {
       const models = dataSel.value === "models";
