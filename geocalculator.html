@@ -2683,7 +2683,7 @@
         <dt>Surface</dt>
         <dd><b>Latest &ndash; colour / b&amp;w</b>: the Met Office surface analysis as on its website, every 12 hours for the last ~7 days &ndash; between them and the archive (about a month behind) there's a gap of a few weeks, which NOAA's Atlantic charts and the GFS based draw cover. <b>Analysis &ndash; N Atlantic &amp; Europe</b> (ASXX): the Met Office surface analysis &ndash; isobars, fronts, highs and lows from Greenland and the Atlantic to Europe &ndash; every 6 hours (00, 06, 12, 18 UTC), April 2003 to last month. <b>Northern / Southern Hemisphere</b>: hemispheric surface analyses, every 12 hours (00, 12 UTC), from August 2003. <b>North Atlantic</b>: surface charts every 6 hours (some days also hourly ones), August 2003 to November 2012. <b>British Isles</b>: surface charts for the British Isles and near continent, August 2003 to November 2018 &ndash; with long gaps (some months hold a single chart), in later years hourly (a month's list then takes several seconds to load). Before 2010 all Met Office series have large gaps. <b>NOAA OPC east / west</b>: the Atlantic surface analysis (fronts, isobars every 4 hPa, gale and storm warnings), black and white, turned upright here. <b>NOAA WPC</b>: North America with its coastal waters. <b>DWD</b>: colour analyses with fronts and isobars, large images (about 4.6 MB each).</dd>
         <dt>Date, time and stepping</dt>
-        <dd>Pick a date: the charts held for that day appear as times (UTC, the chart's validity time) &ndash; the first is shown. Previous / Next step chart by chart, across days and months. Where the archive holds two charts for one time (re-issues), the later one is shown. The analyses are images; the hemisphere and regional charts are PDFs (1&ndash;2 MB each, shown in the browser's PDF viewer, where they can be zoomed). Click the chart to open it full screen in its own window (Esc closes it) &ndash; PDFs can be zoomed there. Open the archive page or download the original file with the links under the chart.</dd>
+        <dd>Pick a date: the charts held for that day appear as times (UTC, the chart's validity time) &ndash; the first is shown. Previous / Next step chart by chart, across days and months. Where the archive holds two charts for one time (re-issues), the later one is shown. The analyses are images; the hemisphere and regional charts are PDFs (1&ndash;2 MB each, shown in the browser's PDF viewer, where they can be zoomed). Click the chart to open it full screen in its own window (Esc closes it) &ndash; PDFs can be zoomed there. For image charts, there and in the animation window the mouse wheel zooms in and out about the pointer (drag to move, double-click or 0 to reset), and a right-click on the chart offers <b>Copy image</b> and <b>Save image</b> (named e.g. DWD_dwdna_20261204_0600.png) &ndash; read through the app's Worker where the chart's host doesn't allow it directly; for NOAA WPC charts the browser's own menu opens instead. Shift+right-click always opens the browser's menu. Open the archive page or download the original file with the links under the chart.</dd>
       </dl>
     </dialog>
   </div>
@@ -2730,6 +2730,7 @@
           <label class="checkbox-3d-label" for="satCoast"><input type="checkbox" id="satCoast" checked /> Coastlines &amp; borders</label>
           <label class="checkbox-3d-label" for="satGrid"><input type="checkbox" id="satGrid" /> Lat/lon grid</label>
           <label class="checkbox-3d-label" for="satFronts" title="Isobars, highs and lows and fronts from DWD's surface analysis nearest in time (every 6 h, within 3 h; from 31 Oct 2026)"><input type="checkbox" id="satFronts" /> DWD fronts &amp; isobars</label>
+          <label class="checkbox-3d-label" for="satIcon" title="Hourly sea-level pressure isobars of DWD's ICON weather model (yellow) – the model, not a forecaster's analysis; last ~1.5 days only"><input type="checkbox" id="satIcon" /> ICON isobars</label>
         </div>
       </div>
       <div class="point-card">
@@ -2793,8 +2794,10 @@
         <dd>EUMETSAT images are drawn in the European equal-area projection (ETRS89-LAEA, EPSG:3035), so Northern Europe keeps its shape. Pick a preset area or <b>Around a point</b>: a box of the chosen size centred on the given latitude and longitude, marked with a red cross. Coastlines, borders and a 10&deg; lat/lon grid can be drawn on top.</dd>
         <dt>DWD fronts &amp; isobars</dt>
         <dd>With this box ticked (EUMETSAT and radar images), the isobars, their pressure labels (hPa), highs (H) and lows (T, German <i>Tief</i>) and the fronts of the German weather service's surface analysis for Europe are drawn over the image &ndash; the analysis nearest the image's time, within 3 hours (DWD draws one every 6 hours: 00, 06, 12 and 18 UTC, and publishes it about 2 hours later &ndash; so for the newest images, the newest analysis up to 6 hours older is used); its time is added to the image's corner stamp (&ldquo;DWD 06 UTC&rdquo;). They are taken from DWD's own chart, the one the Synoptic tab shows: the app reads the chart's picture (about 5&nbsp;MB, through its Cloudflare Worker), keeps the black isobars and labels and the coloured fronts &ndash; <span style="color:#4682ff">cold</span>, <span style="color:#ff372d">warm</span> and <span style="color:#ee82ee">occluded</span>, with their triangles and half-circles &ndash; and leaves out the station plots and the chart's grid, then moves them onto the image's map (the chart's projection, polar stereographic about 10&deg;E, was fitted to its own coastlines to within about 2&nbsp;km). Isobars and labels are drawn white with a dark rim, so they show on cloud and on dark sea. The chart covers Europe from the mid-Atlantic to the Urals and north to about 72&deg;N &ndash; beyond it nothing is drawn. Available from 31 October 2026 (the app's archive of DWD charts, with a few gaps such as 12 November) to now. A station dot touching an isobar can come along with it. &copy; DWD.</dd>
+        <dt>ICON isobars</dt>
+        <dd>With this box ticked (EUMETSAT and radar images), the sea-level pressure isobars (every 5&nbsp;hPa, labelled) of DWD's global ICON weather model are drawn over the image in <span style="color:#e6c200">yellow</span>, for the full hour nearest the image's time, from DWD's map server (maps.dwd.de). They come from the newest model run (00, 06, 12 or 18 UTC) not later than that hour &ndash; its analysis or a forecast up to 5 hours ahead &ndash; and the run and the hour are added to the corner stamp (&ldquo;ICON 09 UTC&rdquo;) and the credit line. Unlike DWD's fronts &amp; isobars these are the raw model field, not a forecaster's analysis: no fronts, hourly rather than every 6 hours, close to the analysis over sea and flat land but jagged over mountains (Norway, the Alps) and up to a few hPa apart elsewhere &ndash; so best used on their own rather than together with DWD's. DWD's server keeps only its last 6 runs, so they're available for about the last 1.5 days. &copy; DWD.</dd>
         <dt>Time</dt>
-        <dd>Every image carries its time (UTC) in its bottom-right corner &ndash; also full screen, in the animation and in saved GIFs; for ASCAT the span of the passes drawn. Pick a date and time (UTC): the image at or before it is shown (times snap to the product's 10- or 15-minute steps, ASCAT's to its ~100-minute orbits). Previous / Next step one image (for MET Norway, one pass); Latest jumps to the newest. Click the image to open it full screen in a larger size in its own window (Esc closes it).</dd>
+        <dd>Every image carries its time (UTC) in its bottom-right corner &ndash; also full screen, in the animation and in saved GIFs; for ASCAT the span of the passes drawn. Pick a date and time (UTC): the image at or before it is shown (times snap to the product's 10- or 15-minute steps, ASCAT's to its ~100-minute orbits). Previous / Next step one image (for MET Norway, one pass); Latest jumps to the newest. Click the image to open it full screen in a larger size in its own window (Esc closes it). There, and in the animation window, the mouse wheel zooms in and out about the pointer (drag to move, double-click or 0 to reset), and a right-click on the image offers <b>Copy image</b> (as PNG, to paste elsewhere) and <b>Save image</b> (a file named after the product and time, e.g. EUMETSAT_mtg_geocolour_20261204_0940.jpg); Shift+right-click opens the browser's own menu.</dd>
         <dt>Animation</dt>
         <dd><b>Play</b> opens the animation in a window of its own, as on the Synoptic tab: the images of the chosen period (3 to 48 hours; for ASCAT 12 to 48) up to the image shown in the tab, oldest first, looping with a pause on the newest. In the window: &#9664; / &#9654; (or the arrow keys) step a frame, Pause / Play (or the space bar), a speed menu, a Period menu, a slider to any frame, <b>Help</b> on the product and the controls, and <b>Save</b> to write the animation as a GIF file. Long periods are thinned to at most about 72 frames (e.g. every 40 minutes for 48 hours of MTG images); images missing from the archive are skipped. Each image is about 100&nbsp;kB, so a long animation takes a little while to load. For MET Norway the frames are the passes over the area &ndash; each covers only part of it.</dd>
       </dl>
@@ -21561,15 +21564,164 @@
     showSynopticChart(next);
   }
 
+  // Zoom and copy / save for the chart and image windows (Synoptic and Satellite: full screen and
+  // the animations). Runs in the pop-up, serialized with toString, so plain ES5 and no outer names.
+  // O: { box (the element the images fill, selector), sel (every zoomable image), cur (the image
+  // shown), prefix (file name start) }. The mouse wheel zooms about the pointer (1-12x; all frames
+  // together, so an animation keeps playing zoomed), dragging moves, a double-click or 0 resets.
+  // A right-click opens a menu: copy (as PNG) or save (in its own format, named prefix_YYYYMMDD_HHMM
+  // from the image's data-t) - read from the image itself (blob / data URL) or, for a chart from a
+  // host without CORS headers, from its data-cors URL (the Worker); with neither (or with Shift)
+  // the browser's own menu opens instead.
+  function popupImageViewer(O) {
+    var box = document.querySelector(O.box), s = 1, tx = 0, ty = 0, drag = null, menu = null, toastTimer = null;
+    var css = document.createElement("style"), dyn = document.createElement("style");
+    css.textContent = O.box + "{overflow:hidden;user-select:none}" + O.sel + "{transform-origin:0 0;-webkit-user-drag:none}" +
+      ".ivm{position:fixed;z-index:20;min-width:170px;background:#22272e;border:1px solid #555;border-radius:6px;padding:4px 0;box-shadow:0 6px 24px rgba(0,0,0,.5);font:13px -apple-system,Segoe UI,Roboto,sans-serif;color:#e8eaed}" +
+      ".ivm div{padding:6px 14px;cursor:pointer}.ivm div:hover{background:#3a4250}.ivm p{margin:4px 0 0;padding:5px 14px 2px;border-top:1px solid #444;font-size:11px;opacity:.6}" +
+      ".ivt{position:fixed;z-index:21;left:50%;bottom:24px;transform:translateX(-50%);background:#22272e;color:#e8eaed;border:1px solid #555;border-radius:6px;padding:7px 14px;font:13px -apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.5)}";
+    document.head.appendChild(css);
+    document.head.appendChild(dyn);
+    function apply() {
+      dyn.textContent = s === 1 ? "" : O.sel + "{transform:translate(" + tx + "px," + ty + "px) scale(" + s + ")}";
+      box.style.cursor = drag ? "grabbing" : s > 1 ? "grab" : "";
+    }
+    function clamp() {
+      if (s <= 1) { s = 1; tx = 0; ty = 0; return; }
+      tx = Math.min(0, Math.max(box.clientWidth * (1 - s), tx));
+      ty = Math.min(0, Math.max(box.clientHeight * (1 - s), ty));
+    }
+    function zoomAt(f, x, y) {
+      var ns = Math.max(1, Math.min(12, s * f));
+      tx = x - (x - tx) * ns / s; ty = y - (y - ty) * ns / s; s = ns;
+      clamp(); apply();
+    }
+    function reset() { s = 1; clamp(); apply(); }
+    box.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      var d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), r = box.getBoundingClientRect();
+      zoomAt(Math.max(0.5, Math.min(2, Math.pow(1.0018, -d))), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    box.addEventListener("mousedown", function (e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      if (s > 1) { drag = { x: e.clientX, y: e.clientY, tx: tx, ty: ty }; apply(); }
+    });
+    window.addEventListener("mousemove", function (e) {
+      if (!drag) return;
+      tx = drag.tx + e.clientX - drag.x; ty = drag.ty + e.clientY - drag.y;
+      clamp(); apply();
+    });
+    window.addEventListener("mouseup", function () { if (drag) { drag = null; apply(); } });
+    box.addEventListener("dblclick", reset);
+    window.addEventListener("resize", function () { clamp(); apply(); });
+    function toast(text) {
+      var t = document.querySelector(".ivt");
+      if (!t) { t = document.createElement("div"); t.className = "ivt"; document.body.appendChild(t); }
+      t.textContent = text;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.remove(); }, 2600);
+    }
+    function blobOf(im) {
+      function get(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); }); }
+      var cors = im.getAttribute("data-cors");
+      return get(cors && !/^(blob|data):/.test(im.src) ? cors : im.src);
+    }
+    function fileName(im, ext) {
+      var t = Number(im.getAttribute("data-t")), when = "";
+      if (t) { var d = new Date(t).toISOString(); when = d.slice(0, 10).replace(/-/g, "") + "_" + d.slice(11, 16).replace(":", ""); }
+      var base = (O.prefix || "image") + (when ? "_" + when : im.alt ? "_" + im.alt : "");
+      return base.replace(/[^A-Za-z0-9_-]+/g, "_").replace(/_+/g, "_").slice(0, 120) + "." + ext;
+    }
+    function kind(blob) {
+      return blob.slice(0, 4).arrayBuffer().then(function (b) {
+        var u = new Uint8Array(b);
+        return u[0] === 0x47 && u[1] === 0x49 ? "gif" : u[0] === 0x89 && u[1] === 0x50 ? "png" : u[0] === 0xff && u[1] === 0xd8 ? "jpg" : u[0] === 0x52 && u[1] === 0x49 ? "webp" : "png";
+      });
+    }
+    function copy(im) {
+      if (!navigator.clipboard || !window.ClipboardItem) { toast("This browser can't copy images - use Save instead."); return; }
+      toast("Copying…");
+      // (The PNG is a promise inside the ClipboardItem, so the click still counts as the user's.)
+      var png = blobOf(im).then(function (b) { return createImageBitmap(b); }).then(function (bm) {
+        var c = document.createElement("canvas");
+        c.width = bm.width; c.height = bm.height;
+        c.getContext("2d").drawImage(bm, 0, 0);
+        if (bm.close) bm.close();
+        return new Promise(function (res, rej) { c.toBlob(function (b) { if (b) res(b); else rej(new Error("no PNG")); }, "image/png"); });
+      });
+      navigator.clipboard.write([new ClipboardItem({ "image/png": png })]).then(function () { toast("Image copied - paste it into a document or e-mail"); },
+        function (e) { toast("The image couldn't be copied" + (e && e.message ? ": " + e.message : "") + " - try Save."); });
+    }
+    function save(im) {
+      toast("Saving…");
+      blobOf(im).then(function (b) {
+        return kind(b).then(function (ext) {
+          var a = document.createElement("a"), u = URL.createObjectURL(b);
+          a.href = u; a.download = fileName(im, ext);
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(u); }, 20000);
+          toast("Saved as " + a.download);
+        });
+      }).catch(function (e) { toast("The image couldn't be saved" + (e && e.message ? ": " + e.message : "") + "."); });
+    }
+    function hide() { if (menu) { menu.remove(); menu = null; } }
+    box.addEventListener("contextmenu", function (e) {
+      hide();
+      if (e.shiftKey) return;
+      var im = document.querySelector(O.cur);
+      if (!im || !im.naturalWidth || !(/^(blob|data):/.test(im.src) || im.getAttribute("data-cors"))) return;
+      e.preventDefault();
+      menu = document.createElement("div");
+      menu.className = "ivm";
+      function item(label, fn) {
+        var d = document.createElement("div");
+        d.textContent = label;
+        d.addEventListener("click", function () { hide(); fn(); });
+        menu.appendChild(d);
+      }
+      item("Copy image", function () { copy(im); });
+      item("Save image", function () { save(im); });
+      if (s > 1) item("Reset zoom", reset);
+      var p = document.createElement("p");
+      p.textContent = "Wheel zooms \u00b7 Shift+right-click: browser menu";
+      menu.appendChild(p);
+      document.body.appendChild(menu);
+      var w = menu.offsetWidth, h = menu.offsetHeight;
+      menu.style.left = Math.min(e.clientX, innerWidth - w - 4) + "px";
+      menu.style.top = Math.min(e.clientY, innerHeight - h - 4) + "px";
+    });
+    document.addEventListener("mousedown", function (e) { if (menu && !menu.contains(e.target)) hide(); }, true);
+    window.addEventListener("blur", hide);
+    window.addEventListener("keydown", function (e) {
+      if (menu && e.key === "Escape") { hide(); e.preventDefault(); e.stopImmediatePropagation(); return; }
+      if (e.key === "0" && !(e.target && /INPUT|SELECT/.test(e.target.tagName))) reset();
+    }, true);
+  }
+
+  // The chart's file through a route that sends CORS headers (the Worker; the archive's own), for
+  // reading its pixels (the animation's Save, the chart window's copy / save) - or null.
+  function synopticCorsUrl(series, c) {
+    if (!WEATHER_PROXY_URL) return null;
+    if (c.arc) return c.url; // (the archive's Worker route already sends CORS headers)
+    if (series.provider === "dwd") return `${WEATHER_PROXY_URL}/dwd/charts/analysis/${c.id}`;
+    if (series.provider === "mo") return `${WEATHER_PROXY_URL}/mo/surface-pressure/${c.url.slice(MO_CHARTS_URL.length)}`;
+    if (typeof c.url === "string" && c.url.startsWith(NMLA_DOWNLOAD_URL)) return `${WEATHER_PROXY_URL.replace(/\/$/, "")}/nmla/download/${c.url.slice(NMLA_DOWNLOAD_URL.length)}`;
+    return null;
+  }
+  const synopticFilePrefix = (seriesKey, series) => series.provider === "dwd" ? `DWD_${series.region}` : series.provider === "mo" ? `MetOffice_${series.style}` : `${series.provider.toUpperCase()}_${seriesKey}`;
+
   // The shown chart in a window of its own, filling the screen: the image scaled to fit, or the PDF
   // in the browser's viewer (to zoom in). One window, reused; Esc closes it.
   let synopticFullWin = null;
   function openSynopticFull() {
     if (!synopticShown) return;
-    const series = SYNOPTIC_SERIES[document.getElementById("synopticSurface").value];
-    const caption = document.getElementById("synopticCaption").textContent;
-    const body = series.render !== "pdf"
-      ? (synopticImgUrl ? `<img src="${synopticImgUrl}" alt="${escapeXml(caption)}">` : "")
+    const seriesKey = document.getElementById("synopticSurface").value, series = SYNOPTIC_SERIES[seriesKey];
+    const caption = document.getElementById("synopticCaption").textContent, isImg = series.render !== "pdf";
+    const cors = synopticImgUrl && !/^(blob|data):/.test(synopticImgUrl) ? synopticCorsUrl(series, synopticShown) : null;
+    const body = isImg
+      ? (synopticImgUrl ? `<div id="v"><img src="${escapeXml(synopticImgUrl)}" alt="${escapeXml(caption)}" data-t="${synopticShown.t}"${cors ? ` data-cors="${escapeXml(cors)}"` : ""}></div>` +
+        `<script>(${popupImageViewer.toString()})(${JSON.stringify({ box: "#v", sel: "#v img", cur: "#v img", prefix: synopticFilePrefix(seriesKey, series) }).replace(/</g, "\\u003c")});<\/script>` : "")
       : synopticPdfUrl ? `<iframe src="${synopticPdfUrl}#navpanes=0&view=Fit" title="${escapeXml(caption)}"></iframe>` : "";
     if (!body) return;
     const w = screen.availWidth || 1280, h = screen.availHeight || 800;
@@ -21582,9 +21734,9 @@
       "html,body{margin:0;height:100%;background:#1b1f24;color:#e8eaed;font:13px -apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}" +
       ".bar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#111417}" +
       ".bar span{opacity:.75}.bar button{margin-left:12px;font:600 12px inherit;padding:3px 10px;border:1px solid #555;border-radius:4px;background:#2a2f36;color:#e8eaed;cursor:pointer}" +
-      "img,iframe{display:block;width:100%;height:calc(100% - 30px);border:0}img{object-fit:contain;background:#fff}" +
+      "#v,iframe{display:block;width:100%;height:calc(100% - 30px);border:0}#v{background:#fff}#v img{display:block;width:100%;height:100%;object-fit:contain}" +
       // (Close as well as Esc - inside the PDF viewer the keyboard goes to the viewer.)
-      `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b><span>${escapeXml(SYNOPTIC_CREDITS[series.provider])} · Esc closes` +
+      `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b><span>${escapeXml(SYNOPTIC_CREDITS[series.provider])} · ${isImg ? "Wheel zooms · right-click copies or saves · " : ""}Esc closes` +
       '<button type="button" onclick="window.close()">Close</button></span></div>' + body +
       '<script>document.addEventListener("keydown",function(e){if(e.key==="Escape")window.close();});<\/script></body></html>');
     win.document.close();
@@ -21686,10 +21838,7 @@
       return;
     }
     // Save reads each chart through the Worker (neither host sends CORS headers).
-    const gifUrl = (c) => !WEATHER_PROXY_URL ? null
-      : c.arc ? c.url // (the archive's Worker route already sends CORS headers)
-        : series.provider === "dwd" ? `${WEATHER_PROXY_URL}/dwd/charts/analysis/${c.id}`
-        : `${WEATHER_PROXY_URL}/mo/surface-pressure/${c.url.slice(MO_CHARTS_URL.length)}`;
+    const gifUrl = (c) => synopticCorsUrl(series, c);
     const frames = charts.map((c) => {
       const d = new Date(c.t);
       return { url: c.url, gif: gifUrl(c), t: c.t,
@@ -21713,7 +21862,8 @@
       '<input type="range" id="t" min="0" value="0"><span id="lab"></span><span id="msg"></span>' +
       `<span class="cr">${escapeXml(SYNOPTIC_CREDITS[series.provider])}</span><button id="save" title="Save the animation as a GIF file (up to 1200 px wide, at the chosen speed)">Save</button>` +
       '<button onclick="window.close()">Close</button></div><div id="stage"></div>' +
-      `<script>(${synopticAnimationPage.toString()})(${JSON.stringify(frames).replace(/</g, "\\u003c")}, ${JSON.stringify({ name: series.provider === "dwd" ? `DWD_${series.region}` : `MetOffice_${series.style}`, encoder: GIFENC_URL, ...range })});<\/script></body></html>`);
+      `<script>(${popupImageViewer.toString()})(${JSON.stringify({ box: "#stage", sel: "#stage img", cur: "#stage img.on", prefix: synopticFilePrefix(seriesKey, series) })});\n` +
+      `(${synopticAnimationPage.toString()})(${JSON.stringify(frames).replace(/</g, "\\u003c")}, ${JSON.stringify({ name: series.provider === "dwd" ? `DWD_${series.region}` : `MetOffice_${series.style}`, encoder: GIFENC_URL, ...range })});<\/script></body></html>`);
     win.document.close();
     win.focus();
   }
@@ -21751,6 +21901,8 @@
           msg.textContent = loaded < FRAMES.length ? "loading " + loaded + "/" + FRAMES.length + "\u2026" : FRAMES.length + " charts";
         };
         im.src = f.url;
+        im.setAttribute("data-t", f.t);
+        if (f.gif) im.setAttribute("data-cors", f.gif);
         stage.appendChild(im);
         return im;
       });
@@ -22367,11 +22519,13 @@
   // ASCAT the infrared background, each pass of the window for both Metops (oldest first, so the
   // newest lies on top) and the overlays; for the radar a grey map or the infrared image, the radar
   // (drawn here from its file - an object part) and the overlays.
-  function satFrameParts(product, t, width, box, dwd = null) {
+  function satFrameParts(product, t, width, box, ov = {}) {
+    const dwd = ov.dwd;
     const overlays = satOverlayLayers();
     // (No TIME on the overlays: the same for every frame, so fetched once.) DWD's fronts and
     // isobars go on top.
     const tail = overlays.length ? [satGetMap(overlays, null, width, box, true)] : [];
+    if (ov.icon) tail.push({ icon: satIconUrl(ov.icon, width, box) });
     if (dwd) tail.push({ dwd: dwd.url, bbox: box.bbox.map((v) => Math.round(v)), w: width, h: Math.round(width / box.aspect) });
     if (product.radar) {
       const bg = product.ir ? satGetMap(["mtg_fd:ir105_hrfi"], t, width, box) : satGetMap(["osmgray:dark"], null, width, box);
@@ -22386,8 +22540,8 @@
   }
 
   // The stamp in an image's bottom-right corner (UTC).
-  function satStamp(product, t, dwd = null) {
-    const fronts = dwd ? ` · DWD ${satFmt(dwd.t).slice(11, 13)} UTC` : "";
+  function satStamp(product, t, ov = {}) {
+    const fronts = (ov.dwd ? ` · DWD ${satFmt(ov.dwd.t).slice(11, 13)} UTC` : "") + (ov.icon ? ` · ICON ${satFmt(ov.icon.t).slice(11, 13)} UTC` : "");
     if (product && product.ascat) return `passes ${satFmt(t - SAT_ASCAT_WINDOW_MS)} – ${satFmt(t).slice(11)} UTC${fronts}`;
     return `${satFmt(t)} UTC${fronts}`;
   }
@@ -22399,6 +22553,52 @@
   // images come 3-6 h after DWD's newest analysis, which appears ~2 h after its time) - or null;
   // note } - an empty picker when the box is off.
   const SAT_DWD_MAX_MS = 3 * 3600e3;
+  // DWD's ICON sea-level pressure isobars (WMS, CORS): a TIME (hourly) and the model run
+  // (DIM_REFERENCE_TIME) are both needed - the TIME at or after the run - and the server keeps only
+  // its last 6 runs (00/06/12/18 UTC), listed in the layer's capabilities.
+  const SAT_ICON_WMS = "https://maps.dwd.de/geoserver/dwd/wms";
+  const SAT_ICON_LAYER = "dwd:Icon_reg025_fd_sl_PMSL";
+  let satIconRuns = null;
+  // { pick(t) -> { t (the hour nearest t), run } or null; on; note } - empty when the box is off.
+  async function satIconPicker() {
+    if (!document.getElementById("satIcon").checked) return { pick: () => null, on: false, note: "" };
+    if (!satIconRuns || Date.now() - satIconRuns.at > 15 * 60e3) {
+      try {
+        const r = await fetch(`https://maps.dwd.de/geoserver/dwd/${SAT_ICON_LAYER.split(":")[1]}/ows?service=WMS&version=1.3.0&request=GetCapabilities`);
+        if (!r.ok) throw new Error(`answered ${r.status}`);
+        const m = (await r.text()).match(/<Dimension name="REFERENCE_TIME"[^>]*>([^<]*)/);
+        if (!m) throw new Error("lists no model runs");
+        satIconRuns = { at: Date.now(), runs: m[1].split(",").map((x) => Date.parse(x.trim())).filter((x) => !isNaN(x)).sort((a, b) => a - b) };
+      } catch (e) {
+        return { pick: () => null, on: true, note: `DWD's ICON isobars couldn't be listed: ${e.message}.` };
+      }
+    }
+    const runs = satIconRuns.runs;
+    const pick = (t) => {
+      const hour = Math.round(t / 3600e3) * 3600e3;
+      let run = null;
+      for (const r of runs) if (r <= hour) run = r;
+      return run == null ? null : { t: hour, run };
+    };
+    const note = runs.length ? `No ICON isobars for this time – DWD's map server keeps its model runs only from ${satFmt(runs[0])} UTC.` : "";
+    return { pick, on: true, note };
+  }
+  function satIconUrl(icon, width, box) {
+    const iso = (x) => new Date(x).toISOString().slice(0, 19) + "Z";
+    return `${SAT_ICON_WMS}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${encodeURIComponent(SAT_ICON_LAYER)}&STYLES=` +
+      `&SRS=EPSG:3035&BBOX=${box.bbox.map((v) => Math.round(v)).join(",")}&WIDTH=${width}&HEIGHT=${Math.round(width / box.aspect)}` +
+      `&FORMAT=image/png&TRANSPARENT=TRUE&TIME=${iso(icon.t)}&DIM_REFERENCE_TIME=${iso(icon.run)}`;
+  }
+  // Both line overlays: { pick(t) -> { dwd, icon }; note(ov); credit(ov); creditShort }.
+  async function satLinePickers() {
+    const [d, i] = await Promise.all([satDwdPicker(), satIconPicker()]);
+    return {
+      pick: (t) => ({ dwd: d.pick(t), icon: i.pick(t) }),
+      note: (ov) => [satDwdNote(d, ov.dwd), i.on && !ov.icon ? i.note || "No ICON isobars for this time." : ""].filter(Boolean).join(" "),
+      credit: (ov) => satDwdCredit(ov.dwd) + (ov.icon ? ` · isobars (yellow): DWD ICON model run ${satFmt(ov.icon.run)} UTC, +${Math.round((ov.icon.t - ov.icon.run) / 3600e3)} h` : ""),
+      creditShort: (d.on ? " · fronts & isobars © DWD" : "") + (i.on ? " · ICON isobars © DWD" : ""),
+    };
+  }
   async function satDwdPicker() {
     if (!document.getElementById("satFronts").checked) return { pick: () => null, on: false, note: "" };
     let charts;
@@ -22688,10 +22888,29 @@
         return cv;
       });
     }
+    // ICON's isobars come white with a black edge, labels black on white boxes: recoloured to
+    // yellow (white -> yellow, black stays), so they stay apart from DWD's white ones.
+    function iconLayer(part) {
+      return cached(part.icon).then(function (b) { return createImageBitmap(b); }).then(function (bm) {
+        var cv = document.createElement("canvas");
+        cv.width = bm.width; cv.height = bm.height;
+        var ctx = cv.getContext("2d");
+        ctx.drawImage(bm, 0, 0);
+        if (bm.close) bm.close();
+        var img = ctx.getImageData(0, 0, cv.width, cv.height), px = img.data;
+        for (var o = 0; o < px.length; o += 4) {
+          if (!px[o + 3]) continue;
+          var k = (px[o] + px[o + 1] + px[o + 2]) / 765;
+          px[o] = Math.round(255 * k); px[o + 1] = Math.round(222 * k); px[o + 2] = 0;
+        }
+        ctx.putImageData(img, 0, 0);
+        return cv;
+      });
+    }
     function box(ctx, x, y, w, h) { ctx.fillStyle = "rgba(0,0,0,0.62)"; ctx.fillRect(x, y, w, h); }
     return Promise.all(parts.map(function (u, k) {
       // (The DWD lines are an extra: a chart that fails is left out.)
-      if (typeof u !== "string") return u.dwd ? dwdLayer(u).catch(function () { return null; }) : radarLayer(u);
+      if (typeof u !== "string") return u.dwd ? dwdLayer(u).catch(function () { return null; }) : u.icon ? iconLayer(u).catch(function () { return null; }) : radarLayer(u);
       return cached(u).then(function (b) { return createImageBitmap(b); }).catch(function (e) { if (k === 0) throw e; return null; });
     })).then(function (layers) {
       var c = document.createElement("canvas");
@@ -22831,17 +23050,17 @@
       t = times.start + Math.floor((t - times.start) / times.step) * times.step;
       sat.t = t;
       satSyncTimeInputs(t);
-      const picker = await satDwdPicker(), chart = picker.pick(t);
+      const picker = await satLinePickers(), ov = picker.pick(t);
       if (seq !== sat.seq) return;
-      const url = URL.createObjectURL(await satComposeParts(satFrameParts(product, t, SAT_IMG_WIDTH, box, chart), "EUMETView", { stamp: satStamp(product, t, chart), rain: product.radar }));
+      const url = URL.createObjectURL(await satComposeParts(satFrameParts(product, t, SAT_IMG_WIDTH, box, ov), "EUMETView", { stamp: satStamp(product, t, ov), rain: product.radar }));
       if (seq !== sat.seq) { URL.revokeObjectURL(url); return; }
-      note = [note, satDwdNote(picker, chart)].filter(Boolean).join(" ");
+      note = [note, picker.note(ov)].filter(Boolean).join(" ");
       const method = product.radar
         ? `Met Office UK composite rain rate (1 km, CC BY-SA, from the AWS open-data archive)${product.ir ? " over © EUMETSAT MTG infrared" : ""} · a picture every 15 min, newest ${satFmt(times.end)} UTC`
         : product.ascat
         ? `© EUMETSAT · EUMETView Metop-B and -C ASCAT 12.5 km coastal winds over ${t >= SAT_MTG_START ? "MTG" : "MSG"} infrared · a pass every ~100 min, newest ${satFmt(times.end)} UTC`
         : `© EUMETSAT · EUMETView ${product.layers.join(" + ")} · an image every ${times.step / 60000} min, newest ${satFmt(times.end)} UTC`;
-      satSetImage(url, satEumCaption(product, t, box), method + satDwdCredit(chart), box.point, product.ascat ? SAT_ASCAT_LEGEND : null);
+      satSetImage(url, satEumCaption(product, t, box), method + picker.credit(ov), box.point, product.ascat ? SAT_ASCAT_LEGEND : null);
       satError(note);
     } catch (e) {
       if (seq === sat.seq) satError(e.message);
@@ -22941,8 +23160,8 @@
         "html,body{margin:0;height:100%;background:#1b1f24;color:#e8eaed;font:13px -apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}" +
         ".bar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#111417}" +
         ".bar span{opacity:.75}.bar button{margin-left:12px;font:600 12px inherit;padding:3px 10px;border:1px solid #555;border-radius:4px;background:#2a2f36;color:#e8eaed;cursor:pointer}" +
-        "img.main{display:block;width:100%;height:calc(100% - 30px);object-fit:contain}.leg{position:fixed;right:10px;bottom:10px;width:320px;background:#fff;border-radius:4px}" +
-        `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b><span>${escapeXml(credit)} · Esc closes` +
+        "#v{height:calc(100% - 30px);position:relative}#v img.main{display:block;width:100%;height:100%;object-fit:contain}.leg{position:fixed;right:10px;bottom:10px;width:320px;background:#fff;border-radius:4px}" +
+        `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b><span>${escapeXml(credit)} · Wheel zooms · right-click copies or saves · Esc closes` +
         '<button type="button" onclick="window.close()">Close</button></span></div>' + body +
         '<script>document.addEventListener("keydown",function(e){if(e.key==="Escape")window.close();});<\/script></body></html>');
       win.document.close();
@@ -22951,20 +23170,24 @@
     const product = satProduct();
     satBusy(true);
     try {
-      let blob;
+      let blob, shotT = sat.t;
       if (grid) {
         const W = w, H = h - 30;
         const width = Math.min(3000, Math.round(W / H > box.aspect ? H * box.aspect : W));
-        const chart = (await satDwdPicker()).pick(sat.t);
-        blob = await satComposeParts(satFrameParts(product, sat.t, width, box, chart), "EUMETView", { stamp: satStamp(product, sat.t, chart), rain: product.radar });
+        const ov = (await satLinePickers()).pick(sat.t);
+        blob = await satComposeParts(satFrameParts(product, sat.t, width, box, ov), "EUMETView", { stamp: satStamp(product, sat.t, ov), rain: product.radar });
       } else {
         const pass = (sat.metno || []).find((x) => x.uri === sat.fullSrc);
         blob = await satComposeParts([sat.fullSrc], "MET Norway", { stamp: pass ? satStamp(null, pass.time) : "" });
+        shotT = pass ? pass.time : null;
       }
       if (win.closed) return;
       // (A data URL, not a blob URL: it outlives this page's later revokes.)
       const dataUrl = await new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(blob); });
-      page(`<img class="main" src="${dataUrl}" alt="${escapeXml(caption)}">` + (grid && product.ascat ? `<img class="leg" src="${escapeXml(SAT_ASCAT_LEGEND)}" alt="Wind speed, m/s">` : ""));
+      const prefix = !grid ? "METNorway" : product.radar ? `MetOffice_${product.key}` : `EUMETSAT_${product.key}`;
+      page(`<div id="v"><img class="main" src="${dataUrl}" alt="${escapeXml(caption)}"${shotT != null ? ` data-t="${shotT}"` : ""}></div>` +
+        (grid && product.ascat ? `<img class="leg" src="${escapeXml(SAT_ASCAT_LEGEND)}" alt="Wind speed, m/s">` : "") +
+        `<script>(${popupImageViewer.toString()})(${JSON.stringify({ box: "#v", sel: "#v img.main", cur: "#v img.main", prefix })});<\/script>`);
       win.focus();
     } catch (e) {
       satError(e.message);
@@ -22999,14 +23222,14 @@
         // (The image size that fills the window's stage.)
         // (Capped at 1100 px: EUMETView takes about twice as long for 1400 px.)
         const width = Math.max(400, Math.min(1100, Math.round(Math.min(w, (h - 40) * box.aspect))));
-        const picker = await satDwdPicker();
+        const picker = await satLinePickers();
         frames = [];
         for (let k = Math.floor((SAT_ANIM_SPAN_H * 3600000) / times.step); k >= 0; k--) {
           const t = end - k * times.step;
-          const chart = picker.pick(t);
-          if (t >= times.start) frames.push({ t, label: satLongLabel(t), stamp: satStamp(product, t, chart), parts: satFrameParts(product, t, width, box, chart) });
+          const ov = picker.pick(t);
+          if (t >= times.start) frames.push({ t, label: satLongLabel(t), stamp: satStamp(product, t, ov), parts: satFrameParts(product, t, width, box, ov) });
         }
-        if (picker.on) credit += " · fronts & isobars © DWD";
+        credit += picker.creditShort;
         title = product.ascat ? `Metop ASCAT ocean winds · ${box.label}` : product.radar ? `Met Office radar ${product.label.toLowerCase()} · ${box.label}` : `${satSensor(product)} ${product.label} · ${box.label}`;
         credit = (product.radar ? `Met Office, CC BY-SA${product.ir ? " · © EUMETSAT" : ""}` : "© EUMETSAT · EUMETView") + credit;
         name = product.radar ? `MetOffice_${product.key}` : `EUMETSAT_${product.key}`;
@@ -23045,6 +23268,8 @@
       "oldest first, pausing on the newest. Long periods are thinned to at most about 72 frames (the step is shown next to the frame count). " +
       "<b>&#9664; / &#9654;</b> or the arrow keys step one frame, <b>Pause / Play</b> or the space bar stop and start it, the slider jumps to any frame, " +
       "and <b>Speed</b> sets the time per frame. <b>Save</b> writes the animation as a GIF file at the chosen speed. Esc closes this help, then the window.</p>" +
+      "<p>The <b>mouse wheel</b> zooms in and out about the pointer (also while it plays); drag to move the zoomed image, double-click or press 0 to see all of it again. " +
+      "A <b>right-click</b> on the image copies the frame shown (as PNG) or saves it as a file; Shift+right-click opens the browser's own menu.</p>" +
       `<p class="cr">${escapeXml(credit)}</p>`;
     win.document.open();
     win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeXml(title)} \u2013 animation</title><style>` +
@@ -23066,7 +23291,7 @@
       '<button id="save" title="Save the animation as a GIF file (up to 1200 px wide, at the chosen speed)">Save</button>' +
       '<button onclick="window.close()">Close</button></div>' +
       `<div id="stage">${legend ? `<img id="legend" src="${escapeXml(legend)}" alt="Wind speed, m/s">` : ""}</div><div id="help" hidden>${help}</div>` +
-      `<script>var satComposeParts = ${satComposeParts.toString()};\n(${satAnimationPage.toString()})(${JSON.stringify(frames).replace(/</g, "\\u003c")}, ` +
+      `<script>var satComposeParts = ${satComposeParts.toString()};\n(${popupImageViewer.toString()})(${JSON.stringify({ box: "#stage", sel: "#stage img.f", cur: "#stage img.f.on", prefix: name })});\n(${satAnimationPage.toString()})(${JSON.stringify(frames).replace(/</g, "\\u003c")}, ` +
       `${JSON.stringify({ name, encoder: GIFENC_URL, periods, period, rain, who: eum ? "EUMETView" : "MET Norway" }).replace(/</g, "\\u003c")});<\/script></body></html>`);
     win.document.close();
     win.focus();
@@ -23102,6 +23327,7 @@
         var im = new Image();
         im.alt = f.label;
         im.className = "f";
+        im.setAttribute("data-t", f.t);
         stage.appendChild(im);
         imgs.push(im); blobs.push(null); state.push(0); // 0 loading, 1 loaded, 2 failed
       });
@@ -23289,7 +23515,7 @@
     });
     document.getElementById("satProduct").addEventListener("change", satReload);
     document.getElementById("satArea").addEventListener("change", () => { satSyncPointRow(); satReload(); });
-    ["satLat", "satLon", "satSize", "satCoast", "satGrid", "satFronts"].forEach((id) => document.getElementById(id).addEventListener("change", satReload));
+    ["satLat", "satLon", "satSize", "satCoast", "satGrid", "satFronts", "satIcon"].forEach((id) => document.getElementById(id).addEventListener("change", satReload));
     const onTime = () => {
       const d = document.getElementById("satDate").value, tm = document.getElementById("satTime").value || "00:00";
       if (!d) return;
