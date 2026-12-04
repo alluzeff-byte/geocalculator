@@ -655,6 +655,8 @@
   .weather-data-row > div[hidden], .weather-station-col > [hidden] { display: none; }
   .weather-data-row select { width: 100%; }
   .weather-data-row:has(> #weatherModeCol[hidden]) { grid-template-columns: 1fr; }
+  #weatherDomainRow[hidden] { display: none; }
+  #weatherDomainRow select { width: 100%; }
   .synoptic-times { display: flex; flex-wrap: wrap; gap: 6px; min-height: 34px; }
   .synoptic-times button { font: 600 0.85rem var(--font-mono); padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
   .synoptic-times button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -2822,6 +2824,13 @@
             <button type="button" class="map-btn" id="weatherMapBtn" data-mappoint="W" aria-label="Pick a station from a map">Map</button>
           </div>
         </div>
+        <div class="field-row" id="weatherDomainRow" hidden>
+          <label class="axis-label" for="weatherSurfaceDomain">Domain</label>
+          <select class="field-input dd-input" id="weatherSurfaceDomain">
+            <option value="neu" selected>Northern Europe</option>
+            <option value="nsea">North Sea</option>
+          </select>
+        </div>
       </div>
       <div class="point-card">
         <div class="point-card-header">
@@ -2902,8 +2911,8 @@
         <dt>Data</dt>
         <dd><b>Measurements</b>: observations from weather stations, buoys and platforms (the sources below). <b>Models</b>: model data for a point instead of a station (ERA5 and NORA3 reanalyses and the ECMWF IFS historical analysis, days to weeks behind; the latest analyses of Open-Meteo, MET Norway, the Met Office, NOAA GFS and Copernicus Marine, up to the current hour) &ndash; the Location menu then lists your saved locations (Location_Geo.xlsx) and the station you last viewed under Measurements, so a station&rsquo;s observations can be compared with the model at the same place.</dd>
         <dt>Mode (Models)</dt>
-        <dd><b>Point</b>: the model at one location, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the Location menu becomes a <b>Parameter</b> menu (the parameters this model has: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, current speed), and the Series button becomes <b>Surface</b>, which opens the map in its own window (changing the model or parameter here redraws it). The map shows the model&rsquo;s values at one hour (at first its newest; &#9664; / &#9654; or the arrow keys step an hour, three for Copernicus Marine&rsquo;s waves; <b>Latest</b> goes back to the newest) as colours with a scale in the corner, isolines with their values, and for wind, waves and currents arrows showing where they go. Pointing at the map gives the value there. Pan and zoom freely; <b>Draw this view</b> (highlighted when the view has moved off the area drawn or zoomed well into it) reads the model again for the area shown &ndash; zooming in gives finer detail.
-          Where the model has no value nothing is drawn: sea parameters stop at the coast and are never interpolated across land (nor are regional models beyond their area); a grid cell is only coloured from corners that have values. Where the data come from: the regional models are read on their own grids (NORA3 and MET Norway&rsquo;s WW3 4&nbsp;km from MET Norway&rsquo;s THREDDS server, the Met Office AMM15 and Copernicus Marine&rsquo;s global model from Copernicus Marine), thinned to about 200&ndash;400 points a side; everything else from Open-Meteo at about 450 points spread over the view (Open-Meteo counts each point as one call of its free allowance &ndash; 600 a minute, 5000 an hour &ndash; so this is coarser over a large area, and near the coast the sea values stop short of it; zoom in for more detail; if the allowance runs out the window says so and tries again after the wait). Coastlines and borders: Natural Earth; base map: Esri.</dd>
+        <dd><b>Point</b>: the model at one location, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the Location menu becomes a <b>Parameter</b> menu (the parameters this model has: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, current speed), and the Series button becomes <b>Surface</b>, which opens the map in its own window (changing the model or parameter here redraws it). The map shows the model&rsquo;s values at one hour (at first its newest; &#9664; / &#9654; or the arrow keys step an hour, three for Copernicus Marine&rsquo;s waves; <b>Latest</b> goes back to the newest) as colours with a scale in the corner, isolines with their values, and for wind, waves and currents arrows showing where they go. Pointing at the map gives the value there. The <b>Domain</b> menu (below Parameter) sets the area read and drawn: Northern Europe (45&ndash;65&deg;&nbsp;N, 10&deg;&nbsp;W&ndash;20&deg;&nbsp;E) or the North Sea (47&ndash;62&deg;&nbsp;N, 5&deg;&nbsp;W&ndash;10&deg;&nbsp;E); the map opens fitted to it and can be zoomed and moved, but the data stay the domain&rsquo;s.
+          Where the model has no value nothing is drawn: sea parameters stop at the coast and are never interpolated across land (nor are regional models beyond their area); a grid cell is only coloured from corners that have values. Where the data come from: the regional models are read on their own grids (NORA3 and MET Norway&rsquo;s WW3 4&nbsp;km from MET Norway&rsquo;s THREDDS server, the Met Office AMM15 and Copernicus Marine&rsquo;s global model from Copernicus Marine), thinned to about 200&ndash;400 points a side; everything else from Open-Meteo at about 450 points spread over the domain (Open-Meteo counts each point as one call of its free allowance &ndash; 600 a minute, 5000 an hour &ndash; so this is coarse, about 1&deg; over Northern Europe and 0.6&deg; over the North Sea, and near the coast the sea values stop short of it; one request brings a whole day, so stepping through its hours costs nothing more; if the allowance runs out the window says so and tries again after the wait). Coastlines and borders: Natural Earth; base map: Esri.</dd>
         <dt>Latest analysis (Open-Meteo)</dt>
         <dd>The newest model state for the point, up to the current hour: Open-Meteo&rsquo;s forecast API (no key; CC BY 4.0) with its &ldquo;best match&rdquo; &ndash; for each place the most detailed of the national and global models that cover it (e.g. DWD ICON-D2, M&eacute;t&eacute;o-France AROME, Met Office UKV, MET Norway MEPS, ECMWF IFS, NOAA GFS), each hour taken from the latest run, i.e. its analysis or first forecast hours. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, snow depth and the weather code &ndash; and at sea, from Open-Meteo&rsquo;s marine API (its best wave model: e.g. ECMWF WAM, M&eacute;t&eacute;o-France MFWAM, DWD EWAM), significant wave height, peak and mean period, direction and sea surface temperature. Open-Meteo doesn&rsquo;t say which model it picked, so Geocalculator finds out by comparing the best-match values with each model&rsquo;s own (2&nbsp;m temperature for the weather, Hs for the waves, SST for the sea temperature) and names it under the readout and on each chart; &ldquo;a blend, closest &hellip;&rdquo; means no single model matched exactly. Other parameters (e.g. visibility) can come from another model where the named one lacks them. The readout loads the last 10 days; chart periods reach back up to 90 days. Model values for the nearest grid cell, not measurements.</dd>
         <dt>ERA5 (ECMWF reanalysis)</dt>
@@ -15068,26 +15077,25 @@
 
   // The window: one per page, reused; it asks this page for what to draw (window.__wxSurface).
   let wxSurfaceWin = null;
-  const WX_SURFACE_VIEW_KEY = "geocalc_wx_surface_view";
+  // The Domain menu: the area the surface is read and drawn for.
+  const WX_SURFACE_DOMAINS = {
+    neu: { label: "Northern Europe", s: 45, n: 65, w: -10, e: 20 },
+    nsea: { label: "North Sea", s: 47, n: 62, w: -5, e: 10 },
+  };
   function wxSurfaceSelection() {
     const sourceKey = document.getElementById("weatherSource").value, paramKey = document.getElementById("weatherSurfaceParam").value;
+    const domainKey = document.getElementById("weatherSurfaceDomain").value, dm = WX_SURFACE_DOMAINS[domainKey] || WX_SURFACE_DOMAINS.neu;
     const src = WEATHER_SOURCES[sourceKey];
     if (!WX_SURFACE_SOURCES[sourceKey] || !WX_SURFACE_SOURCES[sourceKey].params[paramKey]) return null;
     const spec = WX_SURFACE_SOURCES[sourceKey].params[paramKey];
     return { sourceKey, paramKey, source: src.label, credit: src.credit, param: WX_SURFACE_PARAMS[paramKey],
+      domainKey, domain: dm.label, bb: { s: dm.s, n: dm.n, w: dm.w, e: dm.e },
       step: spec.kind === "arco" ? WX_SURF_ARCO[spec.ds].step : 1, t0: spec.kind === "arco" ? WX_SURF_ARCO[spec.ds].t0 : 0 };
   }
   window.__wxSurface = {
     selection: wxSurfaceSelection,
     latest: (sel) => wxSurfaceLatest(sel.sourceKey, sel.paramKey),
     grid: (sel, ms, bb) => wxSurfaceGrid(sel.sourceKey, sel.paramKey, ms, bb),
-    view() {
-      try { const v = JSON.parse(localStorage.getItem(WX_SURFACE_VIEW_KEY) || "null"); if (v && Number.isFinite(v.lat)) return v; } catch {}
-      // Else around the location last shown (or the British Isles).
-      const id = document.getElementById("weatherStation").value, m = /^(-?[\d.]+),(-?[\d.]+)$/.exec(id || "");
-      return m ? { lat: +m[1], lng: +m[2], zoom: 5 } : { lat: 55, lng: -3, zoom: 5 };
-    },
-    saveView(v) { try { localStorage.setItem(WX_SURFACE_VIEW_KEY, JSON.stringify(v)); } catch {} },
   };
   function openWeatherSurface() {
     if (!wxSurfaceSelection()) { showWeatherError("Pick a parameter first."); return; }
@@ -15146,8 +15154,7 @@
     var fmt = function (x) { return String(Number(x.toFixed(3))); };
     var dpr = Math.min(2, window.devicePixelRatio || 1);
 
-    var v0 = api.view();
-    var map = L.map("map", { zoomSnap: 0.25, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, minZoom: 2, maxZoom: 12 }).setView([v0.lat, v0.lng], v0.zoom);
+    var map = L.map("map", { zoomSnap: 0.25, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, minZoom: 2, maxZoom: 12 }).setView([55, 5], 5);
     var ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
     L.tileLayer(ESRI + "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Esri, HERE, Garmin, &copy; OpenStreetMap contributors · coastlines: Natural Earth" }).addTo(map);
     ["fill", "lbl", "lines"].forEach(function (n, k) { var p = map.createPane(n); p.style.zIndex = 350 + k * 10; p.style.pointerEvents = "none"; });
@@ -15190,12 +15197,8 @@
     }
     map.getPane("fill").appendChild(cFill); map.getPane("lines").appendChild(cLines);
 
-    var sel = null, tMs = null, latestMs = null, grid = null, gridBB = null, R = null, scale = null, vbuf = null, seq = 0, retryTimer = null;
+    var sel = null, tMs = null, latestMs = null, grid = null, R = null, scale = null, vbuf = null, seq = 0, retryTimer = null;
     function msg(t, err) { var m = $("msg"); m.textContent = t || ""; m.className = err ? "err" : ""; }
-    function viewBB() {
-      var b = map.getBounds(), padX = (b.getEast() - b.getWest()) * 0.03, padY = (b.getNorth() - b.getSouth()) * 0.03, r = function (x) { return Math.round(x * 100) / 100; };
-      return { s: r(Math.max(-85, b.getSouth() - padY)), n: r(Math.min(85, b.getNorth() + padY)), w: r(Math.max(-180, b.getWest() - padX)), e: r(Math.min(180, b.getEast() + padX)) };
-    }
     function timeLabel() {
       $("tlab").textContent = tMs === null ? "—" : new Date(tMs).toISOString().slice(0, 16).replace("T", " ") + " UTC";
       $("next").disabled = tMs === null || latestMs === null || tMs >= latestMs;
@@ -15205,10 +15208,12 @@
     async function start() {
       var s = api.selection();
       if (!s) { msg("Pick a parameter in the Weather tab.", true); return; }
-      var sourceChanged = !sel || sel.sourceKey !== s.sourceKey;
+      var sourceChanged = !sel || sel.sourceKey !== s.sourceKey, domainChanged = !sel || sel.domainKey !== s.domainKey;
       sel = s;
-      document.title = sel.param.label + " · " + sel.source;
-      $("ttl").textContent = sel.param.label + " (" + sel.param.unit + ") · " + sel.source;
+      // The map fits the domain (it can still be zoomed and moved; the data stay the domain's).
+      if (domainChanged) { R = null; vbuf = null; map.fitBounds([[sel.bb.s, sel.bb.w], [sel.bb.n, sel.bb.e]], { padding: [8, 8] }); }
+      document.title = sel.param.label + " · " + sel.source + " · " + sel.domain;
+      $("ttl").textContent = sel.param.label + " (" + sel.param.unit + ") · " + sel.source + " · " + sel.domain;
       $("credit").textContent = sel.credit;
       msg("Finding the newest hour…");
       try { latestMs = await api.latest(sel); } catch (e) { msg(e.message || String(e), true); return; }
@@ -15218,14 +15223,13 @@
       load();
     }
     async function load() {
-      var my = ++seq, bb = viewBB();
+      var my = ++seq;
       clearTimeout(retryTimer);
       msg("Loading…");
-      $("draw").classList.remove("hot");
       try {
-        var g = await api.grid(sel, tMs, bb);
+        var g = await api.grid(sel, tMs, sel.bb);
         if (my !== seq) return;
-        grid = g; gridBB = bb;
+        grid = g;
         R = refine(g);
         render();
         msg("");
@@ -15330,13 +15334,16 @@
       var NX = R.NX, NY = R.NY, N = NX * NY, PX = new Float32Array(N), PY = new Float32Array(N);
       for (var k = 0; k < N; k++) { var pt = map.latLngToContainerPoint([R.lat[k], R.lon[k]]); PX[k] = pt.x * dpr; PY[k] = pt.y * dpr; }
       var ctx = cFill.getContext("2d"), img = ctx.createImageData(W, H), px = img.data;
+      // Only inside the domain (a model grid read for it can reach beyond it).
+      var q0 = map.latLngToContainerPoint([sel.bb.n, sel.bb.w]), q1 = map.latLngToContainerPoint([sel.bb.s, sel.bb.e]);
+      var rx0 = Math.max(0, Math.floor(q0.x * dpr)), ry0 = Math.max(0, Math.floor(q0.y * dpr)), rx1 = Math.min(W - 1, Math.ceil(q1.x * dpr)), ry1 = Math.min(H - 1, Math.ceil(q1.y * dpr));
       vbuf = new Float32Array(W * H).fill(NaN);
       var AS = Math.round(52 * dpr), arrows = [];
       var V = R.val;
       function tri(i0, i1, i2) {
         var x0 = PX[i0], y0 = PY[i0], x1 = PX[i1], y1 = PY[i1], x2 = PX[i2], y2 = PY[i2];
-        var minX = Math.max(0, Math.floor(Math.min(x0, x1, x2))), maxX = Math.min(W - 1, Math.ceil(Math.max(x0, x1, x2)));
-        var minY = Math.max(0, Math.floor(Math.min(y0, y1, y2))), maxY = Math.min(H - 1, Math.ceil(Math.max(y0, y1, y2)));
+        var minX = Math.max(rx0, Math.floor(Math.min(x0, x1, x2))), maxX = Math.min(rx1, Math.ceil(Math.max(x0, x1, x2)));
+        var minY = Math.max(ry0, Math.floor(Math.min(y0, y1, y2))), maxY = Math.min(ry1, Math.ceil(Math.max(y0, y1, y2)));
         if (minX > maxX || minY > maxY) return;
         var den = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2);
         if (Math.abs(den) < 1e-9) return;
@@ -15375,6 +15382,12 @@
         else if (n === 3) { if (!fa) tri(b, c, d); else if (!fb) tri(a, c, d); else if (!fc) tri(a, b, d); else tri(a, b, c); }
       }
       ctx.putImageData(img, 0, 0);
+      // The domain's frame; isolines, labels and arrows clipped to it.
+      lc.save();
+      lc.setLineDash([6 * dpr, 4 * dpr]); lc.strokeStyle = "rgba(30,40,50,0.7)"; lc.lineWidth = 1.2 * dpr;
+      lc.strokeRect(q0.x * dpr, q0.y * dpr, (q1.x - q0.x) * dpr, (q1.y - q0.y) * dpr);
+      lc.setLineDash([]);
+      lc.beginPath(); lc.rect(q0.x * dpr, q0.y * dpr, (q1.x - q0.x) * dpr, (q1.y - q0.y) * dpr); lc.clip();
       // Isolines: marching squares over cells with all four values.
       var labels = [];
       s.levels.forEach(function (lv) {
@@ -15436,7 +15449,7 @@
             var q = 1; while (q < cum.length - 1 && cum[q] < sd) q++;
             var A = line[q - 1], B = line[q], rr = (sd - cum[q - 1]) / ((cum[q] - cum[q - 1]) || 1);
             var X = A[0] + (B[0] - A[0]) * rr, Y = A[1] + (B[1] - A[1]) * rr;
-            if (X < 20 * dpr || Y < 12 * dpr || X > W - 20 * dpr || Y > H - 12 * dpr) continue;
+            if (X < rx0 + 20 * dpr || Y < ry0 + 12 * dpr || X > rx1 - 20 * dpr || Y > ry1 - 12 * dpr) continue;
             if (labels.some(function (o) { return Math.hypot(o[0] - X, o[1] - Y) < 70 * dpr; })) continue;
             var ang = Math.atan2(B[1] - A[1], B[0] - A[0]);
             if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI;
@@ -15464,10 +15477,8 @@
           lc.stroke();
         });
       });
+      lc.restore();
       legend(s, col);
-      var vb = map.getBounds(), cover = gridBB && vb.getSouth() >= gridBB.s - 0.01 && vb.getNorth() <= gridBB.n + 0.01 && vb.getWest() >= gridBB.w - 0.01 && vb.getEast() <= gridBB.e + 0.01;
-      var small = gridBB && (vb.getNorth() - vb.getSouth()) * (vb.getEast() - vb.getWest()) < 0.3 * (gridBB.n - gridBB.s) * (gridBB.e - gridBB.w);
-      $("draw").classList.toggle("hot", !cover || small);
     }
     function legend(s, col) {
       var c = $("legend"), Wc = 330, Hc = 50, x0 = 12, x1 = Wc - 12, y0 = 18, hb = 12;
@@ -15492,11 +15503,7 @@
       });
       c.hidden = false;
     }
-    map.on("moveend zoomend resize", function () {
-      render();
-      var c = map.getCenter();
-      api.saveView({ lat: c.lat, lng: c.lng, zoom: map.getZoom() });
-    });
+    map.on("moveend zoomend resize", function () { render(); });
     map.on("mousemove", function (e) {
       var h = $("hov");
       if (!vbuf) { h.textContent = ""; return; }
@@ -15514,7 +15521,6 @@
     $("prev").onclick = function () { step(-1); };
     $("next").onclick = function () { step(1); };
     $("latest").onclick = function () { tMs = null; start(); };
-    $("draw").onclick = function () { load(); };
     document.addEventListener("keydown", function (e) {
       if (e.key === "ArrowLeft") step(-1);
       else if (e.key === "ArrowRight") step(1);
@@ -15531,7 +15537,6 @@
       "#ttl{font-size:13px;font-weight:600}" +
       "#bar button{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:5px;padding:4px 9px;font:inherit;font-weight:600;cursor:pointer}" +
       "#bar button:hover{filter:brightness(1.2)}#bar button:disabled{opacity:.4;cursor:default}" +
-      "#bar #draw.hot{background:#2266d4;border-color:#2266d4;color:#fff}" +
       "#tlab{font-family:ui-monospace,Consolas,monospace;font-weight:600;min-width:136px;text-align:center}" +
       ".grp{display:inline-flex;align-items:center;gap:5px}" +
       "#msg{color:#9aa0a6;overflow:hidden;text-overflow:ellipsis;min-width:0}#msg.err{color:#ff9b8f}" +
@@ -15544,7 +15549,6 @@
       '<div id="bar"><span id="ttl"></span>' +
       '<span class="grp"><button id="prev" type="button" title="An hour earlier (Left arrow)">&#9664;</button><span id="tlab">—</span>' +
       '<button id="next" type="button" title="An hour later (Right arrow)">&#9654;</button><button id="latest" type="button">Latest</button></span>' +
-      '<button id="draw" type="button" title="Read the model again for the area now shown (finer points when zoomed in)">Draw this view</button>' +
       '<span id="res"></span><span id="msg"></span><span id="hov"></span></div>' +
       '<div id="map"></div><canvas id="legend" hidden></canvas><div id="credit"></div>' +
       '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"><\/script>' +
@@ -15569,6 +15573,7 @@
     document.getElementById("weatherStation").hidden = surface;
     document.getElementById("weatherMapBtn").hidden = surface;
     document.getElementById("weatherSurfaceParam").hidden = !surface;
+    document.getElementById("weatherDomainRow").hidden = !surface;
     const name = surface ? "Parameter" : document.getElementById("weatherData").value === "models" ? "Location" : "Station";
     document.getElementById("weatherStationTitle").textContent = name;
     document.getElementById("label-weatherStation").textContent = name;
@@ -19320,6 +19325,7 @@
     });
     document.getElementById("weatherMode").addEventListener("change", syncWeatherMode);
     document.getElementById("weatherSurfaceParam").addEventListener("change", refreshWeatherSurfaceWin);
+    document.getElementById("weatherSurfaceDomain").addEventListener("change", refreshWeatherSurfaceWin);
     syncWeatherKeyRow();
     // Data: Measurements (station sources) or Models (ERA5) - the Source menu lists only that kind.
     // Switching back restores the measurement source and station that were shown.
