@@ -23298,6 +23298,78 @@
             if (!bestJ) break;
             merge(isoL, bestJ[0], bestJ[1], bestJ[2], bestJ[3]);
           }
+          // Where an isobar runs along a front (a low's closed isobar under its occlusion), the front
+          // covers a whole stretch of it: two ends meeting the same front at a shallow angle, heading
+          // towards each other along it - the two ends of one line, or of two with the same value -
+          // are joined along the front's own course.
+          function onFront(pt) {
+            var b7 = null;
+            fronts.forEach(function (F) {
+              var P = F.p, pos = 0;
+              for (var i = 0; i + 3 < P.length; i += 2) {
+                var ax = P[i], ay = P[i + 1], ex = P[i + 2] - ax, ey = P[i + 3] - ay, sl = Math.hypot(ex, ey) || 1;
+                var tt = Math.max(0, Math.min(1, ((pt[0] - ax) * ex + (pt[1] - ay) * ey) / (sl * sl))), dq = Math.hypot(ax + tt * ex - pt[0], ay + tt * ey - pt[1]);
+                if (!b7 || dq < b7.d) b7 = { F: F, i: i, t: tt, d: dq, pos: pos + tt * sl, tx: ex / sl, ty: ey / sl };
+                pos += sl;
+              }
+            });
+            return b7;
+          }
+          function valueOf(A) { var v = null; A.labels.forEach(function (lb) { if (lb.v) v = lb.v; }); return v; }
+          for (;;) {
+            var ends = [];
+            isoL.forEach(function (A) {
+              if (A.closed) return;
+              for (var e = 0; e < 2; e++) {
+                var pe = endOf(A, e), he = heading(A, e), nf = he && onFront(pe);
+                if (!nf || nf.d > 15 * f) continue;
+                var along = he[0] * nf.tx + he[1] * nf.ty;
+                if (Math.abs(along) < 0.7) continue;
+                ends.push({ A: A, e: e, nf: nf, dir: along > 0 ? 1 : -1 });
+              }
+            });
+            var bestF = null;
+            for (var i7 = 0; i7 < ends.length; i7++) {
+              for (var j7 = i7 + 1; j7 < ends.length; j7++) {
+                var E1 = ends[i7], E2 = ends[j7];
+                if (E1.nf.F !== E2.nf.F) continue;
+                var dpos = E2.nf.pos - E1.nf.pos;
+                if (Math.abs(dpos) < 2 || Math.abs(dpos) > 450 * f || E1.dir !== Math.sign(dpos) || E2.dir !== -Math.sign(dpos)) continue;
+                if (E1.A === E2.A ? lenOf(E1.A.p) < 150 * f : !(valueOf(E1.A) && valueOf(E1.A) === valueOf(E2.A))) continue;
+                if (!bestF || Math.abs(dpos) < bestF.dp) bestF = { E1: E1, E2: E2, dp: Math.abs(dpos) };
+              }
+            }
+            if (!bestF) break;
+            var E1b = bestF.E1, E2b = bestF.E2, FP = E1b.nf.F.p, A7 = E1b.A, run7 = [];
+            if (E1b.e === 0) { A7.p = rev(A7.p); if (E2b.A === A7) E2b.e = 1 - E2b.e; }
+            if (E1b.nf.pos < E2b.nf.pos) { for (var k7 = E1b.nf.i + 2; k7 <= E2b.nf.i; k7 += 2) run7.push(FP[k7], FP[k7 + 1]); }
+            else { for (var k8 = E1b.nf.i; k8 >= E2b.nf.i + 2; k8 -= 2) run7.push(FP[k8], FP[k8 + 1]); }
+            A7.p = A7.p.concat(run7);
+            merge(isoL, A7, 1, E2b.A, E2b.e);
+          }
+          // A low's or high's innermost isobar whose part under the centre's lettering (or a front's
+          // symbols) is lost: an open line whose ends are less than ~300 px apart and whose closing -
+          // a curve that carries on from both ends - puts an H / T inside it, is closed that way.
+          function inPoly(P, x0, y0) {
+            var inside = false;
+            for (var i = 0, j = P.length - 2; i < P.length; j = i, i += 2) if ((P[i + 1] > y0) !== (P[j + 1] > y0) && x0 < (P[j] - P[i]) * (y0 - P[i + 1]) / (P[j + 1] - P[i + 1]) + P[i]) inside = !inside;
+            return inside;
+          }
+          isoL.forEach(function (A) {
+            if (A.closed) return;
+            var a0 = endOf(A, 1), b0 = endOf(A, 0), ha2 = heading(A, 1), hb3 = heading(A, 0), D7 = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]);
+            var edge = function (q) { return q[0] < 20 * f || q[1] < 20 * f || q[0] > cw - 20 * f || q[1] > ch - 20 * f; };
+            if (!ha2 || !hb3 || D7 > 300 * f || lenOf(A.p) < D7 || edge(a0) || edge(b0)) return;
+            var L7 = 0.6 * D7, c1 = [a0[0] + ha2[0] * L7, a0[1] + ha2[1] * L7], c2 = [b0[0] + hb3[0] * L7, b0[1] + hb3[1] * L7], add = [];
+            for (var k9 = 1; k9 < 16; k9++) {
+              var u = k9 / 16, v = 1 - u;
+              add.push(v * v * v * a0[0] + 3 * v * v * u * c1[0] + 3 * v * u * u * c2[0] + u * u * u * b0[0], v * v * v * a0[1] + 3 * v * v * u * c1[1] + 3 * v * u * u * c2[1] + u * u * u * b0[1]);
+            }
+            var poly = A.p.concat(add);
+            if (!texts.some(function (t) { return t.big && inPoly(poly, t.x, t.y); })) return;
+            A.p = poly.concat([A.p[0], A.p[1]]);
+            A.closed = true;
+          });
           // (A label not read takes its isobar's value from one that was; else it stays a picture.)
           var iso = isoL.map(function (A) {
             var known = null;
@@ -23437,28 +23509,7 @@
         ctx.beginPath(); iso.forEach(function (L5) { path(L5.P, L5.closed); }); ctx.stroke();
         ctx.restore();
         gaps.forEach(function (g) { textAt(g.s, g.x, g.y, g.a, fs); });
-        // Fronts, a layer over the isobars.
-        var COL = { 2: "rgb(70,130,255)", 3: "rgb(255,55,45)", 4: "rgb(238,130,238)" };
-        function symPath(s) {
-          var A = toImg(s.x, s.y), T2 = unit(s.x, s.y, s.tx, s.ty, A), N2 = unit(s.x, s.y, s.nx, s.ny, A);
-          if (A[0] < -M || A[1] < -M || A[0] > Wd + M || A[1] > Hd + M) return false;
-          if (s.kind === "tri") {
-            var b = H * 0.72;
-            ctx.moveTo(A[0] - T2[0] * b, A[1] - T2[1] * b);
-            ctx.lineTo(A[0] + T2[0] * b, A[1] + T2[1] * b);
-            ctx.lineTo(A[0] + N2[0] * H, A[1] + N2[1] * H);
-          } else {
-            var r = H * 0.78, a0 = Math.atan2(T2[1], T2[0]), cwise = N2[0] * -T2[1] + N2[1] * T2[0] > 0;
-            ctx.moveTo(A[0] + T2[0] * r, A[1] + T2[1] * r);
-            ctx.arc(A[0], A[1], r, a0, cwise ? a0 + Math.PI : a0 - Math.PI, !cwise);
-          }
-          ctx.closePath();
-          return true;
-        }
-        fr.forEach(function (F) { ctx.strokeStyle = COL[F.c]; ctx.lineWidth = fw; ctx.beginPath(); path(F.p); ctx.stroke(); });
-        D.syms.forEach(function (s) { ctx.fillStyle = COL[s.c]; ctx.beginPath(); if (symPath(s)) ctx.fill(); });
-        // H / T (larger) and the centres' pressures; words that couldn't be read stay the
-        // chart's own lettering, scaled.
+        // H / L (larger) and the centres' pressures, in the isobars' layer (under the fronts).
         D.texts.forEach(function (t) {
           var A = toImg(t.x, t.y);
           if (A[0] < -M || A[1] < -M || A[0] > Wd + M || A[1] > Hd + M) return;
@@ -23479,6 +23530,26 @@
           if (C[0] < -w || C[1] < -h || C[0] > Wd + w || C[1] > Hd + h) return;
           ctx.drawImage(D.sprites[i], C[0] - w / 2, C[1] - h / 2, w, h);
         });
+        // Fronts, a layer over the isobars.
+        var COL = { 2: "rgb(70,130,255)", 3: "rgb(255,55,45)", 4: "rgb(238,130,238)" };
+        function symPath(s) {
+          var A = toImg(s.x, s.y), T2 = unit(s.x, s.y, s.tx, s.ty, A), N2 = unit(s.x, s.y, s.nx, s.ny, A);
+          if (A[0] < -M || A[1] < -M || A[0] > Wd + M || A[1] > Hd + M) return false;
+          if (s.kind === "tri") {
+            var b = H * 0.72;
+            ctx.moveTo(A[0] - T2[0] * b, A[1] - T2[1] * b);
+            ctx.lineTo(A[0] + T2[0] * b, A[1] + T2[1] * b);
+            ctx.lineTo(A[0] + N2[0] * H, A[1] + N2[1] * H);
+          } else {
+            var r = H * 0.78, a0 = Math.atan2(T2[1], T2[0]), cwise = N2[0] * -T2[1] + N2[1] * T2[0] > 0;
+            ctx.moveTo(A[0] + T2[0] * r, A[1] + T2[1] * r);
+            ctx.arc(A[0], A[1], r, a0, cwise ? a0 + Math.PI : a0 - Math.PI, !cwise);
+          }
+          ctx.closePath();
+          return true;
+        }
+        fr.forEach(function (F) { ctx.strokeStyle = COL[F.c]; ctx.lineWidth = fw; ctx.beginPath(); path(F.p); ctx.stroke(); });
+        D.syms.forEach(function (s) { ctx.fillStyle = COL[s.c]; ctx.beginPath(); if (symPath(s)) ctx.fill(); });
         return cv;
       });
     }
