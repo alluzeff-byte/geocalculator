@@ -23940,7 +23940,9 @@
         "html,body{margin:0;height:100%;background:#1b1f24;color:#e8eaed;font:13px -apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}" +
         ".bar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#111417}" +
         ".bar span{opacity:.75}.bar button{margin-left:12px;font:600 12px inherit;padding:3px 10px;border:1px solid #555;border-radius:4px;background:#2a2f36;color:#e8eaed;cursor:pointer}" +
-        ".bar .ov{opacity:1;display:flex;gap:14px;font-size:12px}.bar .ov label{display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}.bar .ov input{margin:0;cursor:pointer}.bar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}" +
+        ".bar{gap:12px;font-size:11px}.bar b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto}" +
+        ".bar .ov{opacity:1;display:flex;gap:10px;font-size:11px;flex:none}.bar .ov label{display:flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}.bar .ov input{margin:0;width:12px;height:12px;cursor:pointer}" +
+        ".bar>span:last-child{display:flex;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar>span:last-child button{flex:none;font-size:11px;padding:2px 8px}" +
         "#v{height:calc(100% - 30px);position:relative}#v img.main{display:block;width:100%;height:100%;object-fit:contain}.leg{position:fixed;right:10px;bottom:10px;width:320px;background:#fff;border-radius:4px}" +
         `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b>${boxes}<span>${escapeXml(credit)} · Wheel zooms · right-click copies or saves · Esc closes` +
         '<button type="button" onclick="window.close()">Close</button></span></div>' + body +
