@@ -22901,7 +22901,29 @@
             }
           }
           var keepIso = new Uint8Array(N), keepLab = new Uint8Array(N);
-          sweep(e2, function (w, h) { return Math.max(w, h) >= 110 * f; }, keepIso);
+          // (Isobar pieces: 110 px or longer; or, cut short between a front and a label or between two
+          // fronts, a thin line from 45 px that reaches to within ~12 px of a front.)
+          var fNear = new Uint8Array(N), rr = Math.round(12 * f), run;
+          for (y = 0; y < ch; y++) {
+            run = -1e9;
+            for (x = 0; x < cw; x++) { if (cls[y * cw + x]) run = x; if (x - run <= rr) fNear[y * cw + x] = 1; }
+            run = 1e9;
+            for (x = cw - 1; x >= 0; x--) { if (cls[y * cw + x]) run = x; if (run - x <= rr) fNear[y * cw + x] = 1; }
+          }
+          for (x = 0; x < cw; x++) {
+            run = -1e9;
+            for (y = 0; y < ch; y++) { if (fNear[y * cw + x] === 1) run = y; if (y - run <= rr && !fNear[y * cw + x]) fNear[y * cw + x] = 2; }
+            run = 1e9;
+            for (y = ch - 1; y >= 0; y--) { if (fNear[y * cw + x] === 1) run = y; if (run - y <= rr && !fNear[y * cw + x]) fNear[y * cw + x] = 2; }
+          }
+          sweep(e2, function (w, h, n) {
+            var L = Math.max(w, h);
+            if (L >= 110 * f) return true;
+            if (L < 45 * f || n > 6 * f * L) return false;
+            for (var k = 0; k < n; k++) if (fNear[comp[k]]) return true;
+            return false;
+          }, keepIso);
+          fNear = null;
           sweep(e3, function (w, h) { return h >= 18 * f && h <= 70 * f && w <= 70 * f; }, keepLab);
           e2 = e3 = null;
           var OFF = [-cw - 1, -cw, -cw + 1, -1, 1, cw - 1, cw, cw + 1];
@@ -23327,7 +23349,7 @@
           chain(isoL, 18 * f);
           // Isobars run on under the fronts (on the chart a front covers them) and through the
           // spots where a station plot sat: two ends facing each other - each line heading at the
-          // other end within ~35 deg - are joined, up to ~70 px apart across a front, ~35 px
+          // other end within ~35 deg - are joined, up to ~130 px apart across a front, ~35 px
           // elsewhere; the best-aligned pairs first.
           function heading(A, e) {
             var P = A.p, n = P.length / 2, i0 = e ? n - 1 : 0, st = e ? -1 : 1, i = i0, L = 0;
@@ -23357,7 +23379,7 @@
                     var pb = endOf(isoL[jb], eb), hb2 = heading(isoL[jb], eb);
                     if (!hb2) continue;
                     var jx = pb[0] - pa[0], jy = pb[1] - pa[1], jd = Math.hypot(jx, jy);
-                    if (jd < 1 || jd > 70 * f) continue;
+                    if (jd < 1 || jd > 130 * f) continue;
                     var ca = (ha[0] * jx + ha[1] * jy) / jd, cb = -(hb2[0] * jx + hb2[1] * jy) / jd;
                     if (ca < 0.82 || cb < 0.82) continue;
                     if (jd > 35 * f && !frontBetween(pa, pb)) continue;
