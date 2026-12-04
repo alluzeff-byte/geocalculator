@@ -2911,7 +2911,7 @@
         <dt>Data</dt>
         <dd><b>Measurements</b>: observations from weather stations, buoys and platforms (the sources below). <b>Models</b>: model data for a point instead of a station (ERA5 and NORA3 reanalyses and the ECMWF IFS historical analysis, days to weeks behind; the latest analyses of Open-Meteo, MET Norway, the Met Office, NOAA GFS and Copernicus Marine, up to the current hour) &ndash; the Location menu then lists your saved locations (Location_Geo.xlsx) and the station you last viewed under Measurements, so a station&rsquo;s observations can be compared with the model at the same place.</dd>
         <dt>Mode (Models)</dt>
-        <dd><b>Point</b>: the model at one location, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the Location menu becomes a <b>Parameter</b> menu (the parameters this model has: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, current speed), and the Series button becomes <b>Surface</b>, which opens the map in its own window (changing the model or parameter here redraws it). The map shows the model&rsquo;s values at one hour (at first its newest; &#9664; / &#9654; or the arrow keys step an hour, three for Copernicus Marine&rsquo;s waves; <b>Latest</b> goes back to the newest) as colours with a scale in the corner, isolines with their values, and for wind, waves and currents arrows showing where they go. Pointing at the map gives the value there; <b>Lat/lon grid</b> in the window&rsquo;s bar shows or hides latitude and longitude lines (spaced to suit the zoom, labelled along the top and right edges). The <b>Domain</b> menu (below Parameter) sets the area read and drawn: Northern Europe (50&ndash;70&deg;&nbsp;N, 12&deg;&nbsp;W&ndash;30&deg;&nbsp;E) or the North Sea (51&ndash;62&deg;&nbsp;N, 5&deg;&nbsp;W&ndash;10&deg;&nbsp;E); the map opens fitted to it and can be zoomed and moved, but the data stay the domain&rsquo;s.
+        <dd><b>Point</b>: the model at one location, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the Location menu becomes a <b>Parameter</b> menu (the parameters this model has: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, current speed), and the Series button becomes <b>Surface</b>, which opens the map in its own window (changing the model or parameter here redraws it). The map shows the model&rsquo;s values at one hour (at first its newest; &#9664; / &#9654; or the arrow keys step an hour, three for Copernicus Marine&rsquo;s waves; <b>Latest</b> goes back to the newest) as colours with a scale in the corner, isolines with their values, and for wind, waves and currents arrows showing where they go. Pointing at the map gives the value there; <b>Lat/lon grid</b> in the window&rsquo;s bar shows or hides latitude and longitude lines (spaced to suit the zoom, labelled along the top and right edges); <b>Grid</b> shows the model grid nodes that were read as blue dots (rings where the model has no value, e.g. land for the sea parameters; for Open-Meteo, the model cells its answers came from). The <b>Domain</b> menu (below Parameter) sets the area read and drawn: Northern Europe (50&ndash;70&deg;&nbsp;N, 12&deg;&nbsp;W&ndash;30&deg;&nbsp;E) or the North Sea (51&ndash;62&deg;&nbsp;N, 5&deg;&nbsp;W&ndash;10&deg;&nbsp;E); the map opens fitted to it and can be zoomed and moved, but the data stay the domain&rsquo;s.
           Where the model has no value nothing is drawn: sea parameters stop at the coast and are never interpolated across land (nor are regional models beyond their area); a grid cell is only coloured from corners that have values. Where the data come from: the regional models are read on their own grids (NORA3 and MET Norway&rsquo;s WW3 4&nbsp;km from MET Norway&rsquo;s THREDDS server, the Met Office AMM15 and Copernicus Marine&rsquo;s global model from Copernicus Marine), thinned to about 200&ndash;400 points a side; everything else from Open-Meteo at about 450 points spread over the domain (Open-Meteo counts each point as one call of its free allowance &ndash; 600 a minute, 5000 an hour &ndash; so this is coarse, about 1.2&deg; over Northern Europe and 0.5&deg; over the North Sea, and near the coast the sea values stop short of it; one request brings a whole day, so stepping through its hours costs nothing more; if the allowance runs out the window says so and tries again after the wait). Coastlines and borders: Natural Earth; base map: Esri.</dd>
         <dt>Latest analysis (Open-Meteo)</dt>
         <dd>The newest model state for the point, up to the current hour: Open-Meteo&rsquo;s forecast API (no key; CC BY 4.0) with its &ldquo;best match&rdquo; &ndash; for each place the most detailed of the national and global models that cover it (e.g. DWD ICON-D2, M&eacute;t&eacute;o-France AROME, Met Office UKV, MET Norway MEPS, ECMWF IFS, NOAA GFS), each hour taken from the latest run, i.e. its analysis or first forecast hours. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, snow depth and the weather code &ndash; and at sea, from Open-Meteo&rsquo;s marine API (its best wave model: e.g. ECMWF WAM, M&eacute;t&eacute;o-France MFWAM, DWD EWAM), significant wave height, peak and mean period, direction and sea surface temperature. Open-Meteo doesn&rsquo;t say which model it picked, so Geocalculator finds out by comparing the best-match values with each model&rsquo;s own (2&nbsp;m temperature for the weather, Hs for the waves, SST for the sea temperature) and names it under the readout and on each chart; &ldquo;a blend, closest &hellip;&rdquo; means no single model matched exactly. Other parameters (e.g. visibility) can come from another model where the named one lacks them. The readout loads the last 10 days; chart periods reach back up to 90 days. Model values for the nearest grid cell, not measurements.</dd>
@@ -14907,7 +14907,10 @@
         if (!res.ok || !body || body.error) throw new Error(`Open-Meteo: ${(body && body.reason) || `HTTP ${res.status}`}`);
         const list = Array.isArray(body) ? body : [body];
         const t = (list[0] && list[0].hourly && list[0].hourly.time) || [];
-        return { nx, ny, lat, lon, list, times: new Map(t.map((x, k) => [Date.parse(x + ":00Z"), k])) };
+        // (Each answer carries the model cell it came from.)
+        const clat = Float64Array.from(lat, (x, k) => (list[k] && Number.isFinite(list[k].latitude) ? list[k].latitude : x));
+        const clon = Float64Array.from(lon, (x, k) => (list[k] && Number.isFinite(list[k].longitude) ? list[k].longitude : x));
+        return { nx, ny, lat, lon, clat, clon, list, times: new Map(t.map((x, k) => [Date.parse(x + ":00Z"), k])) };
       })();
       wxSurfOmDays.set(key, p);
       p.catch(() => wxSurfOmDays.delete(key));
@@ -14925,7 +14928,7 @@
       if (Number.isFinite(x)) val[i] = x * spec.scale;
       if (dir) { const dd = h[spec.dir] && h[spec.dir][k]; if (Number.isFinite(dd)) dir[i] = dd; }
     });
-    return { nx: d.nx, ny: d.ny, lat: d.lat, lon: d.lon, val, dir, time: ms };
+    return { nx: d.nx, ny: d.ny, lat: d.lat, lon: d.lon, nodeLat: d.clat, nodeLon: d.clon, val, dir, time: ms };
   }
   // A curvilinear model grid read with OPeNDAP: index ranges of the bbox (from edge points through
   // toIdx(lat, lon) -> [fi, fj] fractional), a stride for at most WX_SURF_GRID_NODES nodes per side.
@@ -15489,6 +15492,26 @@
         lc.fillStyle = "#111"; lc.fillText(o[3], 0, 0);
         lc.restore();
       });
+      // The model's grid nodes (the points read; for Open-Meteo the model cells it answered from):
+      // blue dots, rings where the model has no value (land for the sea parameters).
+      if ($("nodes").checked && grid) {
+        var nla = grid.nodeLat || grid.lat, nlo = grid.nodeLon || grid.lon;
+        // (Dot size from the node spacing on screen, so a dense grid stays readable.)
+        var mid = Math.floor(grid.ny / 2) * grid.nx + Math.floor(grid.nx / 2), pa = map.latLngToContainerPoint([grid.lat[mid], grid.lon[mid]]), pb = map.latLngToContainerPoint([grid.lat[mid + 1], grid.lon[mid + 1]]);
+        var rr = Math.max(0.55, Math.min(1.8, Math.hypot(pb.x - pa.x, pb.y - pa.y) * 0.2)) * dpr;
+        lc.fillStyle = "#1d5fd8"; lc.strokeStyle = "rgba(29,95,216,0.55)"; lc.lineWidth = 0.9 * dpr;
+        var full = new Path2D(), ring = new Path2D(), seen = new Set();
+        for (var k = 0; k < nla.length; k++) {
+          var key = nla[k].toFixed(4) + "," + nlo[k].toFixed(4);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          var pt = map.latLngToContainerPoint([nla[k], nlo[k]]), X = pt.x * dpr, Y = pt.y * dpr;
+          if (X < rx0 - 3 || Y < ry0 - 3 || X > rx1 + 3 || Y > ry1 + 3) continue;
+          var path = grid.val[k] === grid.val[k] ? full : ring;
+          path.moveTo(X + rr, Y); path.arc(X, Y, rr, 0, 2 * Math.PI);
+        }
+        lc.fill(full); lc.stroke(ring);
+      }
       // Direction arrows (towards where it goes).
       var toward = p.arrows === "from" ? 180 : 0;
       arrows.forEach(function (o) {
@@ -15504,27 +15527,33 @@
       lc.restore();
       legend(s, col);
     }
+    // The colour scale: vertical, highest at the top, the unit above it and the levels beside it.
     function legend(s, col) {
-      var c = $("legend"), Wc = 330, Hc = 50, x0 = 12, x1 = Wc - 12, y0 = 18, hb = 12;
+      var c = $("legend"), Hc = Math.max(160, Math.min(380, map.getSize().y - 150)), x0 = 10, wb = 14, y0 = 28, y1 = Hc - 12;
+      var L0 = s.levels, every = Math.max(1, Math.ceil(L0.length / 12)), font = "11px Segoe UI, Roboto, sans-serif", head = "600 12px Segoe UI, Roboto, sans-serif";
+      var g = c.getContext("2d"), tw = 0;
+      g.font = font;
+      L0.forEach(function (lv, k) { if (!(k % every)) tw = Math.max(tw, g.measureText(fmt(lv)).width); });
+      g.font = head;
+      var Wc = Math.ceil(Math.max(x0 + wb + 7 + tw + 8, g.measureText(sel.param.unit).width + 2 * x0));
       c.width = Wc * dpr; c.height = Hc * dpr; c.style.width = Wc + "px"; c.style.height = Hc + "px";
-      var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, Wc, Hc);
+      g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.fillStyle = "rgba(255,255,255,0.9)"; g.fillRect(0, 0, Wc, Hc);
-      g.font = "600 11px Segoe UI, Roboto, sans-serif"; g.fillStyle = "#17262a"; g.textBaseline = "alphabetic"; g.textAlign = "left";
-      g.fillText(sel.param.label + " (" + sel.param.unit + ")", x0, 13);
-      for (var x = x0; x < x1; x++) {
-        var t = (x - x0) / (x1 - x0), li = Math.round(t * 255) * 3;
-        g.fillStyle = "rgb(" + col[li] + "," + col[li + 1] + "," + col[li + 2] + ")"; g.fillRect(x, y0, 1, hb);
+      g.font = head; g.fillStyle = "#17262a"; g.textAlign = "left"; g.textBaseline = "alphabetic";
+      g.fillText(sel.param.unit, x0, 18);
+      for (var y = y0; y < y1; y++) {
+        var li = Math.round(((y1 - y) / (y1 - y0)) * 255) * 3;
+        g.fillStyle = "rgb(" + col[li] + "," + col[li + 1] + "," + col[li + 2] + ")"; g.fillRect(x0, y, wb, 1);
       }
-      g.strokeStyle = "#8a9a9d"; g.lineWidth = 0.6; g.strokeRect(x0, y0, x1 - x0, hb);
-      var L0 = s.levels, every = Math.max(1, Math.ceil(L0.length / 9));
-      g.fillStyle = "#17262a"; g.textAlign = "center"; g.font = "10px Segoe UI, Roboto, sans-serif";
+      g.strokeStyle = "#8a9a9d"; g.lineWidth = 0.6; g.strokeRect(x0, y0, wb, y1 - y0);
+      g.fillStyle = "#17262a"; g.font = font; g.textBaseline = "middle";
       L0.forEach(function (lv, k) {
         if (k % every) return;
-        var x = x0 + tOf(s, lv) * (x1 - x0);
-        g.fillRect(x - 0.3, y0 + hb, 0.6, 3);
-        g.fillText(fmt(lv), Math.max(x0 + 8, Math.min(x1 - 8, x)), y0 + hb + 14);
+        var yy = y1 - tOf(s, lv) * (y1 - y0);
+        g.fillRect(x0 + wb, yy - 0.3, 3, 0.6);
+        g.fillText(fmt(lv), x0 + wb + 6, Math.max(y0 + 4, Math.min(y1 - 4, yy)));
       });
+      c.title = sel.param.label + " (" + sel.param.unit + ")";
       c.hidden = false;
     }
     map.on("moveend zoomend resize", function () { render(); });
@@ -15544,6 +15573,7 @@
     }
     try { $("grid").checked = localStorage.getItem("geocalc_wx_surface_grid") !== "0"; } catch (e) {}
     $("grid").onchange = function () { try { localStorage.setItem("geocalc_wx_surface_grid", this.checked ? "1" : "0"); } catch (e) {} render(); };
+    $("nodes").onchange = function () { render(); };
     $("prev").onclick = function () { step(-1); };
     $("next").onclick = function () { step(1); };
     $("latest").onclick = function () { tMs = null; start(); };
@@ -15569,14 +15599,15 @@
       "#hov{margin-left:auto;font-family:ui-monospace,Consolas,monospace;color:#cfe3ff}" +
       "#credit{position:absolute;right:0;bottom:16px;z-index:800;font-size:10px;color:#333;background:rgba(255,255,255,.75);padding:1px 6px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
       "#res{color:#9aa0a6}" +
-      "#gridlbl{display:inline-flex;align-items:center;gap:5px;font-weight:600;cursor:pointer;user-select:none}#gridlbl input{margin:0;cursor:pointer}" +
+      ".cb{display:inline-flex;align-items:center;gap:5px;font-weight:600;cursor:pointer;user-select:none}.cb input{margin:0;cursor:pointer}" +
       "#map{position:absolute;inset:44px 0 0 0;background:#e8eef0}" +
       "#legend{position:absolute;left:10px;bottom:22px;z-index:800;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}" +
       "</style></head><body>" +
       '<div id="bar"><span id="ttl"></span>' +
       '<span class="grp"><button id="prev" type="button" title="An hour earlier (Left arrow)">&#9664;</button><span id="tlab">—</span>' +
       '<button id="next" type="button" title="An hour later (Right arrow)">&#9654;</button><button id="latest" type="button">Latest</button></span>' +
-      '<label id="gridlbl" title="Latitude/longitude lines"><input id="grid" type="checkbox" checked>Lat/lon grid</label>' +
+      '<label class="cb" title="Latitude/longitude lines"><input id="grid" type="checkbox" checked>Lat/lon grid</label>' +
+      '<label class="cb" title="The model grid nodes read (blue dots; rings where the model has no value)"><input id="nodes" type="checkbox">Grid</label>' +
       '<span id="res"></span><span id="msg"></span><span id="hov"></span></div>' +
       '<div id="map"></div><canvas id="legend" hidden></canvas><div id="credit"></div>' +
       '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"><\/script>' +
