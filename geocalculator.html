@@ -2793,7 +2793,7 @@
         <dt>Area</dt>
         <dd>EUMETSAT images are drawn in the European equal-area projection (ETRS89-LAEA, EPSG:3035), so Northern Europe keeps its shape. Pick a preset area or <b>Around a point</b>: a box of the chosen size centred on the given latitude and longitude, marked with a red cross. Coastlines, borders and a 10&deg; lat/lon grid can be drawn on top.</dd>
         <dt>DWD fronts &amp; isobars</dt>
-        <dd>With this box ticked (EUMETSAT and radar images), the isobars, their pressure labels (hPa), highs (H) and lows (T, German <i>Tief</i>) and the fronts of the German weather service's surface analysis for Europe are drawn over the image &ndash; the analysis nearest the image's time, within 3 hours (DWD draws one every 6 hours: 00, 06, 12 and 18 UTC, and publishes it about 2 hours later &ndash; so for the newest images, the newest analysis up to 6 hours older is used); its time is added to the image's corner stamp (&ldquo;DWD 06 UTC&rdquo;). They are taken from DWD's own chart, the one the Synoptic tab shows, and turned into vector lines: the app reads the chart's picture (about 5&nbsp;MB, through its Cloudflare Worker; a few seconds, once per chart), keeps the black isobars and labels and the coloured fronts &ndash; <span style="color:#4682ff">cold</span>, <span style="color:#ff372d">warm</span> and <span style="color:#ee82ee">occluded</span> &ndash; and leaves out the station plots and the chart's grid. Each line is thinned to its centre, traced (station marks touching it are dropped), smoothed and moved onto the image's map (the chart's projection, polar stereographic about 10&deg;E, was fitted to its own coastlines to within about 2&nbsp;km), then drawn as a smooth line. The fronts' triangles and half-circles are found on the chart &ndash; where, on which side and which shape (an occlusion has both) &ndash; and drawn anew at a size that reads on the image. Pieces of a front broken by its symbols, and fronts of different kinds that meet (the point where a cold, a warm and an occluded front join) are joined up again. The chart's lettering is read too: the pressure on each isobar is written in a small gap in the line, turned along it, and H, T and the centres' pressures are written as text; an isobar whose labels all lie outside the image gets one in the part that is inside. Isobars and their values are white with a dark rim, so they show on cloud and on dark sea. Images with these lines are made at the screen's full resolution and kept as PNG, so the lines stay sharp. A label that could not be read (for example one crossed by a front) is copied from the chart as it is. The chart covers Europe from the mid-Atlantic to the Urals and north to about 72&deg;N &ndash; beyond it nothing is drawn. Available from 31 October 2026 (the app's archive of DWD charts, with a few gaps such as 12 November) to now. Where a label or a station plot sat right on a line, the line can show a short gap or a stray dot. &copy; DWD.</dd>
+        <dd>With this box ticked (EUMETSAT and radar images), the isobars, their pressure labels (hPa), highs (H) and lows (L) and the fronts of the German weather service's surface analysis for Europe are drawn over the image &ndash; the analysis nearest the image's time, within 3 hours (DWD draws one every 6 hours: 00, 06, 12 and 18 UTC, and publishes it about 2 hours later &ndash; so for the newest images, the newest analysis up to 6 hours older is used); its time is added to the image's corner stamp (&ldquo;DWD 06 UTC&rdquo;). They are taken from DWD's own chart, the one the Synoptic tab shows, and turned into vector lines: the app reads the chart's picture (about 5&nbsp;MB, through its Cloudflare Worker; a few seconds, once per chart), keeps the black isobars and labels and the coloured fronts &ndash; <span style="color:#4682ff">cold</span>, <span style="color:#ff372d">warm</span> and <span style="color:#ee82ee">occluded</span> &ndash; and leaves out the station plots and the chart's grid. Each line is thinned to its centre, traced (station marks touching it are dropped), smoothed and moved onto the image's map (the chart's projection, polar stereographic about 10&deg;E, was fitted to its own coastlines to within about 2&nbsp;km), then drawn as a smooth line. The fronts' triangles and half-circles are found on the chart &ndash; where, on which side and which shape (an occlusion has both) &ndash; and drawn anew at a size that reads on the image. Pieces of a front broken by its symbols, and fronts of different kinds that meet (the point where a cold, a warm and an occluded front join) are joined up again. The chart's lettering is read too: the pressure on each isobar is written in a small gap in the line, turned along it, and H, T and the centres' pressures are written as text; an isobar whose labels all lie outside the image gets one in the part that is inside. Isobars run on unbroken under the fronts (on DWD's chart the front covers them) and are broken only for their values; a value that a front would cover is moved along its isobar. The fronts, with their triangles and half-circles drawn a little larger than on the chart, are a layer on top. Lows are marked L (DWD's charts write T, German <i>Tief</i>). Lines and lettering are drawn plain, with no dark rim. Images with these lines are made at the screen's full resolution and kept as PNG, so the lines stay sharp. A label that could not be read (for example one crossed by a front) is copied from the chart as it is. The chart covers Europe from the mid-Atlantic to the Urals and north to about 72&deg;N &ndash; beyond it nothing is drawn. Available from 31 October 2026 (the app's archive of DWD charts, with a few gaps such as 12 November) to now. Where a label or a station plot sat right on a line, the line can show a short gap or a stray dot. &copy; DWD.</dd>
         <dt>ICON isobars</dt>
         <dd>With this box ticked (EUMETSAT and radar images), the sea-level pressure isobars (every 5&nbsp;hPa, labelled) of DWD's global ICON weather model are drawn over the image in <span style="color:#e6c200">yellow</span>, for the full hour nearest the image's time, from DWD's map server (maps.dwd.de). They come from the newest model run (00, 06, 12 or 18 UTC) not later than that hour &ndash; its analysis or a forecast up to 5 hours ahead &ndash; and the run and the hour are added to the corner stamp (&ldquo;ICON 09 UTC&rdquo;) and the credit line. Unlike DWD's fronts &amp; isobars these are the raw model field, not a forecaster's analysis: no fronts, hourly rather than every 6 hours, close to the analysis over sea and flat land but jagged over mountains (Norway, the Alps) and up to a few hPa apart elsewhere &ndash; so best used on their own rather than together with DWD's. DWD's server keeps only its last 6 runs, so they're available for about the last 1.5 days. &copy; DWD.</dd>
         <dt>Time</dt>
@@ -23137,30 +23137,62 @@
           }
           var TPL = {"0":["037996102997898159600994794007969930069999300699993006998930069779500896598139931899996001699400",0.81],"1":["689990009999900020599000004990000049900000599000004990000059900000599000005990009999999999999999",0.70],"2":["469996209966999342003998000009990000199700006982001798100179920018983000799544559999999999999999",0.71],"3":["479996106766998000004994000039930000797003999810026699820000299700000999420059979999998247997400",0.74],"4":["000599600029996000698960039669600891696039406960780069609644797499999999444479740000696000006960",0.83],"5":["699999906999999069533330696440006999993068559992000039970000099900001998930079949999996026998300",0.77],"6":["003799620399999329960032597000006933530099899971999438969960039969600399497004971897699301699730",0.77],"7":["000029990000799900029994000799900029994000799900029994000799900009997000499920009997000099920000",0.64],"8":["048997204996799269600994596009932995697005999920598349939930069999400699797029973999998203799520",0.74],"9":["037996103996798179400794993006969930069969834999179998990035339600000795230069923999993026997300",0.77],"H":["992004999920049999200499992004999964479999999999999999999920049999200499992004999920049999200499",0.90],"T":["999999999999999922499222002990000029900000299000002990000029900000299000002990000029900000299000",0.95]};
           var TK = Object.keys(TPL).map(function (k2) { return { c: k2, f: TPL[k2][0].split("").map(function (d) { return d / 9; }), a: TPL[k2][1] }; });
-          function read1(g) {
-            var F = shape(g), a = (g.x1 - g.x0 + 1) / (g.y1 - g.y0 + 1), best = null, bd = 0.25;
+          // (lim: the largest distance taken - looser for a digit among digits, if no other
+          // character comes within 0.1.)
+          function read1(g, lim) {
+            var F = shape(g), a = (g.x1 - g.x0 + 1) / (g.y1 - g.y0 + 1), best = null, bd = 9, d2 = 9;
+            lim = lim || 0.25;
             TK.forEach(function (t) {
               var s2 = 0;
               for (var i = 0; i < 96; i++) s2 += (t.f[i] - F[i]) * (t.f[i] - F[i]);
               var d = Math.sqrt(s2 / 96) + 0.5 * Math.abs(Math.log(a / t.a));
-              if (d < bd) { bd = d; best = t.c; }
+              if (d < bd) { d2 = bd; bd = d; best = t.c; } else if (d < d2) d2 = d;
             });
-            return { c: best, d: bd };
+            if (bd < 0.25 || (bd < lim && d2 - bd > 0.1 && /\d/.test(best))) return { c: best, d: bd };
+            return { c: null, d: Math.min(bd, lim) };
           }
           // (A glyph with a station dot stuck to it is read again in a digit-sized box at each side.)
-          function read(g) {
+          function read(g, ref) {
             var r = read1(g), gw = g.x1 - g.x0 + 1, gh3 = g.y1 - g.y0 + 1;
             if (r.c) return r.c;
-            var hh = Math.min(gh3, Math.round(medH)), ww = Math.min(gw, Math.round(0.78 * hh));
-            [[g.x0, g.y1 - hh + 1], [g.x1 - ww + 1, g.y1 - hh + 1], [g.x0, g.y0], [g.x1 - ww + 1, g.y0]].forEach(function (o) {
-              var r2 = read1({ x0: o[0], y0: o[1], x1: o[0] + ww - 1, y1: o[1] + hh - 1 });
-              if (r2.c && r2.d < r.d) r = r2;
-            });
+            if (ref) {
+              // (Its neighbours' height and baseline known: only across.)
+              var w6 = Math.min(gw, Math.round(0.85 * (ref.y1 - ref.y0 + 1)));
+              r = { c: null, d: 1 };
+              for (var ox6 = g.x0; ox6 + w6 - 1 <= g.x1; ox6++) {
+                var b6 = { x0: ox6 + w6, y0: ref.y0, x1: ox6 - 1, y1: ref.y1 };
+                for (var y6 = ref.y0; y6 <= ref.y1; y6++) for (var x6 = ox6; x6 < ox6 + w6; x6++) if (lab[y6 * cw + x6]) { if (x6 < b6.x0) b6.x0 = x6; if (x6 > b6.x1) b6.x1 = x6; }
+                if (b6.x1 - b6.x0 < 0.25 * (ref.y1 - ref.y0)) continue;
+                var r6 = read1(b6, 0.33);
+                if (r6.c && r6.d < r.d) r = r6;
+              }
+              return r.c;
+            }
+            if (gw < 0.5 * medH) return null;
+            // (Every digit-sized box inside it, a pixel apart, each trimmed to its ink.)
+            var hh = Math.min(gh3, Math.round(medH)), ww = Math.min(gw, Math.round(0.8 * hh));
+            for (var oy = g.y0; oy + hh - 1 <= g.y1; oy++) {
+              for (var ox = g.x0; ox + ww - 1 <= g.x1; ox++) {
+                var b5 = { x0: ox + ww, y0: oy + hh, x1: ox - 1, y1: oy - 1 };
+                for (var yy = oy; yy < oy + hh; yy++) for (var xx = ox; xx < ox + ww; xx++) if (lab[yy * cw + xx]) { if (xx < b5.x0) b5.x0 = xx; if (xx > b5.x1) b5.x1 = xx; if (yy < b5.y0) b5.y0 = yy; if (yy > b5.y1) b5.y1 = yy; }
+                if (b5.x1 - b5.x0 < 0.25 * hh || b5.y1 - b5.y0 < 0.8 * hh) continue;
+                var r2 = read1(b5);
+                if (r2.c && r2.d < r.d) r = r2;
+              }
+            }
             return r.c;
           }
           words.forEach(function (wd) {
-            var s2 = "";
-            for (var i = 0; i < wd.g.length; i++) { var r = read(wd.g[i]); if (!r) { s2 = null; break; } s2 += r; }
+            var s2 = "", rs = wd.g.map(function (g) { return read(g); }), okG = wd.g.filter(function (g, i) { return rs[i] && /\d/.test(rs[i]); });
+            if (okG.length) {
+              var ref = { y0: Math.min.apply(null, okG.map(function (g) { return g.y0; })), y1: Math.max.apply(null, okG.map(function (g) { return g.y1; })) };
+              rs = rs.map(function (r0, i) { return r0 || (wd.g[i].x1 - wd.g[i].x0 + 1 >= 0.5 * medH && wd.g[i].y0 <= ref.y0 + 2 && wd.g[i].y1 >= ref.y1 - 2 ? read(wd.g[i], ref) : null); });
+            }
+            // (A thin sliver at a word's end that reads as nothing is a bit of a line touching it.)
+            while (wd.g.length > 1 && !rs[0] && wd.g[0].x1 - wd.g[0].x0 + 1 < 0.3 * medH) { wd.g.shift(); rs.shift(); wd.x0 = wd.g[0].x0; }
+            while (wd.g.length > 1 && !rs[rs.length - 1] && wd.g[wd.g.length - 1].x1 - wd.g[wd.g.length - 1].x0 + 1 < 0.3 * medH) { wd.g.pop(); rs.pop(); wd.x1 = wd.g[wd.g.length - 1].x1; }
+            wd.y0 = Math.min.apply(null, wd.g.map(function (g) { return g.y0; })); wd.y1 = Math.max.apply(null, wd.g.map(function (g) { return g.y1; }));
+            for (var i = 0; i < wd.g.length; i++) { var r = rs[i]; if (!r) { s2 = null; break; } s2 += r; }
             wd.s = s2;
             wd.kind = s2 === "H" || s2 === "T" ? "letter" : s2 && /^\d{3,4}$/.test(s2) && +s2 >= 900 && +s2 <= 1080 ? "num" : null;
             wd.cx = (wd.x0 + wd.x1) / 2; wd.cy = (wd.y0 + wd.y1) / 2;
@@ -23180,11 +23212,22 @@
             return { x: wd.x0 - 1, y: wd.y0 - 1, w: w, h: h, px: a3 };
           }
           words.forEach(function (wd) {
-            if (wd.kind === "letter") { texts.push({ x: wd.cx, y: wd.cy, s: wd.s, big: true }); return; }
+            // (An H / T read together with its pressure as one word: both written.)
+            var mLN = wd.s && /^([HT])(\d{3,4})$/.exec(wd.s);
+            if (mLN && +mLN[2] >= 900 && +mLN[2] <= 1080) {
+              var g0 = wd.g[0], gr = wd.g.slice(1), nx0 = Math.min.apply(null, gr.map(function (g) { return g.x0; })), nx1 = Math.max.apply(null, gr.map(function (g) { return g.x1; }));
+              var ny0 = Math.min.apply(null, gr.map(function (g) { return g.y0; })), ny1 = Math.max.apply(null, gr.map(function (g) { return g.y1; }));
+              texts.push({ x: (g0.x0 + g0.x1) / 2, y: (g0.y0 + g0.y1) / 2, s: mLN[1] === "T" ? "L" : "H", big: true });
+              texts.push({ x: (nx0 + nx1) / 2, y: (ny0 + ny1) / 2, s: mLN[2] });
+              return;
+            }
+            if (wd.kind === "letter") { texts.push({ x: wd.cx, y: wd.cy, s: wd.s === "T" ? "L" : "H", big: true }); return; }
             var central = words.some(function (L4) {
               return L4.kind === "letter" && wd.y0 >= L4.y1 - 0.3 * (L4.y1 - L4.y0) && wd.y0 - L4.y1 < 1.2 * (L4.y1 - L4.y0) && Math.min(wd.x1, L4.x1) > Math.max(wd.x0, L4.x0);
             });
             if (central && wd.kind === "num") { texts.push({ x: wd.cx, y: wd.cy, s: wd.s }); return; }
+            // (A centre's pressure that can't be read - a front over it - is left out, not shown cut.)
+            if (central) return;
             var near = [], D3 = 28 * f;
             isoL.forEach(function (A) {
               if (A.closed) return;
@@ -23206,6 +23249,51 @@
             if (n2) merge(isoL, n1.A, n1.e, n2.A, n2.e);
           });
           chain(isoL, 18 * f);
+          // Isobars run on under the fronts (on the chart a front covers them) and through the
+          // spots where a station plot sat: two ends facing each other - each line heading at the
+          // other end within ~35 deg - are joined, up to ~70 px apart across a front, ~35 px
+          // elsewhere; the best-aligned pairs first.
+          function heading(A, e) {
+            var P = A.p, n = P.length / 2, i0 = e ? n - 1 : 0, st = e ? -1 : 1, i = i0, L = 0;
+            while (i + st >= 0 && i + st < n && L < 14 * f) { L += Math.hypot(P[2 * (i + st)] - P[2 * i], P[2 * (i + st) + 1] - P[2 * i + 1]); i += st; }
+            var dx = P[2 * i0] - P[2 * i], dy = P[2 * i0 + 1] - P[2 * i + 1], l = Math.hypot(dx, dy);
+            return l > 2 * f ? [dx / l, dy / l] : null;
+          }
+          function frontBetween(a, b) {
+            var n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5);
+            for (var i = 1; i < n; i++) {
+              var xx = Math.round(a[0] + (b[0] - a[0]) * i / n), yy = Math.round(a[1] + (b[1] - a[1]) * i / n);
+              for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) { var q2 = (yy + dy) * cw + xx + dx; if (q2 >= 0 && q2 < N && cls[q2]) return true; }
+            }
+            return false;
+          }
+          for (;;) {
+            var bestJ = null, bc = 1e9;
+            for (var ja = 0; ja < isoL.length; ja++) {
+              if (isoL[ja].closed) continue;
+              for (var ea = 0; ea < 2; ea++) {
+                var pa = endOf(isoL[ja], ea), ha = heading(isoL[ja], ea);
+                if (!ha) continue;
+                for (var jb = ja; jb < isoL.length; jb++) {
+                  if (isoL[jb].closed) continue;
+                  for (var eb = 0; eb < 2; eb++) {
+                    if (jb === ja && (eb <= ea || lenOf(isoL[ja].p) < 300 * f)) continue;
+                    var pb = endOf(isoL[jb], eb), hb2 = heading(isoL[jb], eb);
+                    if (!hb2) continue;
+                    var jx = pb[0] - pa[0], jy = pb[1] - pa[1], jd = Math.hypot(jx, jy);
+                    if (jd < 1 || jd > 70 * f) continue;
+                    var ca = (ha[0] * jx + ha[1] * jy) / jd, cb = -(hb2[0] * jx + hb2[1] * jy) / jd;
+                    if (ca < 0.82 || cb < 0.82) continue;
+                    if (jd > 35 * f && !frontBetween(pa, pb)) continue;
+                    var cost = jd * (3 - ca - cb);
+                    if (cost < bc) { bc = cost; bestJ = [isoL[ja], ea, isoL[jb], eb]; }
+                  }
+                }
+              }
+            }
+            if (!bestJ) break;
+            merge(isoL, bestJ[0], bestJ[1], bestJ[2], bestJ[3]);
+          }
           // (A label not read takes its isobar's value from one that was; else it stays a picture.)
           var iso = isoL.map(function (A) {
             var known = null;
@@ -23229,7 +23317,7 @@
     // stereographic about 10°E; pole, scale and centre fitted to the chart's own coastlines - within
     // 1-2 px, the same for every chart since 2026-10) to the image's, then drawn smooth: isobars
     // white with their values in gaps along them, fronts in their colours with their triangles /
-    // half-circles, all with a dark rim; H / T and the centres' pressures as text. S: the image's
+    // half-circles drawn over them as a layer of their own, no dark rims; H / L (lows: DWD's T) and the centres' pressures as text. S: the image's
     // scale over the part's size (sharper lines on a high-density screen).
     function dwdLayer(part, S) {
       S = S || 1;
@@ -23263,14 +23351,26 @@
           ctx.save();
           ctx.translate(x, y); ctx.rotate(ang);
           ctx.font = "700 " + size + "px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(0,0,0,0.7)"; ctx.lineWidth = Math.max(2.5 * S, size / 5);
-          ctx.strokeText(s2, 0, 0.5 * S);
           ctx.fillStyle = "#fff"; ctx.fillText(s2, 0, 0.5 * S);
           ctx.restore();
         }
         // Isobars, and where their values go: the nearest point of the line to the label, the line's
         // direction there (text kept upright), and a gap as wide as the text.
         ctx.font = "700 " + fs + "px " + FONT;
+        var fr = D.fronts.map(function (F) { return { c: F.c, p: project(F.p) }; }).filter(function (F) { return inView(F.p); });
+        var H = Math.max(9 * S, Math.min(32 * S, 1.35 * Math.max(D.symH * k, Wd / 78)));
+        // (Distance from a point to the nearest front.)
+        function frontDist(q) {
+          var b2 = 1e9;
+          fr.forEach(function (F) {
+            for (var i = 0; i + 1 < F.p.length; i++) {
+              var ax = F.p[i][0], ay = F.p[i][1], ex = F.p[i + 1][0] - ax, ey = F.p[i + 1][1] - ay, l2 = ex * ex + ey * ey || 1;
+              var tt = Math.max(0, Math.min(1, ((q[0] - ax) * ex + (q[1] - ay) * ey) / l2)), dq = Math.hypot(ax + tt * ex - q[0], ay + tt * ey - q[1]);
+              if (dq < b2) b2 = dq;
+            }
+          });
+          return b2;
+        }
         var iso = [], gaps = [];
         D.iso.forEach(function (L5) {
           var P = project(L5.p);
@@ -23291,15 +23391,28 @@
             }
           }
           pts.forEach(function (A, li) {
-            var lbv = li < L5.labels.length ? L5.labels[li].v : L5.v, best = 1e9, Q = null, ang = 0;
-            for (var i = 0; i + 1 < P.length; i++) {
+            var lbv = li < L5.labels.length ? L5.labels[li].v : L5.v, best = 1e9, Q = null, ang = 0, s0 = 0, cum = [0], i;
+            for (i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+            for (i = 0; i + 1 < P.length; i++) {
               var ax = P[i][0], ay = P[i][1], ex = P[i + 1][0] - ax, ey = P[i + 1][1] - ay, l2 = ex * ex + ey * ey || 1;
               var tt = Math.max(0, Math.min(1, ((A[0] - ax) * ex + (A[1] - ay) * ey) / l2)), qx = ax + tt * ex, qy = ay + tt * ey, dq = Math.hypot(qx - A[0], qy - A[1]);
-              if (dq < best) { best = dq; Q = [qx, qy]; ang = Math.atan2(ey, ex); }
+              if (dq < best) { best = dq; Q = [qx, qy]; ang = Math.atan2(ey, ex); s0 = cum[i] + tt * Math.sqrt(l2); }
+            }
+            // (A value a front or its symbols would cover slides along the line, the shortest way clear.)
+            var tw = ctx.measureText(lbv).width + fs * 0.5, clear = tw / 2 + fw + H * 0.8;
+            if (Q && fr.length && frontDist(Q) < clear) {
+              var tot3 = cum[cum.length - 1], step = tw / 3;
+              for (var o3 = 1; o3 <= 24; o3++) {
+                var s3 = s0 + (o3 % 2 ? 1 : -1) * Math.ceil(o3 / 2) * step;
+                if (L5.closed) s3 = ((s3 % tot3) + tot3) % tot3; else if (s3 < tw || s3 > tot3 - tw) continue;
+                for (i = 0; i + 2 < cum.length && cum[i + 1] < s3; i++);
+                var sl3 = cum[i + 1] - cum[i] || 1, u3 = (s3 - cum[i]) / sl3, Q3 = [P[i][0] + (P[i + 1][0] - P[i][0]) * u3, P[i][1] + (P[i + 1][1] - P[i][1]) * u3];
+                if (frontDist(Q3) >= clear) { Q = Q3; ang = Math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]); break; }
+              }
             }
             if (!Q || Q[0] < -M || Q[1] < -M || Q[0] > Wd + M || Q[1] > Hd + M) return;
             if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI;
-            gaps.push({ x: Q[0], y: Q[1], a: ang, w: ctx.measureText(lbv).width + fs * 0.5, h: fs * 1.05, s: lbv });
+            gaps.push({ x: Q[0], y: Q[1], a: ang, w: tw, h: fs * 1.05, s: lbv });
           });
         });
         ctx.save();
@@ -23316,16 +23429,12 @@
           });
           ctx.clip("evenodd");
         }
-        ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.lineWidth = lw + 2.2 * S;
-        ctx.beginPath(); iso.forEach(function (L5) { path(L5.P, L5.closed); }); ctx.stroke();
         ctx.strokeStyle = "#fff"; ctx.lineWidth = lw;
         ctx.beginPath(); iso.forEach(function (L5) { path(L5.P, L5.closed); }); ctx.stroke();
         ctx.restore();
         gaps.forEach(function (g) { textAt(g.s, g.x, g.y, g.a, fs); });
-        // Fronts.
-        var fr = D.fronts.map(function (F) { return { c: F.c, p: project(F.p) }; }).filter(function (F) { return inView(F.p); });
+        // Fronts, a layer over the isobars.
         var COL = { 2: "rgb(70,130,255)", 3: "rgb(255,55,45)", 4: "rgb(238,130,238)" };
-        var H = Math.max(7 * S, Math.min(24 * S, Math.max(D.symH * k, Wd / 78)));
         function symPath(s) {
           var A = toImg(s.x, s.y), T2 = unit(s.x, s.y, s.tx, s.ty, A), N2 = unit(s.x, s.y, s.nx, s.ny, A);
           if (A[0] < -M || A[1] < -M || A[0] > Wd + M || A[1] > Hd + M) return false;
@@ -23342,10 +23451,6 @@
           ctx.closePath();
           return true;
         }
-        ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.lineWidth = fw + 2.4 * S;
-        ctx.beginPath(); fr.forEach(function (F) { path(F.p); }); ctx.stroke();
-        ctx.lineWidth = 2.4 * S;
-        D.syms.forEach(function (s) { ctx.beginPath(); if (symPath(s)) ctx.stroke(); });
         fr.forEach(function (F) { ctx.strokeStyle = COL[F.c]; ctx.lineWidth = fw; ctx.beginPath(); path(F.p); ctx.stroke(); });
         D.syms.forEach(function (s) { ctx.fillStyle = COL[s.c]; ctx.beginPath(); if (symPath(s)) ctx.fill(); });
         // H / T (larger) and the centres' pressures; words that couldn't be read stay the
@@ -23365,11 +23470,9 @@
           });
         }
         ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-        ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = Math.max(2 * S, lw * 1.6);
         D.labels.forEach(function (L, i) {
           var C = toImg(L.x + L.w / 2, L.y + L.h / 2), w = L.w * ks, h = L.h * ks;
           if (C[0] < -w || C[1] < -h || C[0] > Wd + w || C[1] > Hd + h) return;
-          ctx.drawImage(D.sprites[i], C[0] - w / 2, C[1] - h / 2, w, h);
           ctx.drawImage(D.sprites[i], C[0] - w / 2, C[1] - h / 2, w, h);
         });
         return cv;
