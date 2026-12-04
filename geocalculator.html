@@ -2793,7 +2793,7 @@
         <dt>Area</dt>
         <dd>EUMETSAT images are drawn in the European equal-area projection (ETRS89-LAEA, EPSG:3035), so Northern Europe keeps its shape. Pick a preset area or <b>Around a point</b>: a box of the chosen size centred on the given latitude and longitude, marked with a red cross. Coastlines, borders and a 10&deg; lat/lon grid can be drawn on top.</dd>
         <dt>DWD fronts &amp; isobars</dt>
-        <dd>With this box ticked (EUMETSAT and radar images), the isobars, their pressure labels (hPa), highs (H) and lows (T, German <i>Tief</i>) and the fronts of the German weather service's surface analysis for Europe are drawn over the image &ndash; the analysis nearest the image's time, within 3 hours (DWD draws one every 6 hours: 00, 06, 12 and 18 UTC, and publishes it about 2 hours later &ndash; so for the newest images, the newest analysis up to 6 hours older is used); its time is added to the image's corner stamp (&ldquo;DWD 06 UTC&rdquo;). They are taken from DWD's own chart, the one the Synoptic tab shows: the app reads the chart's picture (about 5&nbsp;MB, through its Cloudflare Worker), keeps the black isobars and labels and the coloured fronts &ndash; <span style="color:#4682ff">cold</span>, <span style="color:#ff372d">warm</span> and <span style="color:#ee82ee">occluded</span>, with their triangles and half-circles &ndash; and leaves out the station plots and the chart's grid, then moves them onto the image's map (the chart's projection, polar stereographic about 10&deg;E, was fitted to its own coastlines to within about 2&nbsp;km). Isobars and labels are drawn white with a dark rim, so they show on cloud and on dark sea. The chart covers Europe from the mid-Atlantic to the Urals and north to about 72&deg;N &ndash; beyond it nothing is drawn. Available from 31 October 2026 (the app's archive of DWD charts, with a few gaps such as 12 November) to now. A station dot touching an isobar can come along with it. &copy; DWD.</dd>
+        <dd>With this box ticked (EUMETSAT and radar images), the isobars, their pressure labels (hPa), highs (H) and lows (T, German <i>Tief</i>) and the fronts of the German weather service's surface analysis for Europe are drawn over the image &ndash; the analysis nearest the image's time, within 3 hours (DWD draws one every 6 hours: 00, 06, 12 and 18 UTC, and publishes it about 2 hours later &ndash; so for the newest images, the newest analysis up to 6 hours older is used); its time is added to the image's corner stamp (&ldquo;DWD 06 UTC&rdquo;). They are taken from DWD's own chart, the one the Synoptic tab shows, and turned into vector lines: the app reads the chart's picture (about 5&nbsp;MB, through its Cloudflare Worker; a few seconds, once per chart), keeps the black isobars and labels and the coloured fronts &ndash; <span style="color:#4682ff">cold</span>, <span style="color:#ff372d">warm</span> and <span style="color:#ee82ee">occluded</span> &ndash; and leaves out the station plots and the chart's grid. Each line is thinned to its centre, traced (station marks touching it are dropped), smoothed and moved onto the image's map (the chart's projection, polar stereographic about 10&deg;E, was fitted to its own coastlines to within about 2&nbsp;km), then drawn as a smooth line. The fronts' triangles and half-circles are found on the chart &ndash; where, on which side and which shape (an occlusion has both) &ndash; and drawn anew at a size that reads on the image. Isobars are white with a dark rim, so they show on cloud and on dark sea; the labels are the chart's own lettering, scaled. The chart covers Europe from the mid-Atlantic to the Urals and north to about 72&deg;N &ndash; beyond it nothing is drawn. Available from 31 October 2026 (the app's archive of DWD charts, with a few gaps such as 12 November) to now. Where a label or a station plot sat right on a line, the line can show a short gap or a stray dot. &copy; DWD.</dd>
         <dt>ICON isobars</dt>
         <dd>With this box ticked (EUMETSAT and radar images), the sea-level pressure isobars (every 5&nbsp;hPa, labelled) of DWD's global ICON weather model are drawn over the image in <span style="color:#e6c200">yellow</span>, for the full hour nearest the image's time, from DWD's map server (maps.dwd.de). They come from the newest model run (00, 06, 12 or 18 UTC) not later than that hour &ndash; its analysis or a forecast up to 5 hours ahead &ndash; and the run and the hour are added to the corner stamp (&ldquo;ICON 09 UTC&rdquo;) and the credit line. Unlike DWD's fronts &amp; isobars these are the raw model field, not a forecaster's analysis: no fronts, hourly rather than every 6 hours, close to the analysis over sea and flat land but jagged over mountains (Norway, the Alps) and up to a few hPa apart elsewhere &ndash; so best used on their own rather than together with DWD's. DWD's server keeps only its last 6 runs, so they're available for about the last 1.5 days. &copy; DWD.</dd>
         <dt>Time</dt>
@@ -22674,6 +22674,14 @@
     }
     // ETRS89-LAEA (EPSG:3035) inverse -> [lat, lon]; the radar grid's transverse Mercator (Airy,
     // OS series) forward -> [x, y] m.
+    function laeaFwd(lat, lon) {
+      var a = 6378137, e2 = 0.0066943800229, e = Math.sqrt(e2), rad = Math.PI / 180;
+      function q(phi) { var s = Math.sin(phi); return (1 - e2) * (s / (1 - e2 * s * s) - (1 / (2 * e)) * Math.log((1 - e * s) / (1 + e * s))); }
+      var qP = q(Math.PI / 2), phi0 = 52 * rad, b0 = Math.asin(q(phi0) / qP), b = Math.asin(Math.max(-1, Math.min(1, q(lat * rad) / qP)));
+      var Rq = a * Math.sqrt(qP / 2), D = (a * Math.cos(phi0)) / Math.sqrt(1 - e2 * Math.sin(phi0) * Math.sin(phi0)) / (Rq * Math.cos(b0)), dl = (lon - 10) * rad;
+      var B = Rq * Math.sqrt(2 / (1 + Math.sin(b0) * Math.sin(b) + Math.cos(b0) * Math.cos(b) * Math.cos(dl)));
+      return [4321000 + B * D * Math.cos(b) * Math.sin(dl), 3210000 + (B / D) * (Math.cos(b0) * Math.sin(b) - Math.sin(b0) * Math.cos(b) * Math.cos(dl))];
+    }
     function laeaInv(E, N) {
       var a = 6378137, e2 = 0.0066943800229, e = Math.sqrt(e2), rad = Math.PI / 180;
       function q(phi) { var s = Math.sin(phi); return (1 - e2) * (s / (1 - e2 * s * s) - (1 / (2 * e)) * Math.log((1 - e * s) / (1 + e * s))); }
@@ -22746,12 +22754,14 @@
         return c;
       });
     }
-    // DWD's surface analysis (Europe, 4389 x 3114 px) -> a class per chart pixel: 1 isobar or its
-    // label (and H / T), 2 cold, 3 warm, 4 occluded front. The fronts are pure palette colours; the
-    // black ink holds isobars (~3 px wide), bold labels, but also the 1 px lat/lon grid and the
-    // station plots' thin text: eroding by 2 x 2 and keeping pieces over ~110 px long leaves the
-    // isobars, eroding by 3 x 3 and keeping glyph-sized pieces leaves the labels; then back to full
-    // width. Once per chart (5 MB image, ~1-2 s).
+    // DWD's surface analysis (Europe, 4389 x 3114 px) -> vectors, in chart pixels: { iso: isobars
+    // [[x, y, ...]], fronts [{ c (2 cold, 3 warm, 4 occluded), p }], syms (their triangles /
+    // half-circles: where, which way, which), symH (their size), labels [{ x, y, w, h, px (RGBA) }] }.
+    // The fronts are pure palette colours; the black ink holds isobars (~3 px wide), bold labels,
+    // but also the 1 px lat/lon grid and the station plots' thin text: eroding by 2 x 2 and keeping
+    // pieces over ~110 px long leaves the isobars, eroding by 3 x 3 and keeping glyph-sized pieces
+    // leaves the labels. Lines are thinned to their centre and traced. Once per chart (5 MB image,
+    // a few seconds).
     function dwdClasses(url) {
       var store = W.__satDwd || (W.__satDwd = new Map());
       if (!store.has(url)) {
@@ -22782,9 +22792,10 @@
               if (blk[q - 1] && blk[q + 1] && blk[q - cw] && blk[q + cw] && blk[q - cw - 1] && blk[q - cw + 1] && blk[q + cw - 1] && blk[q + cw + 1]) e3[q] = 1;
             }
           }
-          var keep = new Uint8Array(N), stack = new Int32Array(1 << 18), comp = new Int32Array(1 << 18);
-          // Each 8-connected piece of m (1 = not yet visited) whose box passes test is kept.
-          function sweep(m, test) {
+          var stack = new Int32Array(1 << 18), comp = new Int32Array(1 << 18);
+          // Each 8-connected piece of m (1 = not yet visited) whose box passes test(w, h, pixels,
+          // x0, y0) is marked in out.
+          function sweep(m, test, out) {
             for (var s0 = 0; s0 < N; s0++) {
               if (m[s0] !== 1) continue;
               var sp = 0, n = 0, x0 = cw, x1 = -1, y0 = ch, y1 = -1;
@@ -22810,19 +22821,281 @@
                   }
                 }
               }
-              if (test(x1 - x0 + 1, y1 - y0 + 1)) for (var k = 0; k < n; k++) keep[comp[k]] = 1;
+              if (test(x1 - x0 + 1, y1 - y0 + 1, n, x0, y0) && out) for (var k = 0; k < n; k++) out[comp[k]] = 1;
             }
           }
-          sweep(e2, function (w, h) { return Math.max(w, h) >= 110 * f; });
-          sweep(e3, function (w, h) { return h >= 18 * f && h <= 70 * f && w <= 70 * f; });
+          var keepIso = new Uint8Array(N), keepLab = new Uint8Array(N);
+          sweep(e2, function (w, h) { return Math.max(w, h) >= 110 * f; }, keepIso);
+          sweep(e3, function (w, h) { return h >= 18 * f && h <= 70 * f && w <= 70 * f; }, keepLab);
+          e2 = e3 = null;
+          var OFF = [-cw - 1, -cw, -cw + 1, -1, 1, cw - 1, cw, cw + 1];
+          // Zhang-Suen thinning of m (0/1) over its pixels L -> the 1 px centre lines' pixels.
+          function thin(m, L) {
+            var n = L.length, changed = true, del = [], i;
+            while (changed) {
+              changed = false;
+              for (var step = 0; step < 2; step++) {
+                del.length = 0;
+                for (i = 0; i < n; i++) {
+                  var q2 = L[i];
+                  if (!m[q2]) continue;
+                  var p2 = m[q2 - cw], p3 = m[q2 - cw + 1], p4 = m[q2 + 1], p5 = m[q2 + cw + 1], p6 = m[q2 + cw], p7 = m[q2 + cw - 1], p8 = m[q2 - 1], p9 = m[q2 - cw - 1];
+                  var B = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
+                  if (B < 2 || B > 6) continue;
+                  var A = (!p2 && p3 ? 1 : 0) + (!p3 && p4 ? 1 : 0) + (!p4 && p5 ? 1 : 0) + (!p5 && p6 ? 1 : 0) + (!p6 && p7 ? 1 : 0) + (!p7 && p8 ? 1 : 0) + (!p8 && p9 ? 1 : 0) + (!p9 && p2 ? 1 : 0);
+                  if (A !== 1) continue;
+                  if (step === 0 ? (p2 && p4 && p6) || (p4 && p6 && p8) : (p2 && p4 && p8) || (p2 && p6 && p8)) continue;
+                  del.push(q2);
+                }
+                for (i = 0; i < del.length; i++) m[del[i]] = 0;
+                if (del.length) changed = true;
+              }
+              var k2 = 0;
+              for (i = 0; i < n; i++) if (m[L[i]]) L[k2++] = L[i];
+              n = k2;
+            }
+            return Array.prototype.slice.call(L, 0, n);
+          }
+          // The lines through a skeleton: repeatedly its longest path (two breadth-first searches),
+          // dropping what lies within R steps of it (the spurs: station marks touching an isobar, a
+          // front's symbols) - paths shorter than Lmin are left out. -> [[x, y, x, y, ...]]
+          function trace(S, Lmin, R) {
+            var n = S.length, id = new Map(), i, k;
+            for (i = 0; i < n; i++) id.set(S[i], i);
+            var alive = new Uint8Array(n), dist = new Int32Array(n), par = new Int32Array(n), seen = new Int32Array(n), q = new Int32Array(n), stamp = 0, out = [];
+            alive.fill(1);
+            function bfs(s0) {
+              stamp++;
+              var h = 0, t = 0, far = s0;
+              q[t++] = s0; seen[s0] = stamp; dist[s0] = 0; par[s0] = -1;
+              while (h < t) {
+                var v = q[h++];
+                if (dist[v] > dist[far]) far = v;
+                for (k = 0; k < 8; k++) {
+                  var j = id.get(S[v] + OFF[k]);
+                  if (j === undefined || !alive[j] || seen[j] === stamp) continue;
+                  seen[j] = stamp; dist[j] = dist[v] + 1; par[j] = v; q[t++] = j;
+                }
+              }
+              return { far: far, t: t };
+            }
+            for (var s0 = 0; s0 < n; s0++) {
+              while (alive[s0]) {
+                var b1 = bfs(bfs(s0).far);
+                if (dist[b1.far] + 1 < Lmin) { for (i = 0; i < b1.t; i++) alive[q[i]] = 0; break; }
+                var path = [], v = b1.far;
+                while (v !== -1) { path.push(v); v = par[v]; }
+                stamp++;
+                var h = 0, t = 0;
+                for (i = 0; i < path.length; i++) { q[t++] = path[i]; seen[path[i]] = stamp; dist[path[i]] = 0; }
+                while (h < t) {
+                  var u = q[h++];
+                  if (dist[u] >= R) continue;
+                  for (k = 0; k < 8; k++) {
+                    var j = id.get(S[u] + OFF[k]);
+                    if (j === undefined || !alive[j] || seen[j] === stamp) continue;
+                    seen[j] = stamp; dist[j] = dist[u] + 1; q[t++] = j;
+                  }
+                }
+                for (i = 0; i < t; i++) alive[q[i]] = 0;
+                var pts = [];
+                for (i = 0; i < path.length; i++) pts.push(S[path[i]] % cw, Math.floor(S[path[i]] / cw));
+                out.push(pts);
+              }
+            }
+            return out;
+          }
+          // Smoothed (moving average over +-3 pixels) and simplified (Douglas-Peucker, 0.6 px).
+          function tidy(P) {
+            var n = P.length / 2, S2 = [], i, j;
+            for (i = 0; i < n; i++) {
+              var a0 = Math.max(0, i - 3), a1 = Math.min(n - 1, i + 3), sx = 0, sy = 0;
+              if (i === 0 || i === n - 1) { a0 = a1 = i; }
+              for (j = a0; j <= a1; j++) { sx += P[2 * j]; sy += P[2 * j + 1]; }
+              S2.push(sx / (a1 - a0 + 1), sy / (a1 - a0 + 1));
+            }
+            var keepV = new Uint8Array(n), st = [[0, n - 1]];
+            keepV[0] = keepV[n - 1] = 1;
+            while (st.length) {
+              var se = st.pop(), i0 = se[0], i1 = se[1], dx = S2[2 * i1] - S2[2 * i0], dy = S2[2 * i1 + 1] - S2[2 * i0 + 1], L = Math.hypot(dx, dy) || 1, best = -1, bd = 0.6;
+              for (j = i0 + 1; j < i1; j++) {
+                var d = Math.abs((S2[2 * j] - S2[2 * i0]) * dy - (S2[2 * j + 1] - S2[2 * i0 + 1]) * dx) / L;
+                if (d > bd) { bd = d; best = j; }
+              }
+              if (best >= 0) { keepV[best] = 1; st.push([i0, best], [best, i1]); }
+            }
+            var o = [];
+            for (i = 0; i < n; i++) if (keepV[i]) o.push(S2[2 * i], S2[2 * i + 1]);
+            return o;
+          }
+          // Line ends within D of another line (or of their own other end - a closed isobar, whose
+          // longest path is only half of it) are joined to its nearest point.
+          function join(paths, D) {
+            var ends = paths.map(function (P) { return [[P[0], P[1]], [P[P.length - 2], P[P.length - 1]]]; });
+            paths.forEach(function (P, a) {
+              for (var e = 0; e < 2; e++) {
+                var x = ends[a][e][0], y = ends[a][e][1], best = null, bd = D;
+                paths.forEach(function (Q, b) {
+                  if (b === a) {
+                    var o = ends[a][1 - e], d0 = Math.hypot(o[0] - x, o[1] - y), len = 0;
+                    for (var i = 2; i < Q.length; i += 2) len += Math.hypot(Q[i] - Q[i - 2], Q[i + 1] - Q[i - 1]);
+                    if (d0 < bd && len > 4 * D) { bd = d0; best = o; }
+                    return;
+                  }
+                  for (var j = 0; j < Q.length; j += 2) {
+                    var d = Math.hypot(Q[j] - x, Q[j + 1] - y);
+                    if (d < bd) { bd = d; best = [Q[j], Q[j + 1]]; }
+                  }
+                });
+                if (best) { if (e === 0) P.unshift(best[0], best[1]); else P.push(best[0], best[1]); }
+              }
+            });
+            return paths;
+          }
+          function pixelsOf(m) { var L = []; for (var i = 0; i < N; i++) if (m[i]) L.push(i); return L; }
+          // (Nothing on the outermost rows / columns: the thinning reads every neighbour.)
+          function clearBorder(m) {
+            for (x = 0; x < cw; x++) { m[x] = 0; m[N - cw + x] = 0; }
+            for (y = 0; y < ch; y++) { m[y * cw] = 0; m[y * cw + cw - 1] = 0; }
+          }
+          clearBorder(keepIso);
+          var iso = join(trace(thin(keepIso, pixelsOf(keepIso)), Math.round(70 * f), Math.round(7 * f)).map(tidy), 18 * f);
+          keepIso = null;
+          // Fronts: each colour's symbols are the thick parts (the line is ~6 px wide, a symbol
+          // ~25 px): the pixels within 7 steps of those over 4 steps inside. Without them the line
+          // falls into pieces, traced and joined across the gaps; each symbol is placed where it
+          // sits along the line, on its side, and (occlusions have both) shaped by how much of its
+          // box beyond the line it fills - (of its core, the thick middle) a triangle about half, a half-circle about three quarters.
+          var fronts = [], syms = [], hs = [], CORE = Math.max(3, Math.round(4.5 * f)), REACH = Math.round(7 * f);
+          var dep = new Uint8Array(N);
+          [2, 3, 4].forEach(function (c) {
+            var m = new Uint8Array(N), i, k, h, v, w;
+            for (i = 0; i < N; i++) if (cls[i] === c) m[i] = 1;
+            clearBorder(m);
+            var L = pixelsOf(m);
+            if (!L.length) return;
+            // Steps inside (chessboard distance to the outside).
+            var qq = [];
+            L.forEach(function (p0) {
+              dep[p0] = 0;
+              for (var k0 = 0; k0 < 8; k0++) if (!m[p0 + OFF[k0]]) { dep[p0] = 1; qq.push(p0); break; }
+            });
+            for (h = 0; h < qq.length; h++) {
+              v = qq[h];
+              for (k = 0; k < 8; k++) { w = v + OFF[k]; if (m[w] && !dep[w]) { dep[w] = Math.min(250, dep[v] + 1); qq.push(w); } }
+            }
+            // Each core (8-connected) is one symbol - touching ones (an occlusion's half-circle and
+            // triangle) have separate cores; the pixels around go to the nearest core.
+            var sym = new Map(), sid = new Map(), nid = 0, core = [];
+            qq = [];
+            L.forEach(function (p0) {
+              if (dep[p0] < CORE || sid.has(p0)) return;
+              var st = [p0], cc = core[nid] = [];
+              sid.set(p0, nid);
+              while (st.length) {
+                var u0 = st.pop();
+                sym.set(u0, 0); qq.push(u0);
+                cc.push(u0);
+                for (var k0 = 0; k0 < 8; k0++) { var w0 = u0 + OFF[k0]; if (m[w0] && dep[w0] >= CORE && !sid.has(w0)) { sid.set(w0, nid); st.push(w0); } }
+              }
+              nid++;
+            });
+            for (h = 0; h < qq.length; h++) {
+              v = qq[h];
+              var dv = sym.get(v);
+              if (dv >= REACH) continue;
+              for (k = 0; k < 8; k++) { w = v + OFF[k]; if (m[w] && !sym.has(w)) { sym.set(w, dv + 1); sid.set(w, sid.get(v)); qq.push(w); } }
+            }
+            L.forEach(function (p0) { dep[p0] = 0; });
+            var lm = new Uint8Array(N), LL = [];
+            L.forEach(function (p0) { if (!sym.has(p0)) { lm[p0] = 1; LL.push(p0); } });
+            // (Joined once the symbols are known: a short line under each bridges its gap.)
+            var lines = trace(thin(lm, LL), Math.round(9 * f), Math.round(3 * f)).map(tidy), bases = [];
+            var blobs = [];
+            sid.forEach(function (id2, v1) { (blobs[id2] || (blobs[id2] = [])).push(v1); });
+            blobs.forEach(function (blob, id3) {
+              var cp = core[id3];
+              if (blob.length < 60 * f * f || cp.length < 12 * f * f) return;
+              // The core's axes (principal components): the short one is the symbol's normal, the
+              // long one its base; how much of its box the core fills tells its shape.
+              var mx = 0, my = 0, sxx = 0, syy = 0, sxy = 0;
+              cp.forEach(function (w2) { mx += w2 % cw; my += Math.floor(w2 / cw); });
+              mx /= cp.length; my /= cp.length;
+              cp.forEach(function (w2) { var dx2 = w2 % cw - mx, dy2 = Math.floor(w2 / cw) - my; sxx += dx2 * dx2; syy += dy2 * dy2; sxy += dx2 * dy2; });
+              var ang = 0.5 * Math.atan2(2 * sxy, sxx - syy), tx = Math.cos(ang), ty = Math.sin(ang), nx = -ty, ny = tx;
+              // (Pointing away from the line: from the nearest point of the traced lines.)
+              var bd = 1e9, qx = 0, qy = 0;
+              lines.forEach(function (P) {
+                for (var j = 0; j + 3 < P.length; j += 2) {
+                  var ax = P[j], ay = P[j + 1], ex = P[j + 2] - ax, ey = P[j + 3] - ay, l2 = ex * ex + ey * ey || 1;
+                  var tt = Math.max(0, Math.min(1, ((mx - ax) * ex + (my - ay) * ey) / l2)), dq = Math.hypot(ax + tt * ex - mx, ay + tt * ey - my);
+                  if (dq < bd) { bd = dq; qx = ax + tt * ex; qy = ay + tt * ey; }
+                }
+              });
+              if (bd > 70 * f) return;
+              if ((mx - qx) * nx + (my - qy) * ny < 0) { nx = -nx; ny = -ny; }
+              var cl = 1e9, ch2 = -1e9, cb = 1e9, ct = -1e9;
+              cp.forEach(function (w2) { var dx2 = w2 % cw - mx, dy2 = Math.floor(w2 / cw) - my, a2 = dx2 * tx + dy2 * ty, o2 = dx2 * nx + dy2 * ny; if (a2 < cl) cl = a2; if (a2 > ch2) ch2 = a2; if (o2 < cb) cb = o2; if (o2 > ct) ct = o2; });
+              var fill = cp.length / ((ch2 - cl + 1) * (ct - cb + 1));
+              // Where its base is: the far side of the line under it (the lowest of its pixels),
+              // half a line width in; its height: from there to its tip.
+              var lo = 1e9, hi = -1e9, bot = 1e9, top = -1e9;
+              blob.forEach(function (w2) { var dx2 = w2 % cw - mx, dy2 = Math.floor(w2 / cw) - my, a2 = dx2 * tx + dy2 * ty, o2 = dx2 * nx + dy2 * ny; if (a2 < lo) lo = a2; if (a2 > hi) hi = a2; if (o2 < bot) bot = o2; if (o2 > top) top = o2; });
+              var base = bot + 3 * f, mid = (lo + hi) / 2, hb = Math.max(4 * f, (hi - lo) / 2 - REACH);
+              hs.push(top - base);
+              var bx = mx + base * nx + mid * tx, by2 = my + base * ny + mid * ty;
+              bases.push([bx - hb * tx, by2 - hb * ty, bx + hb * tx, by2 + hb * ty]);
+              syms.push({ c: c, x: bx, y: by2, tx: tx, ty: ty, nx: nx, ny: ny, kind: c === 2 ? "tri" : c === 3 ? "semi" : fill < 0.58 ? "tri" : "semi" });
+            });
+            join(lines.concat(bases), 60 * f).forEach(function (P) { fronts.push({ c: c, p: P }); });
+          });
+          hs.sort(function (a2, b2) { return a2 - b2; });
+          // Labels (isobar values, H / T and their pressures): the black pixels by the glyph-sized
+          // pieces, back to full width, grouped into words and kept as small pictures - but solid
+          // round blobs (station dots) are dropped.
+          var lab = new Uint8Array(N);
           for (y = 1; y < ch - 1; y++) {
             for (x = 1; x < cw - 1; x++) {
               q = y * cw + x;
-              if (!blk[q] || cls[q]) continue;
-              if (keep[q] || keep[q - 1] || keep[q + 1] || keep[q - cw] || keep[q + cw] || keep[q - cw - 1] || keep[q - cw + 1] || keep[q + cw - 1] || keep[q + cw + 1]) cls[q] = 1;
+              if (blk[q] && !cls[q] && (keepLab[q] || keepLab[q - 1] || keepLab[q + 1] || keepLab[q - cw] || keepLab[q + cw] || keepLab[q - cw - 1] || keepLab[q - cw + 1] || keepLab[q + cw - 1] || keepLab[q + cw + 1])) lab[q] = 1;
             }
           }
-          return { w: cw, h: ch, f: f, cls: cls };
+          keepLab = null;
+          var glyphs = [];
+          sweep(lab, function (w, h, n, x0, y0) {
+            var fill = n / (w * h);
+            if (fill > 0.7 && w / h > 0.8 && w / h < 1.25) return false;
+            glyphs.push({ x0: x0, y0: y0, x1: x0 + w - 1, y1: y0 + h - 1 });
+            return false;
+          }, null);
+          // (Glyphs well below the labels' digit height are station marks; a lone glyph is kept only
+          // if it's as big as the H / T letters.)
+          var gh = glyphs.map(function (g) { return g.y1 - g.y0 + 1; }).sort(function (a2, b2) { return a2 - b2; }), medH = gh.length ? gh[gh.length >> 1] : 30 * f;
+          glyphs = glyphs.filter(function (g) { return g.y1 - g.y0 + 1 >= 0.6 * medH; });
+          glyphs.sort(function (a2, b2) { return a2.x0 - b2.x0; });
+          var words = [];
+          glyphs.forEach(function (g) {
+            for (var i = words.length - 1; i >= 0; i--) {
+              var wd = words[i], ov = Math.min(wd.y1, g.y1) - Math.max(wd.y0, g.y0);
+              if (g.x0 - wd.x1 <= 14 * f && g.x0 - wd.x1 > -4 && ov > 0.5 * Math.min(wd.y1 - wd.y0, g.y1 - g.y0)) {
+                wd.x1 = Math.max(wd.x1, g.x1); wd.y0 = Math.min(wd.y0, g.y0); wd.y1 = Math.max(wd.y1, g.y1); wd.n++;
+                return;
+              }
+            }
+            words.push({ x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1, n: 1 });
+          });
+          words = words.filter(function (wd) { return wd.n > 1 || (wd.y1 - wd.y0 + 1 >= 1.15 * medH && wd.x1 - wd.x0 + 1 >= 0.55 * (wd.y1 - wd.y0 + 1)); });
+          var labels = words.map(function (wd) {
+            var w = wd.x1 - wd.x0 + 3, h = wd.y1 - wd.y0 + 3, a3 = new Uint8ClampedArray(w * h * 4);
+            for (var yy = 0; yy < h; yy++) {
+              for (var xx = 0; xx < w; xx++) {
+                var gx = wd.x0 - 1 + xx, gy = wd.y0 - 1 + yy;
+                if (gx >= 0 && gy >= 0 && gx < cw && gy < ch && lab[gy * cw + gx]) { var o = (yy * w + xx) * 4; a3[o] = a3[o + 1] = a3[o + 2] = a3[o + 3] = 255; }
+              }
+            }
+            return { x: wd.x0 - 1, y: wd.y0 - 1, w: w, h: h, px: a3 };
+          });
+          return { w: cw, h: ch, f: f, iso: iso, fronts: fronts, syms: syms, symH: hs.length ? hs[hs.length >> 1] : 14 * f, labels: labels };
         });
         store.set(url, pr);
         pr.catch(function () { store.delete(url); });
@@ -22830,61 +23103,84 @@
       }
       return store.get(url);
     }
-    // The chart's lines on the image: each image pixel's chart pixel through the chart's projection
-    // (polar stereographic about 10°E; pole, scale and centre fitted to the chart's own coastlines -
-    // within 1-2 px, the same for every chart since 2026-10), the strongest class in the chart
-    // pixels it covers, drawn white (isobars, labels) or in the front's colour, with a dark rim.
+    // The chart's lines on the image as vectors: each point through the chart's projection (polar
+    // stereographic about 10°E; pole, scale and centre fitted to the chart's own coastlines - within
+    // 1-2 px, the same for every chart since 2026-10) to the image's, then drawn smooth: isobars
+    // white, fronts in their colours with their triangles / half-circles redrawn, all with a dark
+    // rim; the labels as the chart's own lettering, scaled.
     function dwdLayer(part) {
       return dwdClasses(part.dwd).then(function (D) {
-        var mc = W.__satDwdMap || (W.__satDwdMap = new Map());
-        var key = part.bbox.join(",") + "|" + part.w + "x" + part.h + "|" + D.w;
-        var M = mc.get(key), rad = Math.PI / 180, bb = part.bbox;
-        var X0 = 2792.08 * D.f, Y0 = -616.93 * D.f, K = 6614.08 * D.f;
-        function chartXY(i, j) {
-          var ll = laeaInv(bb[0] + (i + 0.5) * (bb[2] - bb[0]) / part.w, bb[3] - (j + 0.5) * (bb[3] - bb[1]) / part.h);
-          var r = K * Math.tan((90 - ll[0]) * rad / 2), th = (ll[1] - 10) * rad;
-          return [X0 + r * Math.sin(th), Y0 + r * Math.cos(th)];
+        var bb = part.bbox, Wd = part.w, Hd = part.h, rad = Math.PI / 180;
+        var X0 = 2792.08 * D.f, Y0 = -616.93 * D.f, K = 6614.08 * D.f, sx = Wd / (bb[2] - bb[0]), sy = Hd / (bb[3] - bb[1]);
+        function toImg(x, y) {
+          var dx = x - X0, dy = y - Y0, r = Math.sqrt(dx * dx + dy * dy);
+          var E = laeaFwd(90 - 2 * Math.atan(r / K) / rad, 10 + Math.atan2(dx, dy) / rad);
+          return [(E[0] - bb[0]) * sx, (bb[3] - E[1]) * sy];
         }
-        if (!M) {
-          var idx = new Int32Array(part.w * part.h);
-          for (var j = 0; j < part.h; j++) {
-            for (var i = 0; i < part.w; i++) {
-              var c = chartXY(i, j), cx = Math.round(c[0]), cy = Math.round(c[1]);
-              idx[j * part.w + i] = cx >= 1 && cy >= 1 && cx < D.w - 1 && cy < D.h - 1 ? cy * D.w + cx : -1;
-            }
-          }
-          var a = chartXY(part.w / 2, part.h / 2), b = chartXY(part.w / 2 + 10, part.h / 2);
-          M = { idx: idx, hs: Math.max(0, Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1]) / 10 / 2)) };
-          mc.set(key, M);
-          if (mc.size > 4) mc.delete(mc.keys().next().value);
-        }
-        var cls = D.cls, cw = D.w, NC = cls.length, n = part.w * part.h, out = new Uint8Array(n), hs = M.hs;
-        for (var p = 0; p < n; p++) {
-          var k0 = M.idx[p];
-          if (k0 < 0) continue;
-          var best = 0;
-          for (var dy = -hs; dy <= hs && best < 2; dy++) {
-            for (var dx = -hs; dx <= hs; dx++) {
-              var kk = k0 + dy * cw + dx, v = kk >= 0 && kk < NC ? cls[kk] : 0;
-              if (v > 1) { best = v; break; }
-              if (v === 1) best = 1;
-            }
-          }
-          out[p] = best;
-        }
-        var COL = [null, [255, 255, 255], [70, 130, 255], [255, 55, 45], [238, 130, 238]];
+        function unit(x, y, ux, uy, A) { var B = toImg(x + 4 * ux, y + 4 * uy), l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; return [(B[0] - A[0]) / l, (B[1] - A[1]) / l]; }
+        var c0 = toImg(D.w / 2, D.h / 2), c1 = toImg(D.w / 2 + 10, D.h / 2), k = Math.hypot(c1[0] - c0[0], c1[1] - c0[1]) / 10;
         var cv = document.createElement("canvas");
-        cv.width = part.w; cv.height = part.h;
-        var ctx = cv.getContext("2d"), img = ctx.createImageData(part.w, part.h), px = img.data, Wd = part.w;
-        for (p = 0; p < n; p++) {
-          var o = p * 4, v2 = out[p];
-          if (v2) { px[o] = COL[v2][0]; px[o + 1] = COL[v2][1]; px[o + 2] = COL[v2][2]; px[o + 3] = 255; continue; }
-          var x = p % Wd;
-          if ((x > 0 && (out[p - 1] || (p >= Wd && out[p - Wd - 1]) || (p + Wd < n && out[p + Wd - 1]))) ||
-              (x < Wd - 1 && (out[p + 1] || (p >= Wd && out[p - Wd + 1]) || (p + Wd < n && out[p + Wd + 1]))) ||
-              (p >= Wd && out[p - Wd]) || (p + Wd < n && out[p + Wd])) px[o + 3] = 150; // (the dark rim)
+        cv.width = Wd; cv.height = Hd;
+        var ctx = cv.getContext("2d");
+        ctx.lineJoin = "round"; ctx.lineCap = "round";
+        var lw = Math.max(1.3, Wd / 620), fw = Math.max(2.4, lw * 1.9), M = 60;
+        function inView(P) { for (var i = 0; i < P.length; i++) if (P[i][0] > -M && P[i][1] > -M && P[i][0] < Wd + M && P[i][1] < Hd + M) return true; return false; }
+        function project(P) { var o = []; for (var i = 0; i < P.length; i += 2) o.push(toImg(P[i], P[i + 1])); return o; }
+        function path(P) {
+          ctx.moveTo(P[0][0], P[0][1]);
+          for (var i = 1; i < P.length - 1; i++) ctx.quadraticCurveTo(P[i][0], P[i][1], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2);
+          ctx.lineTo(P[P.length - 1][0], P[P.length - 1][1]);
         }
-        ctx.putImageData(img, 0, 0);
+        var iso = D.iso.map(project).filter(inView), fr = D.fronts.map(function (F) { return { c: F.c, p: project(F.p) }; }).filter(function (F) { return inView(F.p); });
+        var COL = { 2: "rgb(70,130,255)", 3: "rgb(255,55,45)", 4: "rgb(238,130,238)" };
+        // (Symbols at least ~1/110 of the image's width, so they read as triangles / half-circles.)
+        var H = Math.max(7, Math.min(24, Math.max(D.symH * k, Wd / 78)));
+        function symPath(s) {
+          var A = toImg(s.x, s.y), T2 = unit(s.x, s.y, s.tx, s.ty, A), N2 = unit(s.x, s.y, s.nx, s.ny, A);
+          if (A[0] < -M || A[1] < -M || A[0] > Wd + M || A[1] > Hd + M) return false;
+          if (s.kind === "tri") {
+            var b = H * 0.72;
+            ctx.moveTo(A[0] - T2[0] * b, A[1] - T2[1] * b);
+            ctx.lineTo(A[0] + T2[0] * b, A[1] + T2[1] * b);
+            ctx.lineTo(A[0] + N2[0] * H, A[1] + N2[1] * H);
+          } else {
+            var r = H * 0.78, a0 = Math.atan2(T2[1], T2[0]), cwise = N2[0] * -T2[1] + N2[1] * T2[0] > 0;
+            ctx.moveTo(A[0] + T2[0] * r, A[1] + T2[1] * r);
+            ctx.arc(A[0], A[1], r, a0, cwise ? a0 + Math.PI : a0 - Math.PI, !cwise);
+          }
+          ctx.closePath();
+          return true;
+        }
+        // The dark rims first, then the lines on top.
+        ctx.strokeStyle = "rgba(0,0,0,0.55)";
+        ctx.lineWidth = lw + 2.2;
+        ctx.beginPath(); iso.forEach(path); ctx.stroke();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = lw;
+        ctx.beginPath(); iso.forEach(path); ctx.stroke();
+        ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.lineWidth = fw + 2.4;
+        ctx.beginPath(); fr.forEach(function (F) { path(F.p); }); ctx.stroke();
+        ctx.lineWidth = 2.4;
+        D.syms.forEach(function (s) { ctx.beginPath(); if (symPath(s)) ctx.stroke(); });
+        fr.forEach(function (F) { ctx.strokeStyle = COL[F.c]; ctx.lineWidth = fw; ctx.beginPath(); path(F.p); ctx.stroke(); });
+        D.syms.forEach(function (s) { ctx.fillStyle = COL[s.c]; ctx.beginPath(); if (symPath(s)) ctx.fill(); });
+        // Labels: at least ~30% of their size on the chart, so they stay readable on wide areas.
+        var ks = Math.max(k, 0.3);
+        if (!D.sprites) {
+          D.sprites = D.labels.map(function (L) {
+            var c = document.createElement("canvas");
+            c.width = L.w; c.height = L.h;
+            c.getContext("2d").putImageData(new ImageData(L.px, L.w, L.h), 0, 0);
+            return c;
+          });
+        }
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+        ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = Math.max(2, lw * 1.6);
+        D.labels.forEach(function (L, i) {
+          var C = toImg(L.x + L.w / 2, L.y + L.h / 2), w = L.w * ks, h = L.h * ks;
+          if (C[0] < -w || C[1] < -h || C[0] > Wd + w || C[1] > Hd + h) return;
+          ctx.drawImage(D.sprites[i], C[0] - w / 2, C[1] - h / 2, w, h);
+          ctx.drawImage(D.sprites[i], C[0] - w / 2, C[1] - h / 2, w, h);
+        });
         return cv;
       });
     }
