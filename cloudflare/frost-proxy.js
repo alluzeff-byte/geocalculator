@@ -52,6 +52,10 @@
 // - The Met Office website's surface pressure charts (https://data.consumer-digital.api.metoffice.
 //   gov.uk/v1/surface-pressure) - no CORS headers; for the same Save GIF. Path
 //   /mo/surface-pressure/<colour|bw>/<YYYY-MM-DDTHHMM>/<chart>.gif.
+// - Google's ARCO ERA5 Zarr copy (https://storage.googleapis.com/gcp-public-data-arco-era5/ar/
+//   full_37-1h-0p25deg-chunk-1.zarr-v3) - ECMWF's ERA5 reanalysis, no key, no CORS headers (the
+//   Weather tab's Surface maps). Paths /era5/.zattrs (its newest hour), /era5/<latitude|
+//   longitude>/0 and /era5/<variable>/<hour since 1900>.0.0 (one hour of the globe, Blosc LZ4).
 //
 // The keys are added here, server-side, so they never appear in the page source. Only GET
 // requests for those read-only paths are forwarded - it can't be used as a general proxy.
@@ -88,6 +92,8 @@ const NMLA_DOWNLOAD = "https://digital.nmla.metoffice.gov.uk/download/file/";
 const DWD_CHART_PATH = /^\/dwd\/charts\/analysis\/(Z__C_EDZW_\d{14}_tka01(?:%2C|%2c|,)ana_bwkman_[a-z]{2,8}_O_000000_000000_\d{12}_(?:WV12|WVHASW)\.png)$/;
 const MO_CHART_PATH = /^\/mo\/surface-pressure\/((?:colour|bw)\/\d{4}-\d{2}-\d{2}T\d{4}\/(?:\d{4}_ASXX_Assistant_FC000|FSXX\d{2}T_00)\.gif)$/;
 const NMLA_DOWNLOAD_PATH = /^\/nmla\/download\/(IO_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+const ERA5 = "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/";
+const ERA5_PATH = /^\/era5\/(\.zattrs|(?:latitude|longitude)\/0|[a-z0-9_]{2,90}\/\d{1,7}\.0\.0)$/;
 const NDBC_PATH = /^\/ndbc\/(realtime2\/[A-Z0-9]{4,7}\.txt|stdmet\/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\/[a-z0-9]{4,7}(\d{5,6})?\.txt(\.gz)?|historical\/stdmet\/[a-z0-9]{4,7}h\d{4}\.txt\.gz)$/;
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -152,6 +158,8 @@ function route(url, env) {
     if (!/^\d{1,2}$/.test(pg)) return null;
     return { upstream: `${NMLA}${nmla[1]}/${pg === "1" ? "" : `?pg=${pg}`}`, auth: {} };
   }
+  const era5 = ERA5_PATH.exec(url.pathname);
+  if (era5) return { upstream: ERA5 + era5[1], auth: {}, maxAge: era5[1] === ".zattrs" ? 1800 : 86400 };
   const ndbc = NDBC_PATH.exec(url.pathname);
   if (ndbc) return { upstream: `${NDBC}data/${ndbc[1]}`, auth: {} };
   if (url.pathname === "/ndbc/station_page") {
@@ -335,7 +343,7 @@ export default {
     }
     const headers = new Headers(CORS);
     headers.set("Content-Type", upstream.headers.get("Content-Type") || "application/json");
-    headers.set("Cache-Control", upstream.ok ? "public, max-age=300" : "no-store");
+    headers.set("Cache-Control", upstream.ok ? `public, max-age=${r.maxAge || 300}` : "no-store");
     // (A 204 - e.g. Rijkswaterstaat's "no data" - mustn't be given a body.)
     const response = new Response(upstream.status === 204 ? null : upstream.body, { status: upstream.status, headers });
     if (upstream.status === 200) ctx.waitUntil(cache.put(cacheKey, response.clone()));

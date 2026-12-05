@@ -2926,7 +2926,7 @@
         <dt>Latest analysis (Open-Meteo)</dt>
         <dd>The newest model state for the point, up to the current hour: Open-Meteo&rsquo;s forecast API (no key; CC BY 4.0) with its &ldquo;best match&rdquo; &ndash; for each place the most detailed of the national and global models that cover it (e.g. DWD ICON-D2, M&eacute;t&eacute;o-France AROME, Met Office UKV, MET Norway MEPS, ECMWF IFS, NOAA GFS), each hour taken from the latest run, i.e. its analysis or first forecast hours. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, snow depth and the weather code &ndash; and at sea, from Open-Meteo&rsquo;s marine API (its best wave model: e.g. ECMWF WAM, M&eacute;t&eacute;o-France MFWAM, DWD EWAM), significant wave height, peak and mean period, direction and sea surface temperature. Open-Meteo doesn&rsquo;t say which model it picked, so Geocalculator finds out by comparing the best-match values with each model&rsquo;s own (2&nbsp;m temperature for the weather, Hs for the waves, SST for the sea temperature) and names it under the readout and on each chart; &ldquo;a blend, closest &hellip;&rdquo; means no single model matched exactly. Other parameters (e.g. visibility) can come from another model where the named one lacks them. The readout loads the last 10 days; chart periods reach back up to 90 days. Model values for the nearest grid cell, not measurements.</dd>
         <dt>ERA5 (ECMWF reanalysis)</dt>
-        <dd>ECMWF&rsquo;s ERA5 global reanalysis (about 25&nbsp;km grid, hourly), via Open-Meteo&rsquo;s historical archive (no key; CC BY 4.0): air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), snow depth and the weather code &ndash; and at sea ERA5-Ocean&rsquo;s waves (significant wave height, mean period, direction). ERA5 runs about 5&ndash;6 days behind today, so the readout shows the newest hour it has (its age is shown); the first weeks are the preliminary ERA5T, replaced by final ERA5 two to three months later. Values are for the grid cell nearest the point, not a measurement. Chart periods reach back up to a year (ERA5 itself goes back to 1940). No visibility, cloud base or pressure tendency; the DLP saver is for measurements only.</dd>
+        <dd>ECMWF&rsquo;s ERA5 global reanalysis (about 25&nbsp;km grid, hourly), via Open-Meteo&rsquo;s historical archive (no key; CC BY 4.0): air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), snow depth and the weather code &ndash; and at sea ERA5-Ocean&rsquo;s waves (significant wave height, mean period, direction). ERA5 runs about 5&ndash;6 days behind today, so the readout shows the newest hour it has (its age is shown); the first weeks are the preliminary ERA5T, replaced by final ERA5 two to three months later. Values are for the grid cell nearest the point, not a measurement. Chart periods reach back up to a year (ERA5 itself goes back to 1940). No visibility, cloud base or pressure tendency; the DLP saver is for measurements only. Surface maps (Mode: Surface) don&rsquo;t use Open-Meteo: they come from Google&rsquo;s copy of ERA5 (ARCO ERA5, 0.25&deg;, hourly from 1940 to about a week ago, the newest months as the preliminary ERA5T), through the page&rsquo;s small proxy (Google sends no CORS headers for it): each hour is one download of the whole globe per variable (about 2&nbsp;MB), so a map takes a second or two. Maps also have cloud base and wave peak period; humidity comes from temperature and dew point, snow depth from its water equivalent and density.</dd>
         <dt>ECMWF IFS hist. analysis</dt>
         <dd>ECMWF&rsquo;s operational IFS analysis on its 9&nbsp;km grid, hourly, via Open-Meteo&rsquo;s historical archive (no key; CC BY 4.0; model <code>ecmwf_ifs_analysis_long_window</code>): air temperature, dew point, humidity, sea-level pressure and wind speed and direction (10&nbsp;m). The analysis has no precipitation, gust, snow depth, visibility or weather code, so those come from the archive of IFS HRES&rsquo;s shortest-range forecast hours for the same hours (<code>ecmwf_ifs</code>). At sea also ECMWF WAM 0.25&deg; waves: significant wave height, peak and mean period, direction. About 2 days behind today, so the readout shows the newest analysed hour (its age is shown) and never forecast hours. Much finer than ERA5 (about 25&nbsp;km) and closer to today. The chart&rsquo;s Period menu reaches back 2, 3 or 5 years as well (one request of a few MB, several seconds; markers off): the analysis itself starts around the start of 2023, so hours before that are IFS HRES&rsquo;s shortest-range forecast hours for all values, and waves before March 2024 (where ECMWF&rsquo;s WAM archive starts) come from Météo-France&rsquo;s MFWAM (1/12&deg;, built on the same WAM wave model; height, mean period and direction, no peak period), available back to late 2021. Values are for the grid cell nearest the point, not a measurement. Surface maps (Mode: Surface) don&rsquo;t use Open-Meteo: they come straight from ECMWF&rsquo;s open data (IFS and WAM, 0.25&deg;; its copy on Google Cloud, kept from 2025 on): the 00 and 12&nbsp;UTC runs (published about 8 hours later), every 3 hours &ndash; each time from the newest run at or before it, so the analysis at 00 and 12&nbsp;UTC and the first forecast hours between. Precipitation is the 3 hours&rsquo; total as mm an hour; snow depth comes from its water equivalent and density; humidity from temperature and dew point. No visibility or cloud base in the open data.</dd>
         <dt>NORA3 (MET Norway hindcast)</dt>
@@ -14823,20 +14823,36 @@
     wave_tp: { kind: "ecmwf", stream: "wave", p: "pp1d" },
     wave_tm: { kind: "ecmwf", stream: "wave", p: "mwp" },
   };
+  // ERA5 straight from Google's ARCO ERA5 Zarr copy (one hour of the globe per chunk, Blosc LZ4):
+  // v, the variable; v2: the second wind component; p2/calc: humidity from temperature and dew
+  // point, snow depth from its water equivalent and density.
+  const WX_SURF_ERA5 = {
+    temperature: { kind: "era5z", v: "2m_temperature", offset: -273.15 },
+    dew_point: { kind: "era5z", v: "2m_dewpoint_temperature", offset: -273.15 },
+    humidity: { kind: "era5z", v: "2m_temperature", p2: "2m_dewpoint_temperature", calc: "rh" },
+    mslp: { kind: "era5z", v: "mean_sea_level_pressure", scale: 0.01 },
+    precip: { kind: "era5z", v: "total_precipitation", scale: 1000 },
+    snow: { kind: "era5z", v: "snow_depth", p2: "snow_density", calc: "snow" },
+    wind_speed: { kind: "era5z", v: "10m_u_component_of_wind", v2: "10m_v_component_of_wind" },
+    wind_gust: { kind: "era5z", v: "10m_wind_gust_since_previous_post_processing" },
+    cloud_base: { kind: "era5z", v: "cloud_base_height" },
+    wave_hs: { kind: "era5z", v: "significant_height_of_combined_wind_waves_and_swell", dirP: "mean_wave_direction" },
+    wave_tp: { kind: "era5z", v: "peak_wave_period" },
+    wave_tm: { kind: "era5z", v: "mean_wave_period" },
+  };
   const WX_SURF_ATM_ALL = ["temperature", "dew_point", "humidity", "mslp", "precip", "snow", "wind_speed", "wind_gust", "visibility", "cloud_base"];
   // Per model source: its parameters (in the readout's order) and where each comes from - the same
   // models as the source's point readout. latest: how its newest hour is found ("now" - the current
   // hour; "probe" - Open-Meteo's archive at one point; "nora3" - its newest published month).
   const WX_SURFACE_SOURCES = {
-    era5: { latest: { kind: "probe", host: WX_SURF_ARCHIVE, model: "era5" }, params: {
-      ...wxSurfOm(WX_SURF_ARCHIVE, "era5", ["temperature", "dew_point", "humidity", "mslp", "precip", "snow", "wind_speed", "wind_gust"], WX_SURF_OM_ATM),
-      ...wxSurfOm(WX_SURF_MARINE, "era5_ocean", ["wave_hs", "wave_tm"], WX_SURF_OM_SEA) } },
+    era5: { latest: { kind: "era5z" }, credit: "ECMWF ERA5 0.25° (Copernicus C3S; Google's ARCO ERA5 copy)", params: WX_SURF_ERA5 },
     ecmwfan: { latest: { kind: "now" }, credit: "ECMWF IFS + WAM 0.25° open data (CC BY 4.0, Google Cloud copy)", params: WX_SURF_ECMWF },
     omlatest: { latest: { kind: "now" }, params: {
       ...wxSurfOm(WX_SURF_FORECAST, "best_match", WX_SURF_ATM_ALL, WX_SURF_OM_ATM),
       ...wxSurfOm(WX_SURF_MARINE, null, ["wave_hs", "wave_tp", "wave_tm", "sea_temp"], WX_SURF_OM_SEA) } },
     ukmolatest: { latest: { kind: "now" }, params: {
-      ...wxSurfOm(WX_SURF_FORECAST, "ukmo_seamless", WX_SURF_ATM_ALL, WX_SURF_OM_ATM),
+      // (No snow depth: Open-Meteo has none for the Met Office models.)
+      ...wxSurfOm(WX_SURF_FORECAST, "ukmo_seamless", WX_SURF_ATM_ALL.filter((k) => k !== "snow"), WX_SURF_OM_ATM),
       wave_hs: { kind: "arco", ds: "amm15wav", v: "VHM0", dirV: "VMDR" }, wave_tp: { kind: "arco", ds: "amm15wav", v: "VTPK" }, wave_tm: { kind: "arco", ds: "amm15wav", v: "VTM02" },
       sea_temp: { kind: "arco", ds: "amm15sst", v: "thetao" }, current_speed: { kind: "arco", ds: "amm15cur", v: "uo", v2: "vo" } } },
     gfs: { latest: { kind: "now" }, credit: "NOAA GFS 0.25° (NOAA Open Data on AWS) + WW3 0.5° waves (PacIOOS ERDDAP)", params: WX_SURF_GFS },
@@ -14886,7 +14902,12 @@
     const hit = wxSurfLatestCache.get(key);
     if (hit && Date.now() - hit.at < 20 * 60e3) return hit.ms;
     let ms;
-    if (L.kind === "nora3") {
+    if (L.kind === "era5z") {
+      const res = await fetchWithTimeout(`${ERA5_ARCO}/.zattrs`, 30000), a = res.ok ? await res.json() : null;
+      const stop = a && (a.valid_time_stop_era5t || a.valid_time_stop);
+      if (!stop) throw new Error("Google's ERA5 copy didn't answer.");
+      ms = Date.parse(stop.slice(0, 10) + "T23:00:00Z");
+    } else if (L.kind === "nora3") {
       const [y, m] = await nora3LatestMonth();
       ms = Date.UTC(y, m, 1) - 3600e3;
     } else {
@@ -14921,7 +14942,7 @@
     const key = [sourceKey, paramKey, ms, bb.s, bb.n, bb.w, bb.e, f].join("|");
     if (!wxSurfGridCache.has(key)) {
       if (wxSurfGridCache.size > 40) wxSurfGridCache.delete(wxSurfGridCache.keys().next().value);
-      const one = (sp, extra) => (sp.kind === "om" ? wxSurfOpenMeteo(sp, ms, bb, fine ? 3 : 1, extra) : sp.kind === "nora3" ? wxSurfNora3(sp, ms, bb, f) : sp.kind === "ww3" ? wxSurfWw3(sp, ms, bb, f) : sp.kind === "meps" ? wxSurfMeps(sp, ms, bb, f) : sp.kind === "gfs" ? wxSurfGfs(sp, ms, bb, f) : sp.kind === "ecmwf" ? wxSurfEcmwf(sp, ms, bb, f) : sp.kind === "ww3e" ? wxSurfWw3Erddap(sp, ms, bb) : wxSurfArco(sp, ms, bb, f));
+      const one = (sp, extra) => (sp.kind === "om" ? wxSurfOpenMeteo(sp, ms, bb, fine ? 3 : 1, extra) : sp.kind === "nora3" ? wxSurfNora3(sp, ms, bb, f) : sp.kind === "ww3" ? wxSurfWw3(sp, ms, bb, f) : sp.kind === "meps" ? wxSurfMeps(sp, ms, bb, f) : sp.kind === "gfs" ? wxSurfGfs(sp, ms, bb, f) : sp.kind === "ecmwf" ? wxSurfEcmwf(sp, ms, bb, f) : sp.kind === "era5z" ? wxSurfEra5(sp, ms, bb, f) : sp.kind === "ww3e" ? wxSurfWw3Erddap(sp, ms, bb) : wxSurfArco(sp, ms, bb, f));
       const p = Promise.all([one(spec, sameOm ? wind : null), wind && !sameOm ? one(wind).catch(() => null) : null])
         .then(([g, wg]) => {
           if (!Array.prototype.some.call(g.val, Number.isFinite)) throw new Error(`No ${WX_SURFACE_PARAMS[paramKey].label.toLowerCase()} values in this area at this time.`);
@@ -15462,6 +15483,35 @@
     a.val = val;
     return wxSurfLatLonSub(a, dir, bb, f, ms);
   }
+  // ERA5 on Google Cloud (ARCO ERA5, kept up to about a week ago, ERA5T for the newest months):
+  // chunk i of a variable is hour i since 1900-01-01, the whole 0.25° globe (721 x 1440).
+  // (Google sends no CORS headers for it, so it comes through the Worker - see WEATHER_PROXY_URL.)
+  const ERA5_ARCO = "https://frost-proxy.alluzeff.workers.dev/era5";
+  let wxSurfEra5Axes = null;
+  async function wxSurfEra5Chunk(v, key) {
+    const res = await fetchWithTimeout(`${ERA5_ARCO}/${v}/${key}`, 120000);
+    if (res.status === 404) throw new Error("ERA5 has no data for this hour (Google's copy runs to about a week ago).");
+    if (!res.ok) throw new Error(`Google's ERA5 copy didn't answer (HTTP ${res.status}).`);
+    const b = bloscDecompress(new Uint8Array(await res.arrayBuffer()));
+    return new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4);
+  }
+  async function wxSurfEra5(spec, ms, bb, f = 1) {
+    if (!wxSurfEra5Axes) wxSurfEra5Axes = Promise.all([wxSurfEra5Chunk("latitude", "0"), wxSurfEra5Chunk("longitude", "0")]).catch((e) => { wxSurfEra5Axes = null; throw e; });
+    const [la, lo] = await wxSurfEra5Axes;
+    const key = `${Math.round((ms - Date.UTC(1900, 0, 1)) / 3600e3)}.0.0`, other = spec.p2 || spec.v2 || spec.dirP;
+    const [raw, two] = await Promise.all([wxSurfEra5Chunk(spec.v, key), other ? wxSurfEra5Chunk(other, key) : null]);
+    const N = raw.length, val = new Float32Array(N), dir = spec.v2 || spec.dirP ? new Float32Array(N) : null;
+    for (let q = 0; q < N; q++) {
+      let x = raw[q];
+      if (spec.v2) { dir[q] = (Math.atan2(-x, -two[q]) * 180 / Math.PI + 360) % 360; x = Math.hypot(x, two[q]); }
+      else if (spec.dirP) dir[q] = two[q];
+      else if (spec.calc === "rh") { const t = x - 273.15, td = two[q] - 273.15; val[q] = Math.min(100, 100 * Math.exp((17.625 * td) / (243.04 + td) - (17.625 * t) / (243.04 + t))); continue; }
+      else if (spec.calc === "snow") { val[q] = two[q] > 0 ? (x * 1000 / two[q]) * 100 : x === x ? 0 : NaN; continue; }
+      val[q] = x * (spec.scale || 1) + (spec.offset || 0);
+    }
+    const field = { ni: lo.length, nj: la.length, la1: la[0], lo1: lo[0], di: Math.abs(lo[1] - lo[0]), dj: Math.abs(la[1] - la[0]), scan: la[1] > la[0] ? 0x40 : 0, val };
+    return wxSurfLatLonSub(field, dir, bb, f, ms);
+  }
   // Copernicus Marine ARCO time-chunked store of a dataset: URL from its STAC entry, then each
   // variable's .zarray/.zattrs (chunk shape, dtype, fill, scale/offset). Cached per page load.
   const wxSurfArcoMeta = new Map();
@@ -15708,7 +15758,11 @@
       var s = api.selection();
       if (!s) { msg("Pick a parameter in the Weather tab.", true); return; }
       var sourceChanged = !sel || sel.sourceKey !== s.sourceKey, domainChanged = !sel || sel.domainKey !== s.domainKey;
+      var paramChanged = !sel || sel.paramKey !== s.paramKey;
       sel = s;
+      // A new source or parameter: the old map goes at once (not drawn with the new one's scale
+      // while the new one loads).
+      if (sourceChanged || paramChanged) { seq++; grid = null; R = null; vbuf = null; $("legend").hidden = true; $("res").textContent = ""; render(); }
       // The map fits the domain (it can still be zoomed and moved; the data stay the domain's).
       if (domainChanged) { R = null; vbuf = null; userMoved = false; fitDomain(); }
       document.title = sel.param.label + " · " + sel.source + " · " + sel.domain;
@@ -16019,7 +16073,7 @@
       arrows.forEach(function (o) {
         var ang = Math.atan2(o[2], o[3]) + toward * Math.PI / 180, dx = Math.sin(ang), dy = -Math.cos(ang), Lh = 9 * dpr;
         var x1 = o[0] - dx * Lh, y1 = o[1] - dy * Lh, x2 = o[0] + dx * Lh, y2 = o[1] + dy * Lh, hw = 4 * dpr;
-        [["#1b1f24", 1 * dpr]].forEach(function (st) {
+        [["#1d4ed8", 1 * dpr]].forEach(function (st) {
           lc.strokeStyle = st[0]; lc.lineWidth = st[1];
           lc.beginPath(); lc.moveTo(x1, y1); lc.lineTo(x2, y2);
           lc.moveTo(x2 - dx * hw * 1.4 - dy * hw, y2 - dy * hw * 1.4 + dx * hw); lc.lineTo(x2, y2); lc.lineTo(x2 - dx * hw * 1.4 + dy * hw, y2 - dy * hw * 1.4 - dx * hw);
