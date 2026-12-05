@@ -2836,7 +2836,7 @@
         <dt>Sources</dt>
         <dd><b>EUMETSAT &ndash; Meteosat</b>: images from the European geostationary weather satellites, read from EUMETSAT's EUMETView map service (view.eumetsat.int, no key; &copy; EUMETSAT). <b>MTG</b> (Meteosat Third Generation, Meteosat-12 at 0&deg;) gives a new full-disk image every 10 minutes, from September 2024 (some products later); <b>MSG</b> (Meteosat Second Generation) every 15 minutes, from September 2020. New images appear about 20&ndash;25 minutes after their time. Meteosat sees Northern Europe at a low angle, so towards the Arctic (beyond about 70&deg;N) clouds look smeared and positions shift slightly; north of about 78&deg;N there is little to see. <b>Metop ASCAT ocean winds</b> come from the same EUMETView service: wind vectors measured by the scatterometers on the polar-orbiting satellites Metop-B and Metop-C, from May 2022, about 10 hours behind real time. <b>MET Norway &ndash; polar passes</b>: images from the polar-orbiting satellites Metop and NOAA (AVHRR instrument, about 1 km detail), received and cut to Nordic areas by the Norwegian Meteorological Institute (api.met.no, CC BY 4.0), with coastlines drawn in. Each pass shows the strip the satellite saw &ndash; the rest of the area is blank. About a dozen passes a day, kept for 2 days. Much sharper than Meteosat in the far north. <b>Met Office rain radar</b>: the UK and Irish weather radar network's composite of rain rate (rain, drizzle, snow and hail falling), 1&nbsp;km cells, a picture every 15 minutes, from the Met Office's open data on Amazon Web Services (no key; British Crown copyright, the Met Office, CC BY-SA 4.0), about 20 minutes after its time and kept for 2 years. The files are HDF5, read in the browser with NIST's jsfive library (loaded from jsDelivr when first needed) and redrawn here in the tab's map projection; each picture is 130&ndash;360&nbsp;kB.</dd>
         <dt>Sentinel-3 &amp; VIIRS (daily)</dt>
-        <dd>Sharper pictures from polar-orbiting satellites, one image a day, each put together from that day's passes; the time steps by whole days (UTC) and the image is drawn in the tab's map projection with the same overlays. <b>Sentinel-3 OLCI true colour</b>: the Ocean and Land Colour Instrument of Copernicus Sentinel-3A and -3B. The instrument takes 300&nbsp;m pixels, but EUMETView serves its images at about <b>1&nbsp;km</b> (checked by zooming in: the picture is made of ~1&nbsp;km blocks, in its per-satellite layers too), so VIIRS true colour is the sharper one; strips about 1270&nbsp;km wide, daylight passes mostly 09&ndash;12 UTC over Europe; from EUMETSAT's EUMETView (&copy; EUMETSAT, Copernicus), from February 2020. <b>VIIRS</b> (on the US weather satellites NOAA-20 and NOAA-21), from NASA's GIBS, the imagery behind NASA Worldview (gibs.earthdata.nasa.gov, no key): <b>true colour</b> at <b>250&nbsp;m</b> (NOAA-20 from 2018, NOAA-21 from 2023; strips about 3000&nbsp;km wide around 11&ndash;13 UTC over Europe, NOAA-21 about 50 minutes apart from NOAA-20, so its strips fall elsewhere), the <b>Day/Night Band</b> at <b>750&nbsp;m</b> (visible light at night: city lights, ships, fires, aurora, and cloud and snow lit by the moon; from March 2024), and <b>infrared band I5 at night</b> at <b>375&nbsp;m</b> (11.5&nbsp;&micro;m, pale pink warm, purple/blue cold high cloud; works in the polar night). GIBS serves them only on a latitude/longitude grid, so the app asks for the area's lat/lon box at about the image's own pixel size and redraws it in the tab's projection. Daylight products are black where no daylight pass came &ndash; in midwinter north of about 58&ndash;60&deg;N &ndash; and where the strips left gaps. What you see depends on the area: the instruments' full detail shows in a small &ldquo;Around a point&rdquo; box or full screen (a 1000&nbsp;px image of the North Sea is about 1.2&nbsp;km a pixel). A day's image fills in during the day, so before about 15 UTC <b>Latest</b> shows yesterday's (Next goes on to today's). DWD's and ICON's lines are picked for the usual pass time (10 UTC for OLCI, 12 UTC for VIIRS true colour, 02 UTC for the night products). Play animates up to 30 days. <b>Image outlines</b> (a box shown for this source) draws in cyan the frame of each separate image the day's picture is put together from, labelled with its time (UTC, the start of the image) and satellite: VIIRS's 6-minute granules (about 3000 by 3500&nbsp;km) from NASA's CMR catalogue (daylight granules only where the sun is at least about 9&deg; up somewhere in the image &ndash; lower, GIBS's true colour is black), Sentinel-3's 3-minute OLCI granules from EUMETSAT's Data Store, and Sentinel-2's 110&nbsp;km tiles with their tile name. Where frames overlap (towards the pole the orbits converge), the picture shows only one of them at each place.</dd>
+        <dd>Sharper pictures from polar-orbiting satellites, one image a day, each put together from that day's passes; the time steps by whole days (UTC) and the image is drawn in the tab's map projection with the same overlays. <b>Sentinel-3 OLCI true colour</b>: the Ocean and Land Colour Instrument of Copernicus Sentinel-3A and -3B. The instrument takes 300&nbsp;m pixels, but EUMETView serves its images at about <b>1&nbsp;km</b> (checked by zooming in: the picture is made of ~1&nbsp;km blocks, in its per-satellite layers too), so VIIRS true colour is the sharper one; strips about 1270&nbsp;km wide, daylight passes mostly 09&ndash;12 UTC over Europe; from EUMETSAT's EUMETView (&copy; EUMETSAT, Copernicus), from February 2020. <b>VIIRS</b> (on the US weather satellites NOAA-20 and NOAA-21), from NASA's GIBS, the imagery behind NASA Worldview (gibs.earthdata.nasa.gov, no key): <b>true colour</b> at <b>250&nbsp;m</b> (NOAA-20 from 2018, NOAA-21 from 2023; strips about 3000&nbsp;km wide around 11&ndash;13 UTC over Europe, NOAA-21 about 50 minutes apart from NOAA-20, so its strips fall elsewhere), the <b>Day/Night Band</b> at <b>750&nbsp;m</b> (visible light at night: city lights, ships, fires, aurora, and cloud and snow lit by the moon; from March 2024), and <b>infrared band I5 at night</b> at <b>375&nbsp;m</b> (11.5&nbsp;&micro;m, pale pink warm, purple/blue cold high cloud; works in the polar night). GIBS serves them only on a latitude/longitude grid, so the app asks for the area's lat/lon box at about the image's own pixel size and redraws it in the tab's projection. Daylight products are black where no daylight pass came &ndash; in midwinter north of about 58&ndash;60&deg;N &ndash; and where the strips left gaps. What you see depends on the area: the instruments' full detail shows in a small &ldquo;Around a point&rdquo; box or full screen (a 1000&nbsp;px image of the North Sea is about 1.2&nbsp;km a pixel). A day's image fills in during the day, so before about 15 UTC <b>Latest</b> shows yesterday's (Next goes on to today's). DWD's and ICON's lines are picked for the usual pass time (10 UTC for OLCI, 12 UTC for VIIRS true colour, 02 UTC for the night products). Play animates up to 30 days. <b>Image outlines</b> (a box shown for this source) draws in cyan the frame of each separate image the day's picture is put together from, labelled with its time (UTC, the start of the image) and satellite: VIIRS's 6-minute granules (about 3000 by 3500&nbsp;km) from NASA's CMR catalogue (daylight granules only where the sun is at least about 9&deg; up somewhere in the image &ndash; lower, GIBS's true colour is black), Sentinel-3's 3-minute OLCI granules from EUMETSAT's Data Store, and Sentinel-2's 110&nbsp;km tiles with their tile name. Where frames overlap (towards the pole the orbits converge), the picture shows only one of them at each place. <b>Click inside an outline</b> (in the tab or the full-screen window) to open <b>that one image</b> in a window of its own, zoomable to its native resolution like the detail window, with everything outside its outline shaded: for Sentinel-2 the tile's own scene (with its cloud cover in the title); for Sentinel-3 EUMETView's picture of that satellite at the granule's time (the pass it belongs to &ndash; the rest of the pass shows shaded); for VIIRS NASA's daily picture inside the granule's outline, as NASA serves single granules only to registered users, so where granules overlap a neighbour's pixels can show inside. Where outlines overlap, the click picks the one whose middle is nearest. A click outside every outline opens the full-screen window as before.</dd>
         <dt>Sentinel-2 (10 m)</dt>
         <dd>In the same source, <b>Sentinel-2 true colour</b>: the Copernicus Sentinel-2A, -2B and -2C satellites' 10&nbsp;m pictures (fields, towns, harbours, ships' wakes, sea ice, fog banks along a coast), from mid-2015. Each place is seen only every 2&ndash;5 days (more often where orbits overlap in the north), around 10&ndash;12 UTC over Europe, and only land, coastal waters to about 20&nbsp;km out and closed seas such as the Baltic are imaged &ndash; not the open sea. So <b>Previous / Next</b> jump to the day before or after on which a scene touches the area (up to 90 days back), and <b>Latest</b> to the newest such day; many of them are cloudy. The scenes come from Element84's Earth Search catalogue of the Sentinel-2 archive on Amazon Web Services (no key): each is a 110&nbsp;km tile in its UTM zone, stored as a Cloud-Optimised GeoTIFF with reduced copies at 20, 40, 80 and 160&nbsp;m, read in the browser with the geotiff.js library (loaded from jsDelivr when first needed). Only the part under the area is read, at the copy nearest the image's own pixel size, and redrawn in the tab's projection; a 200&nbsp;km box takes a few seconds. Pick <b>Around a point</b> with a small size (50&ndash;200&nbsp;km) and open it full screen to see the real detail &ndash; a 50&nbsp;km box full screen gets close to the full 10&nbsp;m. Larger areas take too many tiles (the North Sea about 200) and are refused. Contains modified Copernicus Sentinel data.</dd>
         <dt>Products</dt>
@@ -25229,14 +25229,17 @@
               for (var i = 0; i + 1 < n.length; i += 2) r.push([n[i + 1], n[i]]);
               return r;
             });
-            list.push({ rings: rings, label: hm(e.time_start) + " " + part.sat, sunT: part.dn === "DAY" ? Date.parse(e.time_start) + 180000 : null });
+            list.push({ rings: rings, label: hm(e.time_start) + " " + part.sat, sunT: part.dn === "DAY" ? Date.parse(e.time_start) + 180000 : null,
+              t0: Date.parse(e.time_start), t1: Date.parse(e.time_end), title: part.sat + " VIIRS granule " + hm(e.time_start) + "\u2013" + hm(e.time_end) + " UTC" });
           });
         } else if (part.kind === "eum") {
           (d.features || []).forEach(function (f) {
             var key = String(f.id).slice(0, 47); // (near-real-time and reprocessed copies share it)
             if (seen[key]) return;
             seen[key] = 1;
-            list.push({ rings: geo(f.geometry), label: hm(String(f.properties && f.properties.date).split("/")[0]) + " " + String(f.id).slice(0, 3) });
+            var dd = String(f.properties && f.properties.date).split("/"), sid = String(f.id).slice(0, 3);
+            list.push({ rings: geo(f.geometry), label: hm(dd[0]) + " " + sid, sat: sid, t0: Date.parse(dd[0]), t1: Date.parse(dd[1]),
+              title: "Sentinel-" + sid.slice(1) + " OLCI granule " + hm(dd[0]) + "\u2013" + hm(dd[1]) + " UTC" });
           });
         } else {
           (d.features || []).forEach(function (f) {
@@ -25244,7 +25247,9 @@
             if (seen[key]) return;
             seen[key] = 1;
             var P = f.properties || {};
-            list.push({ rings: geo(f.geometry), label: (P["mgrs:utm_zone"] || "") + (P["mgrs:latitude_band"] || "") + (P["mgrs:grid_square"] || "") + " " + hm(P.datetime) });
+            var tile = (P["mgrs:utm_zone"] || "") + (P["mgrs:latitude_band"] || "") + (P["mgrs:grid_square"] || "");
+            list.push({ rings: geo(f.geometry), label: tile + " " + hm(P.datetime), id: f.id, t0: Date.parse(P.datetime),
+              title: "Sentinel-" + String(f.id).slice(1, 3).replace(/^2/, "2") + " tile " + tile + " " + hm(P.datetime) + " UTC (" + Math.round(P["eo:cloud_cover"] || 0) + "% cloud)" });
           });
         }
         var bb = part.bbox, Wc = Math.round(part.w * scale), Hc = Math.round(part.h * scale);
@@ -25262,7 +25267,7 @@
           var ha = (((18.697374558 + 24.06570982441908 * d) % 24) * 15 + lon) * rad - ra;
           return Math.asin(Math.sin(lat * rad) * Math.sin(dec) + Math.cos(lat * rad) * Math.cos(dec) * Math.cos(ha)) / rad;
         };
-        var labels = [];
+        var labels = [], drawn = [];
         list.forEach(function (it) {
           // Each ring followed along great circles, as [lon, lat] points.
           var lines = it.rings.map(function (r) {
@@ -25288,6 +25293,8 @@
             if (!pts.length) { var cc = laeaInv((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2); pts.push([cc[1], cc[0]]); }
             if (!pts.some(function (q) { return sunEl(q[1], q[0], it.sunT) > 9; })) return;
           }
+          // (Kept, as drawn, for the click that opens one image - by the tab, keyed by the search.)
+          drawn.push({ kind: part.kind, lines: lines, label: it.label, title: it.title, t0: it.t0, t1: it.t1, sat: it.sat, id: it.id });
           var sx = 0, sy = 0, sn = 0;
           ctx.beginPath();
           lines.forEach(function (ln) {
@@ -25300,6 +25307,9 @@
           ctx.stroke();
           if (sn) labels.push({ x: sx / sn, y: sy / sn, t: it.label });
         });
+        var store = W.__satFrames || (W.__satFrames = new Map());
+        store.set(part.frames, drawn);
+        if (store.size > 20) store.delete(store.keys().next().value);
         var fs = Math.max(11, Math.round(Wc / 95));
         ctx.font = "600 " + fs + "px -apple-system,'Segoe UI',Roboto,Arial,sans-serif";
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -25311,6 +25321,28 @@
         });
         return c;
       });
+    }
+    // One image's window: everything outside its outline (lines, [lon, lat]) shaded, the outline in
+    // cyan.
+    function clipLayer(part, scale) {
+      scale = scale || 1;
+      var bb = part.bbox, Wc = Math.round(part.w * scale), Hc = Math.round(part.h * scale), c = document.createElement("canvas");
+      c.width = Wc; c.height = Hc;
+      var ctx = c.getContext("2d");
+      var path = function () {
+        ctx.beginPath();
+        part.clip.forEach(function (ln) {
+          ln.forEach(function (q, k) {
+            var en = laeaFwd(q[1], q[0]), x = ((en[0] - bb[0]) / (bb[2] - bb[0])) * Wc, y = ((bb[3] - en[1]) / (bb[3] - bb[1])) * Hc;
+            if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.closePath();
+        });
+      };
+      ctx.fillStyle = "rgba(20,24,28,0.78)"; ctx.fillRect(0, 0, Wc, Hc);
+      ctx.globalCompositeOperation = "destination-out"; path(); ctx.fill();
+      ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = "rgba(0,229,255,0.95)"; ctx.lineWidth = 1.6 * scale; path(); ctx.stroke();
+      return Promise.resolve(c);
     }
     // UTM (WGS84) forward for a zone -> [x, y] m (Snyder's series; ample within a 6° zone).
     function utm(lat, lon, zone, south) {
@@ -26389,7 +26421,7 @@
     function box(ctx, x, y, w, h) { ctx.fillStyle = "rgba(0,0,0,0.62)"; ctx.fillRect(x, y, w, h); }
     return Promise.all(parts.map(function (u, k) {
       // (The DWD lines are an extra: a chart that fails is left out.)
-      if (typeof u !== "string") return u.dwd ? dwdLayer(u, opts.scale).catch(function () { return null; }) : u.icon ? iconLayer(u, opts.scale).catch(function () { return null; }) : u.frames ? framesLayer(u, opts.scale).catch(function () { return null; }) : u.gibs ? gibsLayer(u) : u.s2 ? s2Layer(u) : radarLayer(u);
+      if (typeof u !== "string") return u.dwd ? dwdLayer(u, opts.scale).catch(function () { return null; }) : u.icon ? iconLayer(u, opts.scale).catch(function () { return null; }) : u.frames ? framesLayer(u, opts.scale).catch(function () { return null; }) : u.clip ? clipLayer(u, opts.scale) : u.gibs ? gibsLayer(u) : u.s2 ? s2Layer(u) : radarLayer(u);
       return cached(u).then(function (b) { return createImageBitmap(b); }).catch(function (e) { if (k === 0) throw e; return null; });
     })).then(function (layers) {
       var c = document.createElement("canvas");
@@ -26424,7 +26456,7 @@
         ctx.fillText("mm/h", x0 + pad + RAIN.length * sw + pad, y0 + pad + sh / 2);
       }
       // (PNG when lines are drawn on it: JPEG blurs thin coloured lines.)
-      var lines = parts.some(function (u) { return typeof u !== "string" && (u.dwd || u.icon || u.frames); });
+      var lines = parts.some(function (u) { return typeof u !== "string" && (u.dwd || u.icon || u.frames || u.clip); });
       return new Promise(function (resolve) { if (lines) c.toBlob(resolve, "image/png"); else c.toBlob(resolve, "image/jpeg", 0.9); });
     });
   }
@@ -26690,7 +26722,7 @@
         ".bar .ov{opacity:1;display:flex;gap:10px;font-size:11px;flex:none}.bar .ov label{display:flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}.bar .ov input{margin:0;width:12px;height:12px;cursor:pointer}" +
         ".bar>span:last-child{display:flex;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar>span:last-child button{flex:none;font-size:11px;padding:2px 8px}" +
         "#v{height:calc(100% - 30px);position:relative}#v img.main{display:block;width:100%;height:100%;object-fit:contain}.leg{position:fixed;right:10px;bottom:10px;width:320px;background:#fff;border-radius:4px}" +
-        `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b>${boxes}<span>${escapeXml(credit)} · Wheel zooms${grid ? " · double-click opens the original resolution" : ""} · right-click copies or saves · Esc closes` +
+        `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b>${boxes}<span>${escapeXml(credit)} · Wheel zooms${grid ? ` · double-click opens the original resolution${source === "hires" ? " · click an outline for that image" : ""}` : ""} · right-click copies or saves · Esc closes` +
         '<button type="button" onclick="window.close()">Close</button></span></div>' + body +
         '<script>document.addEventListener("keydown",function(e){if(e.key==="Escape")window.close();});' +
         // (A box: the tab's own is ticked and the image drawn again - all the boxes wait meanwhile.)
@@ -26724,7 +26756,15 @@
         `<script>(${popupImageViewer.toString()})(${JSON.stringify({ box: "#v", sel: "#v img.main", cur: "#v img.main", prefix })});<\/script>` +
         // (A double-click on the image opens the detail window at that spot - instead of resetting
         // the zoom, which 0 still does. The window is opened here, where the click was.)
-        (grid ? '<script>document.querySelector("#v img.main").addEventListener("dblclick",function(e){e.stopPropagation();var im=e.currentTarget,r=im.getBoundingClientRect(),' +
+        // (A click on an image's outline opens that one image - after a moment, in case it's a
+        // double-click; not after a drag.)
+        (grid ? '<script>var __ct=null,__md=null,__spot=function(e){var im=document.querySelector("#v img.main"),r=im.getBoundingClientRect(),' +
+          'k=Math.min(r.width/im.naturalWidth,r.height/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;return[(e.clientX-r.left-(r.width-w)/2)/w,(e.clientY-r.top-(r.height-h)/2)/h];};' +
+          'document.querySelector("#v").addEventListener("mousedown",function(e){__md=[e.clientX,e.clientY];});' +
+          'document.querySelector("#v img.main").addEventListener("click",function(e){if(e.detail>1||(__md&&Math.abs(e.clientX-__md[0])+Math.abs(e.clientY-__md[1])>4))return;var p=__spot(e);clearTimeout(__ct);' +
+          '__ct=setTimeout(function(){var op=window.opener;if(!op||!op.__satFrameAt)return;var hit=op.__satFrameAt(p[0],p[1]);if(!hit)return;' +
+          'var d=window.open("","geocalcSatelliteDetail"+Date.now(),"width="+(screen.availWidth||1280)+",height="+(screen.availHeight||800)+",left=0,top=0");if(d)op.__satOpenFrame(hit,d);},280);});<\/script>' +
+          '<script>document.querySelector("#v img.main").addEventListener("dblclick",function(e){clearTimeout(__ct);e.stopPropagation();var im=e.currentTarget,r=im.getBoundingClientRect(),' +
           'k=Math.min(r.width/im.naturalWidth,r.height/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,fx=(e.clientX-r.left-(r.width-w)/2)/w,fy=(e.clientY-r.top-(r.height-h)/2)/h;' +
           'if(fx<0||fx>1||fy<0||fy>1||!window.opener||!window.opener.__satOpenDetailAt)return;' +
           'var d=window.open("","geocalcSatelliteDetail"+Date.now(),"width="+(screen.availWidth||1280)+",height="+(screen.availHeight||800)+",left=0,top=0");' +
@@ -26762,19 +26802,74 @@
     const c = satDetailCtx.get(id);
     if (!c) throw new Error("This window's image is no longer known to the tab – open it again.");
     const box = { bbox, aspect: (bbox[2] - bbox[0]) / (bbox[3] - bbox[1]) };
-    const blob = await satComposeParts(satFrameParts(c.product, c.t, width, box, c.ov), c.product.gibs ? "NASA GIBS" : "EUMETView", {});
+    const parts = c.single ? satSingleParts(c, width, box) : satFrameParts(c.product, c.t, width, box, c.ov);
+    const blob = await satComposeParts(parts, c.product.gibs ? "NASA GIBS" : "EUMETView", {});
     return URL.createObjectURL(blob);
   };
   window.__satDetailRevoke = (u) => { try { URL.revokeObjectURL(u); } catch {} };
+  // One image (an outline clicked): Sentinel-2 the tile's own scene; Sentinel-3 EUMETView's layer of
+  // that satellite at the granule's time (it holds just that pass); VIIRS - NASA serves single
+  // granules only to registered users - GIBS's daily picture inside the granule's outline. The
+  // rest is shaded; the coastlines as in the tab.
+  function satSingleParts(c, width, box) {
+    const f = c.single, overlays = satOverlayLayers(), h = Math.round(width / box.aspect), bb = box.bbox.map((v) => Math.round(v));
+    let base;
+    if (f.kind === "stac") base = { s2: `${SAT_S2_STAC}?collections=sentinel-2-l2a&ids=${encodeURIComponent(f.id)}`, lib: SAT_GEOTIFF_URL, bbox: bb, w: width, h };
+    else if (f.kind === "cmr") base = satFrameParts(c.product, c.t, width, box, {})[0];
+    else base = satGetMap([`copernicus:sentinel3${f.sat === "S3B" ? "b" : "a"}_olci_l1_rgb_fullres`], f.t0 + 60000, width, box) + "&BGCOLOR=0x000000";
+    const parts = [base];
+    if (overlays.length) parts.push(satGetMap(overlays, null, width, box, true));
+    parts.push({ clip: f.lines, bbox: bb, w: width, h });
+    return parts;
+  }
+  // The outline under a spot of the shown image (fractions of its width and height), as last drawn
+  // here - the one whose middle is nearest when several overlap - or null.
+  function satFrameAt(fx, fy) {
+    if (satSource() !== "hires" || !document.getElementById("satFrames").checked || sat.t == null || !window.__satFrames) return null;
+    let box;
+    try { box = satBox(); } catch { return null; }
+    const part = satFramesPart(satProduct(), sat.t, box), list = part && window.__satFrames.get(part.frames);
+    if (!list) return null;
+    const E = box.bbox[0] + fx * (box.bbox[2] - box.bbox[0]), N = box.bbox[3] - fy * (box.bbox[3] - box.bbox[1]);
+    let best = null, bestD = Infinity;
+    for (const it of list) {
+      for (const ln of it.lines) {
+        const poly = ln.map((q) => satLaea(q[1], q[0]));
+        let inside = false, cx = 0, cy = 0;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const [xi, yi] = poly[i], [xj, yj] = poly[j];
+          if ((yi > N) !== (yj > N) && E < ((xj - xi) * (N - yi)) / (yj - yi) + xi) inside = !inside;
+          cx += xi; cy += yi;
+        }
+        if (!inside) continue;
+        const d = Math.hypot(cx / poly.length - E, cy / poly.length - N);
+        if (d < bestD) { bestD = d; best = it; }
+      }
+    }
+    return best;
+  }
+  window.__satFrameAt = satFrameAt;
+  window.__satOpenFrame = (f, win) => satOpenDetail(null, win, f);
   // FOCUS: { fx, fy } - the spot double-clicked, as fractions of the image's width and height: the
   // window opens at full resolution centred there. WIN: a window already opened (by the
   // full-screen window, whose double-click it is - a pop-up must be opened where the click was).
-  async function satOpenDetail(focus, win) {
+  // FRAME: an outline clicked (satFrameAt) - that one image, its own area.
+  async function satOpenDetail(focus, win, frame) {
     if (!sat.shown || sat.t == null) { if (win) win.close(); return; }
     if (satSource() === "metno") { if (win) win.close(); else satOpenFull(); return; } // (MET Norway's images come ready-made)
     let box;
     try { box = satBox(); } catch { if (win) win.close(); return; }
-    const product = satProduct(), caption = document.getElementById("satCaption").textContent;
+    const product = satProduct();
+    let caption = document.getElementById("satCaption").textContent, note = "";
+    if (frame) {
+      // (The image's own box, a little margin round its outline.)
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      frame.lines.forEach((ln) => ln.forEach((q) => { const [E, N] = satLaea(q[1], q[0]); x0 = Math.min(x0, E); x1 = Math.max(x1, E); y0 = Math.min(y0, N); y1 = Math.max(y1, N); }));
+      const mx = (x1 - x0) * 0.04 + 2000, my = (y1 - y0) * 0.04 + 2000;
+      box = { bbox: [x0 - mx, y0 - my, x1 + mx, y1 + my] };
+      caption = `${frame.title} · ${satDayLabel(frame.t0)}`;
+      note = frame.kind === "cmr" ? "NASA GIBS's picture of the day inside this granule's outline (NASA serves single granules only to registered users) · " : "";
+    }
     const w = screen.availWidth || 1280, h = screen.availHeight || 800;
     ++satDetailId;
     win = win || window.open("", "geocalcSatelliteDetail" + satDetailId, `width=${w},height=${h},left=0,top=0`);
@@ -26783,15 +26878,16 @@
     win.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Loading\u2026</title></head><body style="font:14px sans-serif;background:#1b1f24;color:#e8eaed">Loading\u2026</body></html>');
     try {
       const id = satDetailId;
-      const ov = (await satLinePickers()).pick(satLineT(product, sat.t));
-      satDetailCtx.set(id, { product, t: sat.t, ov });
-      const preview = await new Promise((resolve, reject) => {
+      const ov = frame ? {} : (await satLinePickers()).pick(satLineT(product, sat.t));
+      satDetailCtx.set(id, { product, t: sat.t, ov, single: frame || null });
+      // (A single image has no preview: it is drawn as it loads.)
+      const preview = frame ? "" : await new Promise((resolve, reject) => {
         fetch(sat.imgUrl).then((r) => r.blob()).then((b) => { const fr = new FileReader(); fr.onload = () => resolve(fr.result); fr.readAsDataURL(b); }).catch(reject);
       });
       if (win.closed) return;
       const credit = satSource() === "radar" ? "Met Office, CC BY-SA" : satSource() === "hires" ? satCredit(product) : "© EUMETSAT";
       const res = satNativeRes(product);
-      const O = { id, bbox: box.bbox, res, focus: focus || null, prefix: (product.gibs ? "NASA_" : product.radar ? "MetOffice_" : "EUMETSAT_") + product.key, t: sat.t };
+      const O = { id, bbox: box.bbox, res, focus: focus || null, prefix: (product.gibs ? "NASA_" : product.radar ? "MetOffice_" : "EUMETSAT_") + product.key + (frame ? "_single" : ""), t: frame ? frame.t0 : sat.t };
       win.document.open();
       win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeXml(caption)} \u2013 detail</title><style>` +
         "html,body{margin:0;height:100%;background:#1b1f24;color:#e8eaed;font:13px -apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}" +
@@ -26800,9 +26896,9 @@
         ".bar button{font-family:inherit;font-size:10.5px;font-weight:600;padding:2px 8px;border:1px solid #555;border-radius:4px;background:#2a2f36;color:#e8eaed;cursor:pointer;flex:none}" +
         "#st{position:relative;height:calc(100% - 30px);overflow:hidden;cursor:grab;user-select:none;background:#000}#st img{position:absolute;max-width:none;-webkit-user-drag:none;pointer-events:none}#dt{display:none}" +
         `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b><span id="msg"></span><span id="busy"></span>` +
-        `<span class="cr">${escapeXml(credit)} \u00b7 wheel zooms, drag moves, double-click or 0 shows all \u00b7 Esc closes</span>` +
+        `<span class="cr">${escapeXml(note + credit)} \u00b7 wheel zooms, drag moves, double-click or 0 shows all \u00b7 Esc closes</span>` +
         '<button id="save" title="Save the part in view, as loaded">Save view</button><button onclick="window.close()">Close</button></div>' +
-        `<div id="st"><img id="pv" alt="" src="${preview}"><img id="dt" alt=""></div>` +
+        `<div id="st"><img id="pv" alt=""${preview ? ` src="${preview}"` : ' style="display:none"'}><img id="dt" alt=""></div>` +
         `<script>(${satDetailPage.toString()})(${JSON.stringify(O)});<\/script></body></html>`);
       win.document.close();
       win.focus();
@@ -27287,7 +27383,9 @@
     document.getElementById("satImg").addEventListener("click", (e) => {
       if (e.detail > 1) return;
       clearTimeout(satClickTimer);
-      satClickTimer = setTimeout(() => satOpenFull(e), 280);
+      // (On an image's outline: that image; elsewhere full screen.)
+      const im = e.currentTarget, fx = e.offsetX / im.clientWidth, fy = e.offsetY / im.clientHeight;
+      satClickTimer = setTimeout(() => { const hit = satFrameAt(fx, fy); if (hit) satOpenDetail(null, null, hit); else satOpenFull(e); }, 280);
     });
     document.getElementById("satImg").addEventListener("dblclick", (e) => {
       clearTimeout(satClickTimer);
