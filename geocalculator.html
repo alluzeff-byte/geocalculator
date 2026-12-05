@@ -663,7 +663,8 @@
   .synoptic-times .synoptic-none { color: var(--ink-muted); font-size: 0.85rem; align-self: center; }
   .synoptic-nav { display: flex; gap: 8px; margin-top: 14px; }
   .synoptic-nav [hidden] { display: none; }
-  .forecast-mode-row { display: flex; justify-content: flex-end; margin-top: 12px; }
+  .forecast-mode-row { display: flex; justify-content: flex-start; margin-top: 12px; }
+  #forecastSurfaceDomain { display: block; width: 100%; max-width: 100%; box-sizing: border-box; }
   .forecast-mode { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); }
   .forecast-mode select { width: auto; min-width: 120px; text-transform: none; letter-spacing: normal; }
   [data-tab-panel="forecast"] .fc-point[hidden], [data-tab-panel="forecast"] .fc-surface[hidden], [data-tab-panel="forecast"] .readout[hidden] { display: none; }
@@ -2566,7 +2567,7 @@
         <dt>Date &amp; time</dt>
         <dd>Times are UTC, every 3 hours from the start of today to the end of the model's forecast; Previous / Next step 3 hours, across days. Precipitation is the total of the hour before the time shown; wind gust is the hour's highest gust; wind and wave directions are where they come <em>from</em>. Present weather is the model's WMO weather code as text.</dd>
         <dt>Mode</dt>
-        <dd><b>Point</b> (the menu at the bottom right): the forecast for the coordinates, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the coordinates give way to a <b>Domain</b> menu (Northern Europe, the North Sea, West of Shetland or the North Atlantic) and a <b>Parameter</b> menu (the model&rsquo;s parameters: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, currents), and <b>Show surface</b> opens the map in its own window for the date and time picked (the same window as the Weather tab&rsquo;s Surface maps: colours, isolines, wind barbs, wave and current arrows, saved locations; &#9664; / &#9654; or the arrow keys step 3 hours, <b>Now</b> goes back to the current 3-hour slot; the tab&rsquo;s date and time follow it, and changing them, the source, parameter or domain here redraws it). The models are read straight from their producers&rsquo; open data, not from Open-Meteo: <b>ECMWF</b> &ndash; IFS and WAM 0.25&deg; open data, 3-hourly to 6 days ahead and 6-hourly to 15 days (from the newest 00 or 12 UTC run, published about 8 hours after it); <b>NOAA GFS</b> &ndash; GFS 0.25&deg; from NOAA&rsquo;s copy on AWS, hourly to 5 days and 3-hourly to 16 days, waves from NOAA&rsquo;s WW3 0.5&deg; (about 6 days ahead); <b>Met Office</b> &ndash; the UKV 2&nbsp;km model (the British Isles and the seas around; the 03 and 15 UTC runs reach 5 days ahead, the others 2 days or 12 hours), the sea from the AMM15 1.5&nbsp;km shelf-seas model (Copernicus Marine). DWD ICON has no maps (its open data comes on ICON&rsquo;s own triangular grid, from a server the page can&rsquo;t read directly). Precipitation is per hour: where the model&rsquo;s steps are 3 or 6 hours apart, the hourly average over the step.</dd>
+        <dd><b>Point</b> (the menu at the bottom right): the forecast for the coordinates, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the coordinates give way to a <b>Domain</b> menu (Northern Europe, the North Sea, West of Shetland or the North Atlantic) and a <b>Parameter</b> menu (the model&rsquo;s parameters: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, currents), and <b>Show surface</b> opens the map in its own window for the date and time picked (the same window as the Weather tab&rsquo;s Surface maps: colours, isolines, wind barbs, wave and current arrows, saved locations; &#9664; / &#9654; or the arrow keys step 3 hours, <b>Now</b> goes back to the current 3-hour slot; the tab&rsquo;s date and time follow it, and changing them, the source, parameter or domain here redraws it). The models are read straight from their producers&rsquo; open data, not from Open-Meteo: <b>ECMWF</b> &ndash; IFS and WAM 0.25&deg; open data, 3-hourly to 6 days ahead and 6-hourly to 15 days (from the newest 00 or 12 UTC run, published about 8 hours after it); <b>NOAA GFS</b> &ndash; GFS 0.25&deg; from NOAA&rsquo;s copy on AWS, hourly to 5 days and 3-hourly to 16 days, waves from NOAA&rsquo;s WW3 0.5&deg; (about 6 days ahead); <b>Met Office</b> &ndash; the UKV 2&nbsp;km model (the British Isles and the seas around; the 03 and 15 UTC runs reach 5 days ahead, the others 2 days or 12 hours), the sea from the AMM15 1.5&nbsp;km shelf-seas model (Copernicus Marine). <b>DWD ICON</b> &ndash; ICON-EU (about 6.5&nbsp;km; 29.5&ndash;70.5&deg;&nbsp;N, 23.5&deg;&nbsp;W&ndash;62.5&deg;&nbsp;E, 5 days ahead), beyond its area or its 5 days the global ICON (about 13&nbsp;km, 7 days), from DWD&rsquo;s open data through the page&rsquo;s small proxy (DWD sends no CORS headers); hourly to 78&nbsp;h, then 3-hourly; ICON&rsquo;s own triangular grid, each map point taking the nearest cell&rsquo;s value; no visibility, and cloud base (its ceiling) from ICON-EU only; no waves. Precipitation is per hour: where the model&rsquo;s steps are 3 or 6 hours apart, the hourly average over the step.</dd>
         <dt>Series</dt>
         <dd>Opens every parameter's whole forecast (hourly) on one chart, one y-axis per unit; the Period menu in its top-left corner shows the first 1, 2, 3, 5 or 7 days, or the model's whole range (Max). Temperature, pressure, wind speed and wave height are shown at first; tick the others in the legend. Drag across the chart to zoom; export as PNG or CSV.</dd>
       </dl>
@@ -14883,6 +14884,21 @@
   WX_SURF_BLEND.wave_tp = { kind: "blend", parts: [{ kind: "ww3", v: "tp" }, { kind: "arco", ds: "amm15wav", v: "VTPK" }, { kind: "ww3e", v: "Tper" }] };
   WX_SURF_BLEND.wave_tm = { kind: "blend", parts: [{ kind: "ww3", v: "t02" }, { kind: "arco", ds: "amm15wav", v: "VTM02" }] };
   WX_SURF_BLEND.sea_temp = { kind: "blend", parts: [{ kind: "arco", ds: "amm15sst", v: "thetao" }, { kind: "arco", ds: "glophy", v: "thetao" }] };
+  // DWD ICON: ICON-EU, beyond its area (29.5-70.5° N, 23.5° W-62.5° E) or its 120 h the global ICON
+  // (no cloud base there). p: DWD's parameter; v2: the second wind component; acc: accumulated from
+  // the run start; min/max: values beyond are clipped / dropped (CEILING has ~20 km for no cloud).
+  const wxSurfIconSpec = (p, extra = {}, models = ["icon-eu", "icon"]) => ({ kind: "blend", parts: models.map((model) => ({ kind: "icon", model, p, ...extra })) });
+  const WX_SURF_ICON = {
+    temperature: wxSurfIconSpec("T_2M", { offset: -273.15 }),
+    dew_point: wxSurfIconSpec("TD_2M", { offset: -273.15 }),
+    humidity: wxSurfIconSpec("RELHUM_2M", { max: 100.5 }),
+    mslp: wxSurfIconSpec("PMSL", { scale: 0.01 }),
+    precip: wxSurfIconSpec("TOT_PREC", { acc: true }),
+    snow: wxSurfIconSpec("H_SNOW", { scale: 100 }),
+    wind_speed: wxSurfIconSpec("U_10M", { v2: "V_10M" }),
+    wind_gust: wxSurfIconSpec("VMAX_10M"),
+    cloud_base: wxSurfIconSpec("CEILING", { min: 0, max: 15000 }, ["icon-eu"]),
+  };
   const WX_SURF_ATM_ALL = ["temperature", "dew_point", "humidity", "mslp", "precip", "snow", "wind_speed", "wind_gust", "visibility", "cloud_base"];
   // Per model source: its parameters (in the readout's order) and where each comes from - the same
   // models as the source's point readout. latest: how its newest hour is found ("now" - the current
@@ -14895,6 +14911,7 @@
       ...WX_SURF_UKV,
       wave_hs: { kind: "arco", ds: "amm15wav", v: "VHM0", dirV: "VMDR" }, wave_tp: { kind: "arco", ds: "amm15wav", v: "VTPK" }, wave_tm: { kind: "arco", ds: "amm15wav", v: "VTM02" },
       sea_temp: { kind: "arco", ds: "amm15sst", v: "thetao" }, current_speed: { kind: "arco", ds: "amm15cur", v: "uo", v2: "vo" } } },
+    iconfc: { latest: { kind: "now" }, credit: "DWD ICON-EU 6.5 km, global ICON 13 km beyond its area or 5 days (DWD open data)", params: WX_SURF_ICON },
     gfs: { latest: { kind: "now" }, credit: "NOAA GFS 0.25° (NOAA Open Data on AWS) + WW3 0.5° waves (PacIOOS ERDDAP)", params: WX_SURF_GFS },
     metnolatest: { latest: { kind: "now" }, credit: "MET Norway MEPS 2.5 km (thredds.met.no) + WW3 4 km waves", params: {
       ...WX_SURF_MEPS,
@@ -15125,6 +15142,8 @@
     while (p + 5 <= u8.length && !(u8[p] === 55 && u8[p + 1] === 55 && u8[p + 2] === 55 && u8[p + 3] === 55)) {
       const L = dv.getUint32(p), sec = u8[p + 4];
       if (sec === 3) {
+        // (101: an unstructured grid, as ICON's own - only the values; their cells' coordinates come in files of their own.)
+        if (dv.getUint16(p + 12) === 101) { g = { ni: dv.getUint32(p + 6), nj: 1, unstructured: true }; p += L; continue; }
         if (dv.getUint16(p + 12) !== 0) throw new Error("GRIB2 grid type not supported.");
         g = { ni: dv.getUint32(p + 30), nj: dv.getUint32(p + 34), la1: sm32(p + 46) / 1e6, lo1: sm32(p + 50) / 1e6, di: dv.getUint32(p + 63) / 1e6, dj: dv.getUint32(p + 67) / 1e6, scan: u8[p + 71] };
       } else if (sec === 5) s5 = p;
@@ -15494,6 +15513,121 @@
     }
     return { nx, ny, lat, lon, val, dir, time: ms, toCR: (la, lo) => { const q = toIdx(la, lo); return [(q[0] - box.i0) / box.st, (q[1] - box.j0) / box.st]; } };
   }
+  // DWD's ICON (open data, through the page's proxy - DWD sends no CORS headers): ICON-EU 6.5 km
+  // (runs at 00/06/12/18 UTC to 120 h, the others to 51 h) and the global ICON 13 km (00/12 UTC to
+  // 180 h, 06/18 to 120 h); hourly steps to 78 h, then 3-hourly. A file per parameter, run and
+  // step, GRIB2 (CCSDS) on ICON's own triangular grid - the cells' coordinates from its CLAT and
+  // CLON files; the map's nodes take the nearest cell's value (none beyond 1.5 cells: outside the
+  // model's area). Nodes as wxSurfBlend's, so its grid samples them one to one.
+  const ICON_PROXY = "https://frost-proxy.alluzeff.workers.dev/icon";
+  const WX_SURF_ICON_MODELS = {
+    "icon-eu": { cell: 0.06, len: (h) => (h % 6 === 0 ? 120 : 51) },
+    icon: { cell: 0.12, len: (h) => (h % 12 === 0 ? 180 : 120) },
+  };
+  const wxSurfIconRunCache = new Map(), wxSurfIconCoordCache = new Map(), wxSurfIconMapCache = new Map();
+  function wxSurfIconRuns(model) {
+    const hit = wxSurfIconRunCache.get(model);
+    if (hit && Date.now() - hit.at < 10 * 60e3) return hit.p;
+    const e = { at: Date.now() };
+    e.p = fetchWithTimeout(`${ICON_PROXY}/${model}/T_2M/runs`, 30000).then((res) => {
+      if (!res.ok) throw new Error(`DWD's open data didn't answer (HTTP ${res.status}).`);
+      return res.text();
+    }).then((t) => [...new Set([...t.matchAll(/(\d{4}-\d{2}-\d{2}T\d{2})%3A00\//g)].map((m) => Date.parse(m[1] + ":00Z")))].sort((a, b) => b - a));
+    e.p.catch(() => wxSurfIconRunCache.delete(model));
+    wxSurfIconRunCache.set(model, e);
+    return e.p;
+  }
+  const wxSurfIconRunIso = (run) => new Date(run).toISOString().slice(0, 13);
+  async function wxSurfIconField(model, param, run, step) {
+    const res = await fetchWithTimeout(`${ICON_PROXY}/${model}/${param}/${wxSurfIconRunIso(run)}/PT${String(step).padStart(3, "0")}H00M`, 90000);
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`DWD's open data didn't answer (HTTP ${res.status}).`);
+    return grib2Decode(await res.arrayBuffer()).val;
+  }
+  // The cells' coordinates (the same grid every run), once per page load.
+  function wxSurfIconCoords(model, run) {
+    if (!wxSurfIconCoordCache.has(model)) {
+      const p = Promise.all(["CLAT", "CLON"].map((v) => wxSurfIconField(model, v, run, 0))).then(([la, lo]) => {
+        if (!la || !lo || la.length !== lo.length) throw new Error("DWD's ICON grid coordinates are missing.");
+        return { lat: la, lon: lo };
+      });
+      p.catch(() => wxSurfIconCoordCache.delete(model));
+      wxSurfIconCoordCache.set(model, p);
+    }
+    return wxSurfIconCoordCache.get(model);
+  }
+  // The domain's nodes (as wxSurfBlend lays them out) and the nearest cell of each (-1: none).
+  function wxSurfIconMap(model, co, bb, f) {
+    const key = [model, bb.s, bb.n, bb.w, bb.e, f].join("|");
+    if (wxSurfIconMapCache.has(key)) return wxSurfIconMapCache.get(key);
+    const M = WX_SURF_ICON_MODELS[model], midLat = ((bb.s + bb.n) / 2) * Math.PI / 180, kx = Math.cos(midLat);
+    const n = f * WX_SURF_GRID_NODES, d = Math.max(bb.n - bb.s, (bb.e - bb.w) * kx) / (n - 1), dlat = d, dlon = d / kx;
+    const s0 = bb.s - 2 * dlat, w0 = bb.w - 2 * dlon, ny = Math.ceil((bb.n - bb.s) / dlat) + 5, nx = Math.ceil((bb.e - bb.w) / dlon) + 5;
+    // Cells into buckets at least the search radius wide, so the 3 x 3 around a node hold all candidates.
+    const maxD = 1.5 * M.cell, B = Math.max(dlat, maxD), Bx = B / Math.cos(Math.min(85, Math.max(Math.abs(bb.s), Math.abs(bb.n))) * Math.PI / 180);
+    const bs = s0 - B, bw = w0 - Bx, nbr = Math.ceil((ny * dlat + 2 * B) / B) + 1, nbc = Math.ceil((nx * dlon + 2 * Bx) / Bx) + 1;
+    const head = new Int32Array(nbr * nbc).fill(-1), next = new Int32Array(co.lat.length);
+    for (let i = 0; i < co.lat.length; i++) {
+      const br = Math.floor((co.lat[i] - bs) / B), bc = Math.floor((co.lon[i] - bw) / Bx);
+      if (br < 0 || bc < 0 || br >= nbr || bc >= nbc) continue;
+      const q = br * nbc + bc;
+      next[i] = head[q]; head[q] = i;
+    }
+    const idx = new Int32Array(nx * ny).fill(-1), lat = new Float64Array(nx * ny), lon = new Float64Array(nx * ny);
+    for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) {
+      const o = r * nx + c, la = s0 + r * dlat, lo = w0 + c * dlon, k = Math.cos(la * Math.PI / 180);
+      lat[o] = la; lon[o] = lo;
+      const br = Math.floor((la - bs) / B), bc = Math.floor((lo - bw) / Bx);
+      let best = -1, bd = maxD * maxD;
+      for (let rr = br - 1; rr <= br + 1; rr++) for (let cc = bc - 1; cc <= bc + 1; cc++) {
+        if (rr < 0 || cc < 0 || rr >= nbr || cc >= nbc) continue;
+        for (let i = head[rr * nbc + cc]; i >= 0; i = next[i]) {
+          const dy = co.lat[i] - la, dx = (co.lon[i] - lo) * k, d2 = dy * dy + dx * dx;
+          if (d2 < bd) { bd = d2; best = i; }
+        }
+      }
+      idx[o] = best;
+    }
+    const m = { nx, ny, lat, lon, idx, s0, w0, dlat, dlon };
+    if (wxSurfIconMapCache.size > 12) wxSurfIconMapCache.delete(wxSurfIconMapCache.keys().next().value);
+    wxSurfIconMapCache.set(key, m);
+    return m;
+  }
+  async function wxSurfIcon(spec, ms, bb, f = 1) {
+    const M = WX_SURF_ICON_MODELS[spec.model], H = 3600e3, minLead = spec.acc ? 1 : 0;
+    const runs = await wxSurfIconRuns(spec.model);
+    let run = null, step = 0, raw = null;
+    for (let k = 0, tries = 0; k < runs.length && tries < 4 && !raw; k++) {
+      const r = runs[k];
+      if (r > Math.min(ms - minLead * H, Date.now())) continue;
+      step = Math.round((ms - r) / H);
+      if (step > M.len(new Date(r).getUTCHours()) || (step > 78 && step % 3)) continue;
+      tries++;
+      raw = await wxSurfIconField(spec.model, spec.p, r, step);
+      if (raw) run = r;
+    }
+    if (!raw) throw new Error(ms - Date.now() > 75 * H && Math.round(ms / H) % 3 ? "ICON has this far ahead only every 3 hours." : "No ICON run covers this time (DWD keeps about a day of runs).");
+    // (Accumulations: the amount since the step before - 3 hours back beyond 78 h - per hour.)
+    const gap = step > 78 ? 3 : 1;
+    const [two, prev, co] = await Promise.all([spec.v2 ? wxSurfIconField(spec.model, spec.v2, run, step) : null,
+      spec.acc && step > gap ? wxSurfIconField(spec.model, spec.p, run, step - gap) : null, wxSurfIconCoords(spec.model, run)]);
+    if ((spec.v2 && !two) || (spec.acc && step > gap && !prev)) throw new Error("ICON: a field of this step is missing.");
+    const m = wxSurfIconMap(spec.model, co, bb, f), N = m.nx * m.ny, val = new Float32Array(N).fill(NaN), dir = spec.v2 ? new Float32Array(N).fill(NaN) : null;
+    for (let o = 0; o < N; o++) {
+      const i = m.idx[o];
+      if (i < 0) continue;
+      let x = raw[i];
+      if (spec.acc) x = Math.max(0, x - (prev ? prev[i] : 0)) / gap;
+      else if (two) { const v = two[i]; dir[o] = (Math.atan2(-x, -v) * 180 / Math.PI + 360) % 360; x = Math.hypot(x, v); }
+      x = x * (spec.scale || 1) + (spec.offset || 0);
+      if (spec.min !== undefined && x < spec.min) x = spec.min;
+      val[o] = Number.isFinite(x) && !(spec.max && x > spec.max) ? x : NaN;
+    }
+    return { nx: m.nx, ny: m.ny, lat: m.lat, lon: m.lon, val, dir, time: ms,
+      toCR: (la, lo) => [(lo - m.w0) / m.dlon, (la - m.s0) / m.dlat],
+      // (A node beyond the model's area isn't this model's: the blend takes the next one there.)
+      inArea: (la, lo) => { const c = Math.round((lo - m.w0) / m.dlon), r = Math.round((la - m.s0) / m.dlat); return r >= 0 && c >= 0 && r < m.ny && c < m.nx && m.idx[r * m.nx + c] >= 0; } };
+  }
   // ERA5 on Google Cloud (ARCO ERA5, kept up to about a week ago, ERA5T for the newest months):
   // chunk i of a variable is hour i since 1900-01-01, the whole 0.25° globe (721 x 1440).
   // (Google sends no CORS headers for it, so it comes through the Worker - see WEATHER_PROXY_URL.)
@@ -15527,7 +15661,7 @@
   // a regular lat/lon grid over the domain (cells about square on the ground), each node from the
   // first part whose grid covers it - bilinear from that grid's corners with a value (directions as
   // unit vectors), or no value (e.g. land in a sea model) without falling through to a coarser one.
-  const WX_SURF_READ = { ww3: wxSurfWw3, ww3e: (sp, ms, bb) => wxSurfWw3Erddap(sp, ms, bb), arco: wxSurfArco, gfs: wxSurfGfs, meps: wxSurfMeps, ukv: wxSurfUkv };
+  const WX_SURF_READ = { icon: wxSurfIcon, ww3: wxSurfWw3, ww3e: (sp, ms, bb) => wxSurfWw3Erddap(sp, ms, bb), arco: wxSurfArco, gfs: wxSurfGfs, meps: wxSurfMeps, ukv: wxSurfUkv };
   async function wxSurfBlend(spec, ms, bb, f = 1) {
     const gs = await Promise.all(spec.parts.map((sp) => WX_SURF_READ[sp.kind](sp, ms, bb, f).catch(() => null)));
     if (!gs.some(Boolean)) throw new Error("None of the models has this hour for this area yet.");
@@ -15544,6 +15678,7 @@
         if (!g || !g.toCR) continue;
         const [x, y] = g.toCR(la, lo);
         if (!(x >= 0 && y >= 0 && x <= g.nx - 1 && y <= g.ny - 1)) continue;
+        if (g.inArea && !g.inArea(la, lo)) continue;
         const i = Math.min(Math.floor(x), g.nx - 2), j = Math.min(Math.floor(y), g.ny - 2), fx = x - i, fy = y - j;
         let sw = 0, sv = 0, su = 0, sd = 0;
         [[i, j, (1 - fx) * (1 - fy)], [i + 1, j, fx * (1 - fy)], [i, j + 1, (1 - fx) * fy], [i + 1, j + 1, fx * fy]].forEach(([ii, jj, w]) => {
@@ -24120,6 +24255,7 @@
   const FC_SURFACE = {
     ecmwf: { src: "ecmwfan", hours: 348, label: "ECMWF IFS + WAM 0.25°" },
     gfs: { src: "gfs", hours: 378, label: "NOAA GFS 0.25° + WW3 waves" },
+    icon: { src: "iconfc", hours: 168, label: "DWD ICON-EU + ICON" },
     ukmo: { src: "ukmolatest", hours: 114, label: "Met Office UKV 2 km + AMM15 sea" },
   };
   let fcSurfT = null; // the hour shown (ms)
@@ -24213,8 +24349,7 @@
     if (fcSurfWin && !fcSurfWin.closed && fcSurfWin.__wxSurfaceRefresh) fcSurfWin.__wxSurfaceRefresh();
   }
   // Mode: Point - the forecast for the coordinates; Surface - the coordinates give way to the
-  // Domain and Parameter menus, the readout goes, and the button opens the map. (ICON has no maps:
-  // its open data comes on its own triangular grid, without CORS.)
+  // Domain and Parameter menus, the readout goes, and the button opens the map.
   function syncForecastMode() {
     const surface = forecastSurfaceMode(), panel = document.querySelector('[data-tab-panel="forecast"]');
     panel.querySelectorAll(".fc-point").forEach((el) => { el.hidden = surface; });

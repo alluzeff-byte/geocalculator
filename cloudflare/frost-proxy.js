@@ -56,6 +56,10 @@
 //   full_37-1h-0p25deg-chunk-1.zarr-v3) - ECMWF's ERA5 reanalysis, no key, no CORS headers (the
 //   Weather tab's Surface maps). Paths /era5/.zattrs (its newest hour), /era5/<latitude|
 //   longitude>/0 and /era5/<variable>/<hour since 1900>.0.0 (one hour of the globe, Blosc LZ4).
+// - DWD's ICON open data (https://opendata.dwd.de/weather/nwp/v1/m/<icon-eu|icon>/p/...) - no key,
+//   no CORS headers (the Forecast tab's Surface maps). Paths /icon/<model>/<PARAM>/runs (the list
+//   of its runs) and /icon/<model>/<PARAM>/<YYYY-MM-DDTHH>/<PTnnnH00M> (one field, GRIB2 on ICON's
+//   own triangular grid; CLAT/CLON give the cells' coordinates).
 //
 // The keys are added here, server-side, so they never appear in the page source. Only GET
 // requests for those read-only paths are forwarded - it can't be used as a general proxy.
@@ -94,6 +98,8 @@ const MO_CHART_PATH = /^\/mo\/surface-pressure\/((?:colour|bw)\/\d{4}-\d{2}-\d{2
 const NMLA_DOWNLOAD_PATH = /^\/nmla\/download\/(IO_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 const ERA5 = "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/";
 const ERA5_PATH = /^\/era5\/(\.zattrs|(?:latitude|longitude)\/0|[a-z0-9_]{2,90}\/\d{1,7}\.0\.0)$/;
+const ICON = "https://opendata.dwd.de/weather/nwp/v1/m/";
+const ICON_PATH = /^\/icon\/(icon-eu|icon)\/([A-Z0-9_]{1,12})\/(?:runs|(\d{4}-\d{2}-\d{2}T\d{2})\/(PT\d{3}H00M))$/;
 const NDBC_PATH = /^\/ndbc\/(realtime2\/[A-Z0-9]{4,7}\.txt|stdmet\/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\/[a-z0-9]{4,7}(\d{5,6})?\.txt(\.gz)?|historical\/stdmet\/[a-z0-9]{4,7}h\d{4}\.txt\.gz)$/;
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -160,6 +166,13 @@ function route(url, env) {
   }
   const era5 = ERA5_PATH.exec(url.pathname);
   if (era5) return { upstream: ERA5 + era5[1], auth: {}, maxAge: era5[1] === ".zattrs" ? 1800 : 86400 };
+  const icon = ICON_PATH.exec(url.pathname);
+  if (icon) {
+    const [, model, param, run, step] = icon;
+    return run
+      ? { upstream: `${ICON}${model}/p/${param}/r/${run}%3A00/s/${step}.grib2`, auth: {}, maxAge: 86400 }
+      : { upstream: `${ICON}${model}/p/${param}/r/`, auth: {}, maxAge: 300 };
+  }
   const ndbc = NDBC_PATH.exec(url.pathname);
   if (ndbc) return { upstream: `${NDBC}data/${ndbc[1]}`, auth: {} };
   if (url.pathname === "/ndbc/station_page") {
