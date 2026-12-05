@@ -2829,6 +2829,8 @@
           <select class="field-input dd-input" id="weatherSurfaceDomain">
             <option value="neu" selected>Northern Europe (50N,12W - 70N,30E)</option>
             <option value="nsea">North Sea (51N,5W - 62N,10E)</option>
+            <option value="wos">West of Shetland (59N,6W - 63N,0)</option>
+            <option value="natl">North Atlantic (40N,50W - 80N,50E)</option>
           </select>
         </div>
       </div>
@@ -2911,7 +2913,7 @@
         <dt>Data</dt>
         <dd><b>Measurements</b>: observations from weather stations, buoys and platforms (the sources below). <b>Models</b>: model data for a point instead of a station (ERA5 and NORA3 reanalyses and the ECMWF IFS historical analysis, days to weeks behind; the latest analyses of Open-Meteo, MET Norway, the Met Office, NOAA GFS and Copernicus Marine, up to the current hour) &ndash; the Location menu then lists your saved locations (Location_Geo.xlsx) and the station you last viewed under Measurements, so a station&rsquo;s observations can be compared with the model at the same place.</dd>
         <dt>Mode (Models)</dt>
-        <dd><b>Point</b>: the model at one location, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the Location menu becomes a <b>Parameter</b> menu (the parameters this model has: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, current speed), and the Series button becomes <b>Surface</b>, which opens the map in its own window (changing the model or parameter here redraws it). The map shows the model&rsquo;s values at one hour (at first its newest; &#9664; / &#9654; or the arrow keys step an hour, three for Copernicus Marine&rsquo;s waves; <b>Latest</b> goes back to the newest) as colours with a scale in the corner, isolines with their values, and for wind, waves and currents arrows showing where they go. Pointing at the map gives the value there; <b>Lat/lon grid</b> in the window&rsquo;s bar shows or hides latitude and longitude lines (spaced to suit the zoom, labelled along the top and right edges); A left click shows the value at that point in a small box (with the direction for wind, waves and currents), kept up to date as the hour changes. <b>Resolution</b>: Normal, or Fine &ndash; three times as many Open-Meteo points (about 1.7 times closer; three requests, and because of its 600-points-a-minute limit the second and third come a minute apart, so a new day takes up to about two minutes the first time and uses about 1350 of its 5000 points an hour) and twice as many nodes a side from the model grids (NORA3, WW3, Copernicus Marine). <b>Grid</b> shows, as blue dots, all the grid nodes the colours and isolines are interpolated from &ndash; also those just outside the domain its edges are drawn from (rings: nodes where the model has no value, e.g. land for the sea parameters, which are not used; for Open-Meteo, the points asked for, each with the value of the model cell nearest to it). The <b>Domain</b> menu (below Parameter) sets the area read and drawn: Northern Europe (50&ndash;70&deg;&nbsp;N, 12&deg;&nbsp;W&ndash;30&deg;&nbsp;E) or the North Sea (51&ndash;62&deg;&nbsp;N, 5&deg;&nbsp;W&ndash;10&deg;&nbsp;E); the map opens fitted to it and can be zoomed and moved, but the data stay the domain&rsquo;s.
+        <dd><b>Point</b>: the model at one location, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the Location menu becomes a <b>Parameter</b> menu (the parameters this model has: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, current speed), and the Series button becomes <b>Surface</b>, which opens the map in its own window (changing the model or parameter here redraws it). The map shows the model&rsquo;s values at one hour (at first its newest; &#9664; / &#9654; or the arrow keys step an hour, three for Copernicus Marine&rsquo;s waves; <b>Latest</b> goes back to the newest) as colours with a scale in the corner, isolines with their values, and wind barbs or arrows for the direction (see below). Pointing at the map gives the value there; <b>Lat/lon grid</b> in the window&rsquo;s bar shows or hides latitude and longitude lines (spaced to suit the zoom, labelled along the top and right edges); Wind speed is drawn with traditional <b>wind barbs</b> (the staff points to where the wind comes from; a pennant is 50&nbsp;knots, a full feather 10, a half feather 5, a circle calm), which the <b>Wind barbs</b> checkbox in the bar shows or hides; waves and currents have arrows towards where they go. A left click shows the value at that point in a small box (with the direction for wind, waves and currents), kept up to date as the hour changes. <b>Resolution</b>: Normal, or Fine &ndash; three times as many Open-Meteo points (about 1.7 times closer; three requests, and because of its 600-points-a-minute limit the second and third come a minute apart, so a new day takes up to about two minutes the first time and uses about 1350 of its 5000 points an hour) and twice as many nodes a side from the model grids (NORA3, WW3, Copernicus Marine). <b>Grid</b> shows, as blue dots, all the grid nodes the colours and isolines are interpolated from &ndash; also those just outside the domain its edges are drawn from (rings: nodes where the model has no value, e.g. land for the sea parameters, which are not used; for Open-Meteo, the points asked for, each with the value of the model cell nearest to it). The <b>Domain</b> menu (below Parameter) sets the area read and drawn: Northern Europe (50&ndash;70&deg;&nbsp;N, 12&deg;&nbsp;W&ndash;30&deg;&nbsp;E) or the North Sea (51&ndash;62&deg;&nbsp;N, 5&deg;&nbsp;W&ndash;10&deg;&nbsp;E) West of Shetland (59&ndash;63&deg;&nbsp;N, 6&deg;&nbsp;W&ndash;0&deg;) or the North Atlantic (40&ndash;80&deg;&nbsp;N, 50&deg;&nbsp;W&ndash;50&deg;&nbsp;E &ndash; from Open-Meteo only about 3&deg; between points; zoom adds no detail, Fine helps); the map opens fitted to it and can be zoomed and moved, but the data stay the domain&rsquo;s.
           Where the model has no value nothing is drawn: sea parameters stop at the coast and are never interpolated across land (nor are regional models beyond their area); a grid cell is only coloured from corners that have values. Where the data come from: the regional models are read on their own grids (NORA3 and MET Norway&rsquo;s WW3 4&nbsp;km from MET Norway&rsquo;s THREDDS server, the Met Office AMM15 and Copernicus Marine&rsquo;s global model from Copernicus Marine), thinned to about 200&ndash;400 points a side; everything else from Open-Meteo at about 450 points spread over the domain (Open-Meteo counts each point as one call of its free allowance &ndash; 600 a minute, 5000 an hour &ndash; so this is coarse, about 1.2&deg; over Northern Europe and 0.5&deg; over the North Sea, and near the coast the sea values stop short of it; one request brings a whole day, so stepping through its hours costs nothing more; if the allowance runs out the window says so and tries again after the wait). Coastlines and borders: Natural Earth; base map: Esri.</dd>
         <dt>Latest analysis (Open-Meteo)</dt>
         <dd>The newest model state for the point, up to the current hour: Open-Meteo&rsquo;s forecast API (no key; CC BY 4.0) with its &ldquo;best match&rdquo; &ndash; for each place the most detailed of the national and global models that cover it (e.g. DWD ICON-D2, M&eacute;t&eacute;o-France AROME, Met Office UKV, MET Norway MEPS, ECMWF IFS, NOAA GFS), each hour taken from the latest run, i.e. its analysis or first forecast hours. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, snow depth and the weather code &ndash; and at sea, from Open-Meteo&rsquo;s marine API (its best wave model: e.g. ECMWF WAM, M&eacute;t&eacute;o-France MFWAM, DWD EWAM), significant wave height, peak and mean period, direction and sea surface temperature. Open-Meteo doesn&rsquo;t say which model it picked, so Geocalculator finds out by comparing the best-match values with each model&rsquo;s own (2&nbsp;m temperature for the weather, Hs for the waves, SST for the sea temperature) and names it under the readout and on each chart; &ldquo;a blend, closest &hellip;&rdquo; means no single model matched exactly. Other parameters (e.g. visibility) can come from another model where the named one lacks them. The readout loads the last 10 days; chart periods reach back up to 90 days. Model values for the nearest grid cell, not measurements.</dd>
@@ -14881,6 +14883,7 @@
   // the window retries itself.
   const wxSurfOmDays = new Map(); // key -> promise of { nx, ny, lat, lon, times: Map(ms -> index), list }
   const wxSurfSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const WX_SURF_OM_CELL = { era5_ocean: 0.5 }; // marine grid cells (degrees) where not 0.25
   function wxSurfOmDay(spec, day, bb, parts) {
     const key = [spec.host, spec.model, spec.v, day, bb.s, bb.n, bb.w, bb.e, parts].join("|");
     if (!wxSurfOmDays.has(key)) {
@@ -14907,6 +14910,7 @@
             // spread onto land; "nearest" leaves land points empty.)
             cell_selection: "nearest" });
           if (spec.model) q.set("models", spec.model);
+          let snapped = false;
           for (;;) {
             if (np > 1 && wxSurfProgress) wxSurfProgress(`Loading part ${part + 1} of ${np}…`);
             const res = await fetchWithTimeout(`https://${spec.host}`, 90000, { method: "POST", body: q });
@@ -14919,12 +14923,23 @@
               }
               throw Object.assign(new Error(`Open-Meteo's free allowance (600 points a minute, 5000 an hour) is used up for now - trying again in about ${wait} s…`), { retryAfter: wait });
             }
+            // ERA5's wave model refuses the whole request when any point is on land ("nearest"); asked
+            // again with "sea", its land points come back moved to a sea cell - those (an answer from
+            // another cell than the point's own) are dropped, so nothing reaches onto land.
+            if (body && body.error && /No data is available/i.test(body.reason || "") && spec.host === WX_SURF_MARINE && !snapped) {
+              snapped = true; q.set("cell_selection", "sea");
+              continue;
+            }
             if (!res.ok || !body || body.error) throw new Error(`Open-Meteo: ${(body && body.reason) || `HTTP ${res.status}`}`);
-            (Array.isArray(body) ? body : [body]).forEach((r) => list.push(r));
+            const half = (WX_SURF_OM_CELL[spec.model] || 0.25) / 2 + 0.01;
+            (Array.isArray(body) ? body : [body]).forEach((r, k) => {
+              if (snapped && r && (Math.abs(r.latitude - lat[a + k]) > half || Math.abs(r.longitude - lon[a + k]) > half)) r = null;
+              list.push(r);
+            });
             break;
           }
         }
-        const t = (list[0] && list[0].hourly && list[0].hourly.time) || [];
+        const first = list.find((r) => r && r.hourly), t = (first && first.hourly.time) || [];
         return { nx, ny, lat, lon, list, times: new Map(t.map((x, k) => [Date.parse(x + ":00Z"), k])) };
       })();
       wxSurfOmDays.set(key, p);
@@ -15099,6 +15114,8 @@
   const WX_SURFACE_DOMAINS = {
     neu: { label: "Northern Europe", s: 50, n: 70, w: -12, e: 30 },
     nsea: { label: "North Sea", s: 51, n: 62, w: -5, e: 10 },
+    wos: { label: "West of Shetland", s: 59, n: 63, w: -6, e: 0 },
+    natl: { label: "North Atlantic", s: 40, n: 80, w: -50, e: 50 },
   };
   function wxSurfaceSelection() {
     const sourceKey = document.getElementById("weatherSource").value, paramKey = document.getElementById("weatherSurfaceParam").value;
@@ -15118,9 +15135,11 @@
   function openWeatherSurface() {
     if (!wxSurfaceSelection()) { showWeatherError("Pick a parameter first."); return; }
     if (wxSurfaceWin && !wxSurfaceWin.closed && wxSurfaceWin.__wxSurfaceRefresh) { wxSurfaceWin.__wxSurfaceRefresh(); wxSurfaceWin.focus(); return; }
-    const w = Math.min(1400, (screen.availWidth || 1400) - 40), h = Math.min(900, (screen.availHeight || 900) - 60);
-    const win = window.open("", "geocalcWxSurface", `width=${w},height=${h},left=${Math.max(0, Math.round(((screen.availWidth || w) - w) / 2))},top=${Math.max(0, Math.round(((screen.availHeight || h) - h) / 2))}`);
+    // (Opens filling the screen - a page can't maximise a window, so it's sized to the screen's work area.)
+    const w = screen.availWidth || 1400, h = screen.availHeight || 900, l = screen.availLeft || 0, t = screen.availTop || 0;
+    const win = window.open("", "geocalcWxSurface", `width=${w},height=${h},left=${l},top=${t}`);
     if (!win) { showWeatherError("The Surface window was blocked. Please allow pop-ups and try again."); return; }
+    try { win.moveTo(l, t); win.resizeTo(w, h); } catch {}
     wxSurfaceWin = win;
     win.document.open();
     win.document.write(wxSurfacePageHtml());
@@ -15239,7 +15258,7 @@
     map.getPane("fill").appendChild(cFill); map.getPane("lines").appendChild(cLines);
 
     var sel = null, tMs = null, latestMs = null, grid = null, R = null, scale = null, vbuf = null, seq = 0, retryTimer = null;
-    function msg(t, err) { var m = $("msg"); m.textContent = t || ""; m.className = err ? "err" : ""; }
+    function msg(t, err) { var m = $("msg"); m.textContent = t || ""; m.className = err ? "err" : ""; placeMap(); }
     function timeLabel() {
       $("tlab").textContent = tMs === null ? "—" : new Date(tMs).toISOString().slice(0, 16).replace("T", " ") + " UTC";
       $("next").disabled = tMs === null || latestMs === null || tMs >= latestMs;
@@ -15252,10 +15271,12 @@
       var sourceChanged = !sel || sel.sourceKey !== s.sourceKey, domainChanged = !sel || sel.domainKey !== s.domainKey;
       sel = s;
       // The map fits the domain (it can still be zoomed and moved; the data stay the domain's).
-      if (domainChanged) { R = null; vbuf = null; map.fitBounds([[sel.bb.s, sel.bb.w], [sel.bb.n, sel.bb.e]], { padding: [8, 8] }); }
+      if (domainChanged) { R = null; vbuf = null; userMoved = false; fitDomain(); }
       document.title = sel.param.label + " · " + sel.source + " · " + sel.domain;
       $("ttl").textContent = sel.param.label + " (" + sel.param.unit + ") · " + sel.source + " · " + sel.domain;
       $("credit").textContent = sel.credit;
+      $("barbslbl").hidden = sel.paramKey !== "wind_speed";
+      placeMap();
       msg("Finding the newest hour…");
       try { latestMs = await api.latest(sel); } catch (e) { msg(e.message || String(e), true); return; }
       if (sourceChanged || tMs === null || tMs > latestMs) tMs = latestMs;
@@ -15381,7 +15402,9 @@
       var q0 = map.latLngToContainerPoint([sel.bb.n, sel.bb.w]), q1 = map.latLngToContainerPoint([sel.bb.s, sel.bb.e]);
       var rx0 = Math.max(0, Math.floor(q0.x * dpr)), ry0 = Math.max(0, Math.floor(q0.y * dpr)), rx1 = Math.min(W - 1, Math.ceil(q1.x * dpr)), ry1 = Math.min(H - 1, Math.ceil(q1.y * dpr));
       vbuf = new Float32Array(W * H).fill(NaN);
-      var AS = Math.round(52 * dpr), arrows = [];
+      // (Wind barbs need more room than arrows.)
+      var isWind = sel.paramKey === "wind_speed", AS = Math.round((isWind ? 62 : 52) * dpr), arrows = [];
+      if (isWind && !$("barbs").checked) AS = 1e9;
       var V = R.val;
       function tri(i0, i1, i2) {
         var x0 = PX[i0], y0 = PY[i0], x1 = PX[i1], y1 = PY[i1], x2 = PX[i2], y2 = PY[i2];
@@ -15414,7 +15437,7 @@
             var A = ((y1 - y2) * (X - x2) + (x2 - x1) * (Y - y2)) / den, B = ((y2 - y0) * (X - x2) + (x0 - x2) * (Y - y2)) / den, Cc = 1 - A - B;
             if (A < 0 || B < 0 || Cc < 0) continue;
             var u = A * R.du[i0] + B * R.du[i1] + Cc * R.du[i2], w = A * R.dv[i0] + B * R.dv[i1] + Cc * R.dv[i2];
-            if (u === u && w === w) arrows.push([X, Y, u, w]);
+            if (u === u && w === w) arrows.push([X, Y, u, w, A * v0 + B * v1 + Cc * v2]);
           }
         }
       }
@@ -15508,6 +15531,38 @@
         lc.fillStyle = "#111"; lc.fillText(o[3], 0, 0);
         lc.restore();
       });
+      // Wind: traditional barbs - the staff points to where the wind comes from, with feathers at its
+      // outer end on the clockwise side (northern hemisphere): a pennant 50 kn, a full feather 10, a
+      // half 5; a circle for calm (under 2.5 kn).
+      if (isWind) {
+        arrows.forEach(function (o) {
+          var kn = o[4] * 1.943844, X = o[0], Y = o[1];
+          var ang = Math.atan2(o[2], o[3]), dx = Math.sin(ang), dy = -Math.cos(ang), px = -dy, py = dx;
+          var Ls = 24 * dpr, fl = 10 * dpr, gap = 4.2 * dpr, path = new Path2D(), tri = new Path2D();
+          if (kn < 2.5) {
+            path.arc(X, Y, 4 * dpr, 0, 2 * Math.PI);
+          } else {
+            var ex = X + dx * Ls, ey = Y + dy * Ls, r = Math.round(kn / 5) * 5, pos = 0;
+            path.moveTo(X, Y); path.lineTo(ex, ey);
+            var at = function (d) { return [ex - dx * d, ey - dy * d]; };
+            while (r >= 50) { // pennants
+              var a0 = at(pos), a1 = at(pos + gap * 1.3);
+              tri.moveTo(a0[0], a0[1]); tri.lineTo(a0[0] + px * fl, a0[1] + py * fl); tri.lineTo(a1[0], a1[1]); tri.closePath();
+              pos += gap * 1.3 + 1.5 * dpr; r -= 50;
+            }
+            while (r >= 10) { var b0 = at(pos); path.moveTo(b0[0], b0[1]); path.lineTo(b0[0] + px * fl + dx * fl * 0.35, b0[1] + py * fl + dy * fl * 0.35); pos += gap; r -= 10; }
+            if (r >= 5) {
+              if (pos === 0) pos = gap; // (a lone half feather sits a little in from the end)
+              var h0 = at(pos); path.moveTo(h0[0], h0[1]); path.lineTo(h0[0] + px * fl * 0.5 + dx * fl * 0.18, h0[1] + py * fl * 0.5 + dy * fl * 0.18);
+            }
+          }
+          lc.lineJoin = "round"; lc.lineCap = "round";
+          lc.strokeStyle = "rgba(255,255,255,0.85)"; lc.lineWidth = 3.4 * dpr; lc.stroke(path); lc.stroke(tri);
+          lc.strokeStyle = "#1b1f24"; lc.lineWidth = 1.3 * dpr; lc.stroke(path);
+          lc.fillStyle = "#1b1f24"; lc.fill(tri); lc.lineWidth = 0.8 * dpr; lc.stroke(tri);
+        });
+        arrows = [];
+      }
       // Direction arrows (towards where it goes).
       var toward = p.arrows === "from" ? 180 : 0;
       arrows.forEach(function (o) {
@@ -15570,7 +15625,26 @@
       c.title = sel.param.label + " (" + sel.param.unit + ")";
       c.hidden = false;
     }
+    // The whole domain in view with a margin (wider on the left, where the colour scale sits) - again
+    // when the window is resized, until the map has been moved or zoomed by hand.
+    var userMoved = false;
+    function fitDomain() {
+      if (!sel) return;
+      map.fitBounds([[sel.bb.s, sel.bb.w], [sel.bb.n, sel.bb.e]], { paddingTopLeft: [120, 50], paddingBottomRight: [70, 50], animate: false });
+    }
+    map.on("dragstart", function () { userMoved = true; });
+    map.getContainer().addEventListener("wheel", function () { userMoved = true; }, { passive: true });
+    map.getContainer().addEventListener("dblclick", function () { userMoved = true; });
+    map.getContainer().addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".leaflet-control-zoom")) userMoved = true; });
+    map.on("resize", function () { if (!userMoved) fitDomain(); });
     map.on("moveend zoomend resize", function () { render(); });
+    // (In a narrow window the bar wraps onto two lines; the map starts below it.)
+    function placeMap() {
+      var top = $("bar").offsetHeight + "px";
+      if (map.getContainer().style.top !== top) { map.getContainer().style.top = top; map.invalidateSize(); }
+    }
+    if (window.ResizeObserver) new ResizeObserver(placeMap).observe($("bar")); else window.addEventListener("resize", placeMap);
+    placeMap();
     map.on("mousemove", function (e) {
       var h = $("hov");
       if (!vbuf) { h.textContent = ""; return; }
@@ -15618,6 +15692,8 @@
     try { $("grid").checked = localStorage.getItem("geocalc_wx_surface_grid") !== "0"; } catch (e) {}
     $("grid").onchange = function () { try { localStorage.setItem("geocalc_wx_surface_grid", this.checked ? "1" : "0"); } catch (e) {} render(); };
     $("nodes").onchange = function () { render(); };
+    try { $("barbs").checked = localStorage.getItem("geocalc_wx_surface_barbs") !== "0"; } catch (e) {}
+    $("barbs").onchange = function () { try { localStorage.setItem("geocalc_wx_surface_barbs", this.checked ? "1" : "0"); } catch (e) {} render(); };
     try { $("resol").value = localStorage.getItem("geocalc_wx_surface_res") === "fine" ? "fine" : "normal"; } catch (e) {}
     $("resol").onchange = function () { try { localStorage.setItem("geocalc_wx_surface_res", this.value); } catch (e) {} load(); };
     $("prev").onclick = function () { step(-1); };
@@ -15635,27 +15711,28 @@
     return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Surface</title>' +
       '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">' +
       "<style>html,body{margin:0;height:100%;font-family:-apple-system,Segoe UI,Roboto,sans-serif}" +
-      "#bar{position:absolute;inset:0 0 auto 0;height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#1b1f24;color:#e8eaed;font-size:12px;box-sizing:border-box;white-space:nowrap;overflow:hidden}" +
-      "#ttl{font-size:13px;font-weight:600}" +
-      "#bar button{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:5px;padding:4px 9px;font:inherit;font-weight:600;cursor:pointer}" +
+      "#bar{position:absolute;inset:0 0 auto 0;min-height:36px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:5px 10px;background:#1b1f24;color:#e8eaed;font-size:11px;box-sizing:border-box;white-space:nowrap;overflow:hidden}" +
+      "#ttl{font-size:12px;font-weight:600}" +
+      "#bar button{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:4px;padding:2px 7px;font:inherit;font-weight:600;cursor:pointer}" +
       "#bar button:hover{filter:brightness(1.2)}#bar button:disabled{opacity:.4;cursor:default}" +
-      "#tlab{font-family:ui-monospace,Consolas,monospace;font-weight:600;min-width:136px;text-align:center}" +
+      "#tlab{font-family:ui-monospace,Consolas,monospace;font-weight:600;min-width:118px;text-align:center}" +
       ".grp{display:inline-flex;align-items:center;gap:5px}" +
       "#msg{color:#9aa0a6;overflow:hidden;text-overflow:ellipsis;min-width:0}#msg.err{color:#ff9b8f}" +
       "#hov{margin-left:auto;font-family:ui-monospace,Consolas,monospace;color:#cfe3ff}" +
       "#credit{position:absolute;right:0;bottom:16px;z-index:800;font-size:10px;color:#333;background:rgba(255,255,255,.75);padding:1px 6px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
       "#res{color:#9aa0a6}" +
-      ".cb{display:inline-flex;align-items:center;gap:5px;font-weight:600;cursor:pointer;user-select:none}.cb input{margin:0;cursor:pointer}" +
-      "#resol{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:5px;padding:3px 4px;font:inherit;cursor:pointer}" +
+      ".cb[hidden]{display:none}.cb{display:inline-flex;align-items:center;gap:5px;font-weight:600;cursor:pointer;user-select:none}.cb input{margin:0;cursor:pointer}" +
+      "#resol{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:4px;padding:1px 3px;font:inherit;cursor:pointer}" +
       ".pick .leaflet-popup-content{margin:8px 12px;font:12px/1.45 Segoe UI,Roboto,sans-serif}.pk b{font-size:14px}.pkp{color:#5a6a70;font-size:11px}" +
       "#map{cursor:crosshair}.leaflet-grab{cursor:crosshair}" +
-      "#map{position:absolute;inset:44px 0 0 0;background:#e8eef0}" +
+      "#map{position:absolute;inset:36px 0 0 0;background:#e8eef0}" +
       "#legend{position:absolute;left:10px;bottom:22px;z-index:800;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}" +
       "</style></head><body>" +
       '<div id="bar"><span id="ttl"></span>' +
       '<span class="grp"><button id="prev" type="button" title="An hour earlier (Left arrow)">&#9664;</button><span id="tlab">—</span>' +
       '<button id="next" type="button" title="An hour later (Right arrow)">&#9654;</button><button id="latest" type="button">Latest</button></span>' +
       '<label class="cb" title="Fine: three times the Open-Meteo points (three requests, up to ~2 min the first time for each day) and twice the nodes a side from the model grids">Resolution <select id="resol"><option value="normal">Normal</option><option value="fine">Fine</option></select></label>' +
+      '<label class="cb" id="barbslbl" title="Wind barbs: staff towards where the wind comes from; pennant 50 kn, feather 10 kn, half feather 5 kn" hidden><input id="barbs" type="checkbox" checked>Wind barbs</label>' +
       '<label class="cb" title="Latitude/longitude lines"><input id="grid" type="checkbox" checked>Lat/lon grid</label>' +
       '<label class="cb" title="The model grid nodes read (blue dots; rings where the model has no value)"><input id="nodes" type="checkbox">Grid</label>' +
       '<span id="res"></span><span id="msg"></span><span id="hov"></span></div>' +
