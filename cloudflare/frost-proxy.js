@@ -63,6 +63,13 @@
 // - DWD's wave models (https://opendata.dwd.de/weather/maritime/wave_models/<ewam|gwam>/grib/...) -
 //   same server, for the same maps. Path /dwdwave/<model>/<00|12>/<variable>/<MODEL>_<VAR>_
 //   <YYYYMMDDHH>_<step>.grib2.bz2.
+// - The Copernicus Data Space Ecosystem's Sentinel Hub Process API (https://sh.dataspace.
+//   copernicus.eu) - Sentinel-3 OLCI full-resolution (300 m) true colour for the Satellite tab's
+//   detail and single-image windows, signed in with an OAuth client (Worker secrets
+//   CDSE_CLIENT_ID and CDSE_CLIENT_SECRET; see the CDSE section below). Paths /cdse/status (are
+//   the secrets set and do they sign in?) and /cdse/olci?bbox=<E0,N0,E1,N1 in EPSG:3035 m>&w=<px>
+//   &h=<px>&from=<ISO time>&to=<ISO time> (a JPEG; the request itself is built here, so nothing
+//   but OLCI true colour can be asked for).
 //
 // The keys are added here, server-side, so they never appear in the page source. Only GET
 // requests for those read-only paths are forwarded - it can't be used as a general proxy.
@@ -331,6 +338,75 @@ async function onedrive(request, url, env, ctx) {
   }
 }
 
+// --- Copernicus Data Space (Sentinel Hub). Setup: sign up (free) at https://dataspace.
+// copernicus.eu, open the Sentinel Hub dashboard (https://shapps.dataspace.copernicus.eu/
+// dashboard/) -> User settings -> OAuth clients -> Create, copy the client ID and secret (shown
+// once) into the Worker's Secrets CDSE_CLIENT_ID and CDSE_CLIENT_SECRET. A free account has
+// 10 000 processing units and 10 000 requests a month (a 512 x 512 px, 3-band image = 1 unit), so
+// every image is cached for a day.
+const CDSE_TOKEN = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token";
+const CDSE_PROCESS = "https://sh.dataspace.copernicus.eu/api/v1/process";
+// OLCI true colour: bands 8 (665 nm), 6 (560 nm) and 4 (490 nm), top-of-atmosphere reflectance,
+// brightened and gently compressed so cloud keeps its detail; black where there's no data.
+const CDSE_OLCI_SCRIPT = `//VERSION=3
+function setup() { return { input: ["B04", "B06", "B08", "dataMask"], output: { bands: 3 } }; }
+function f(v) { return Math.min(1, Math.pow(Math.max(0, v) * 1.8, 0.8)); }
+function evaluatePixel(s) { return s.dataMask ? [f(s.B08), f(s.B06), f(s.B04)] : [0, 0, 0]; }`;
+const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+let cdseToken = null; // { token, exp } - kept while this Worker instance lives
+async function cdseAccessToken(env) {
+  if (cdseToken && cdseToken.exp > Date.now() + 60000) return cdseToken.token;
+  const r = await fetch(CDSE_TOKEN, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "client_credentials", client_id: env.CDSE_CLIENT_ID, client_secret: env.CDSE_CLIENT_SECRET }),
+  });
+  if (!r.ok) throw new Error(`Copernicus Data Space sign-in failed (HTTP ${r.status}) - check CDSE_CLIENT_ID and CDSE_CLIENT_SECRET.`);
+  const t = await r.json();
+  cdseToken = { token: t.access_token, exp: Date.now() + (t.expires_in || 600) * 1000 };
+  return cdseToken.token;
+}
+async function cdse(url, env, ctx) {
+  const json = (o, status) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+  if (url.pathname !== "/cdse/status" && url.pathname !== "/cdse/olci") return new Response("Not found", { status: 404, headers: CORS });
+  if (!env.CDSE_CLIENT_ID || !env.CDSE_CLIENT_SECRET) return json({ error: "CDSE_CLIENT_ID / CDSE_CLIENT_SECRET secrets are not set" }, 500);
+  if (url.pathname === "/cdse/status") {
+    try { await cdseAccessToken(env); return json({ ok: true }, 200); } catch (e) { return json({ error: e.message }, 502); }
+  }
+  const q = url.searchParams, bbox = (q.get("bbox") || "").split(",").map(Number);
+  const w = Number(q.get("w")), h = Number(q.get("h")), from = q.get("from") || "", to = q.get("to") || "";
+  if (bbox.length !== 4 || bbox.some((v) => !Number.isFinite(v)) || !(bbox[2] > bbox[0] && bbox[3] > bbox[1]) ||
+    !(w >= 16 && w <= 2500 && h >= 16 && h <= 2500) || !ISO_TIME.test(from) || !ISO_TIME.test(to)) return json({ error: "bad request" }, 400);
+  const cache = caches.default, cacheKey = new Request(url.toString(), { method: "GET" });
+  const hit = await cache.match(cacheKey);
+  if (hit) return hit;
+  try {
+    const token = await cdseAccessToken(env);
+    const body = {
+      input: {
+        bounds: { bbox, properties: { crs: "http://www.opengis.net/def/crs/EPSG/0/3035" } },
+        data: [{ type: "sentinel-3-olci", dataFilter: { timeRange: { from, to } } }],
+      },
+      output: { width: w, height: h, responses: [{ identifier: "default", format: { type: "image/jpeg", quality: 90 } }] },
+      evalscript: CDSE_OLCI_SCRIPT,
+    };
+    const r = await fetch(CDSE_PROCESS, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "image/jpeg" },
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) return json({ error: `Copernicus Data Space answered ${r.status}: ${(await r.text()).slice(0, 300)}` }, r.status === 429 ? 429 : 502);
+    const headers = new Headers(CORS);
+    headers.set("Content-Type", "image/jpeg");
+    headers.set("Cache-Control", "public, max-age=86400");
+    const response = new Response(r.body, { status: 200, headers });
+    ctx.waitUntil(cache.put(cacheKey, response.clone()));
+    return response;
+  } catch (e) {
+    return json({ error: e.message }, 502);
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
@@ -338,6 +414,7 @@ export default {
 
     const url = new URL(request.url);
     if (url.pathname.startsWith("/onedrive/")) return onedrive(request, url, env, ctx);
+    if (url.pathname.startsWith("/cdse/")) return cdse(url, env, ctx);
     const r = route(url, env);
     if (!r) return new Response("Not found", { status: 404, headers: CORS });
     if (r.error) return new Response(r.error, { status: 500, headers: CORS });

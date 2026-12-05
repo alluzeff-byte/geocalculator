@@ -2848,7 +2848,7 @@
         <dt>ICON isobars</dt>
         <dd>With this box ticked (EUMETSAT and radar images), the sea-level pressure isobars (every 5&nbsp;hPa, labelled) of DWD's global ICON weather model are drawn over the image in <span style="color:#e6c200">yellow</span>, for the full hour nearest the image's time. The app fetches the model's pressure itself for the image's area (on its 0.25&deg; grid, from DWD's map server, maps.dwd.de; about 50&ndash;200&nbsp;kB) and traces the isobars from it, so they are drawn like DWD's: smooth lines with their values in small gaps along them (tiny rings from ripples over mountains are left out). They come from the newest model run (00, 06, 12 or 18 UTC) not later than that hour &ndash; its analysis or a forecast up to 5 hours ahead &ndash; and the run and the hour are added to the corner stamp (&ldquo;ICON 09 UTC&rdquo;) and the credit line. Unlike DWD's fronts &amp; isobars these are the raw model field, not a forecaster's analysis: no fronts, hourly rather than every 6 hours, close to the analysis over sea and flat land but jagged over mountains (Norway, the Alps) and up to a few hPa apart elsewhere &ndash; so best used on their own rather than together with DWD's. DWD's server keeps only its last 6 runs, so they're available for about the last 1.5 days. &copy; DWD.</dd>
         <dt>Time</dt>
-        <dd>Every image carries its time (UTC) in its bottom-right corner &ndash; also full screen, in the animation and in saved GIFs; for ASCAT the span of the passes drawn. Pick a date and time (UTC): the image at or before it is shown (times snap to the product's 10- or 15-minute steps, ASCAT's to its ~100-minute orbits). Previous / Next step one image (for MET Norway, one pass); Latest jumps to the newest. Click the image to open it full screen in a larger size in its own window (Esc closes it). <b>Double-click</b> a spot on it &ndash; in the tab or in the full-screen window &ndash; for the <b>detail window</b>: it opens at full resolution centred on that spot. The tab's image is only a preview there, and as you zoom in with the mouse wheel and drag, the part in view is loaded again at the screen's own pixel size, down to the instrument's finest pixel (its <i>native</i> resolution, shown in the bar with the current scale): VIIRS true colour 250&nbsp;m, VIIRS infrared I5 375&nbsp;m, the Day/Night Band 750&nbsp;m, Sentinel-2 10&nbsp;m, MTG 0.5&ndash;1&nbsp;km and MSG 3&nbsp;km beneath the satellite (Meteosat's pixels grow 2&ndash;3 times towards the Arctic), OLCI about 1&nbsp;km as served, radar 1&nbsp;km. The whole area at that resolution would be far too big for one image, so only what is in view is fetched, a moment after you stop; the same time, overlays and lines as the tab's image. Double-click or 0 shows the whole area (in the full-screen window, 0 resets its zoom); <b>Save view</b> saves the part in view as loaded. Several detail windows can be open at once. MET Norway's images come ready-made, so they open full screen. Its bar has the same overlay boxes (coastlines &amp; borders, lat/lon grid, DWD fronts &amp; isobars, ICON isobars): ticking one there ticks it in the tab too and redraws the image. There, and in the animation window, the mouse wheel zooms in and out about the pointer (drag to move, double-click or 0 to reset), and a right-click on the image offers <b>Copy image</b> (as PNG, to paste elsewhere) and <b>Save image</b> (a file named after the product and time, e.g. EUMETSAT_mtg_geocolour_20261204_0940.jpg); Shift+right-click opens the browser's own menu.</dd>
+        <dd>Every image carries its time (UTC) in its bottom-right corner &ndash; also full screen, in the animation and in saved GIFs; for ASCAT the span of the passes drawn. Pick a date and time (UTC): the image at or before it is shown (times snap to the product's 10- or 15-minute steps, ASCAT's to its ~100-minute orbits). Previous / Next step one image (for MET Norway, one pass); Latest jumps to the newest. Click the image to open it full screen in a larger size in its own window (Esc closes it). <b>Double-click</b> a spot on it &ndash; in the tab or in the full-screen window &ndash; for the <b>detail window</b>: it opens at full resolution centred on that spot. The tab's image is only a preview there, and as you zoom in with the mouse wheel and drag, the part in view is loaded again at the screen's own pixel size, down to the instrument's finest pixel (its <i>native</i> resolution, shown in the bar with the current scale): VIIRS true colour 250&nbsp;m, VIIRS infrared I5 375&nbsp;m, the Day/Night Band 750&nbsp;m, Sentinel-2 10&nbsp;m, MTG 0.5&ndash;1&nbsp;km and MSG 3&nbsp;km beneath the satellite (Meteosat's pixels grow 2&ndash;3 times towards the Arctic), OLCI about 1&nbsp;km as EUMETView serves it &ndash; but zoomed in finer than that, its full <b>300&nbsp;m</b> from the <b>Copernicus Data Space Ecosystem</b> (Sentinel Hub, through the app's Worker, which signs in with the owner's free account; that account allows about 10&nbsp;000 images a month, so it is only asked when it adds detail, and each image is kept for a day; the bar says which source each view came from, and falls back to EUMETView if Copernicus Data Space doesn't answer), radar 1&nbsp;km. The whole area at that resolution would be far too big for one image, so only what is in view is fetched, a moment after you stop; the same time, overlays and lines as the tab's image. Double-click or 0 shows the whole area (in the full-screen window, 0 resets its zoom); <b>Save view</b> saves the part in view as loaded. Several detail windows can be open at once. MET Norway's images come ready-made, so they open full screen. Its bar has the same overlay boxes (coastlines &amp; borders, lat/lon grid, DWD fronts &amp; isobars, ICON isobars): ticking one there ticks it in the tab too and redraws the image. There, and in the animation window, the mouse wheel zooms in and out about the pointer (drag to move, double-click or 0 to reset), and a right-click on the image offers <b>Copy image</b> (as PNG, to paste elsewhere) and <b>Save image</b> (a file named after the product and time, e.g. EUMETSAT_mtg_geocolour_20261204_0940.jpg); Shift+right-click opens the browser's own menu.</dd>
         <dt>Animation</dt>
         <dd><b>Play</b> opens the animation in a window of its own, as on the Synoptic tab: the images of the chosen period (3 to 48 hours; for ASCAT 12 to 48) up to the image shown in the tab, oldest first, looping with a pause on the newest. In the window: &#9664; / &#9654; (or the arrow keys) step a frame, Pause / Play (or the space bar), a speed menu, a Period menu, a slider to any frame, <b>Help</b> on the product and the controls, and <b>Save</b> to write the animation as a GIF file. Long periods are thinned to at most about 72 frames (e.g. every 40 minutes for 48 hours of MTG images); images missing from the archive are skipped. Each image is about 100&nbsp;kB, so a long animation takes a little while to load. For MET Norway the frames are the passes over the area &ndash; each covers only part of it.</dd>
       </dl>
@@ -25328,6 +25328,19 @@
         return c;
       });
     }
+    // Copernicus Data Space's OLCI image (through the Worker), else the EUMETView one it replaces;
+    // the outcome left in W.__satCdseLast ("cdse" or the reason) for the window's bar.
+    function cdseLayer(part) {
+      var fb = function () { return load(part.fallback, "EUMETView").then(function (b) { return createImageBitmap(b); }); };
+      return once(part.cdse).then(function (r) {
+        if (r.ok && /image/.test(r.headers.get("content-type") || "")) { W.__satCdseLast = "cdse"; return r.blob().then(function (b) { return createImageBitmap(b); }); }
+        return r.text().then(function (t) {
+          var m = /"error":"([^"]*)/.exec(t);
+          W.__satCdseLast = (m ? m[1] : "HTTP " + r.status).slice(0, 200);
+          return fb();
+        });
+      }, function () { W.__satCdseLast = "no answer"; return fb(); });
+    }
     // One image's window: everything outside its outline (lines, [lon, lat]) shaded, the outline in
     // cyan.
     function clipLayer(part, scale) {
@@ -26427,7 +26440,7 @@
     function box(ctx, x, y, w, h) { ctx.fillStyle = "rgba(0,0,0,0.62)"; ctx.fillRect(x, y, w, h); }
     return Promise.all(parts.map(function (u, k) {
       // (The DWD lines are an extra: a chart that fails is left out.)
-      if (typeof u !== "string") return u.dwd ? dwdLayer(u, opts.scale).catch(function () { return null; }) : u.icon ? iconLayer(u, opts.scale).catch(function () { return null; }) : u.frames ? framesLayer(u, opts.scale).catch(function () { return null; }) : u.clip ? clipLayer(u, opts.scale) : u.gibs ? gibsLayer(u) : u.s2 ? s2Layer(u) : radarLayer(u);
+      if (typeof u !== "string") return u.dwd ? dwdLayer(u, opts.scale).catch(function () { return null; }) : u.icon ? iconLayer(u, opts.scale).catch(function () { return null; }) : u.frames ? framesLayer(u, opts.scale).catch(function () { return null; }) : u.clip ? clipLayer(u, opts.scale) : u.cdse ? cdseLayer(u) : u.gibs ? gibsLayer(u) : u.s2 ? s2Layer(u) : radarLayer(u);
       return cached(u).then(function (b) { return createImageBitmap(b); }).catch(function (e) { if (k === 0) throw e; return null; });
     })).then(function (layers) {
       var c = document.createElement("canvas");
@@ -26797,9 +26810,32 @@
     if (product.ascat) return 5000;
     if (product.s2) return 10;
     if (product.gibs) return /TrueColor/.test(product.gibs) ? 250 : /BandI5/.test(product.gibs) ? 375 : 750;
-    if (product.sensor === "Sentinel-3") return 1000;
+    if (product.sensor === "Sentinel-3") return sat.cdse ? 300 : 1000; // (300 m from Copernicus Data Space)
     const l = product.layers[0];
     return l.startsWith("mtg") ? (/vis06_hrfi/.test(l) ? 500 : 1000) : 3000;
+  }
+  // Copernicus Data Space (through the Worker's /cdse routes): OLCI at its full 300 m, for the
+  // detail and single-image windows only when zoomed in finer than EUMETView's ~1 km - a free
+  // account's quota is 10 000 images a month. Checked once (again after 10 min if it failed).
+  const SAT_CDSE = `${WEATHER_PROXY_URL}/cdse`;
+  const SAT_CDSE_BELOW_M = 900; // (coarser than this, EUMETView's image is as good)
+  async function satCdseCheck() {
+    if (sat.cdse === true || (sat.cdse === false && Date.now() - sat.cdseAt < 10 * 60e3)) return sat.cdse;
+    try {
+      const r = await fetchWithTimeout(`${SAT_CDSE}/status`, 20000);
+      sat.cdse = r.ok;
+      sat.cdseWhy = r.ok ? "" : r.status === 404 ? "the Worker has no /cdse route yet" : (await r.text()).replace(/^\{"error":"|"\}$/g, "").slice(0, 200);
+    } catch {
+      sat.cdse = false;
+      sat.cdseWhy = "the Worker couldn't be reached";
+    }
+    sat.cdseAt = Date.now();
+    return sat.cdse;
+  }
+  // A CDSE part in place of an EUMETView OLCI image (FALLBACK, used if CDSE fails).
+  function satCdsePart(bbox, width, h, from, to, fallback) {
+    const iso = (x) => new Date(x).toISOString().slice(0, 19) + "Z";
+    return { cdse: `${SAT_CDSE}/olci?bbox=${bbox.map((v) => Math.round(v)).join(",")}&w=${width}&h=${h}&from=${iso(from)}&to=${iso(to)}`, fallback };
   }
   const satDetailCtx = new Map(); // window id -> { product, t, ov }
   let satDetailId = 0;
@@ -26809,8 +26845,23 @@
     if (!c) throw new Error("This window's image is no longer known to the tab – open it again.");
     const box = { bbox, aspect: (bbox[2] - bbox[0]) / (bbox[3] - bbox[1]) };
     const parts = c.single ? satSingleParts(c, width, box) : satFrameParts(c.product, c.t, width, box, c.ov);
+    // (OLCI zoomed in finer than EUMETView's ~1 km: Copernicus Data Space's 300 m instead.)
+    const h = Math.round(width / box.aspect), olci = c.product.sensor === "Sentinel-3";
+    let cdse = false;
+    if (olci && sat.cdse && (bbox[2] - bbox[0]) / width < SAT_CDSE_BELOW_M && width <= 2500 && h <= 2500) {
+      cdse = true;
+      if (c.single) parts[0] = satCdsePart(bbox, width, h, c.single.t0, c.single.t1, parts[0]);
+      else {
+        // (The tab's image has the coastlines in the same request: they go on top separately.)
+        const day = Math.floor(c.t / 864e5) * 864e5, overlays = satOverlayLayers();
+        parts.splice(0, 1, satCdsePart(bbox, width, h, day, Math.min(day + 86399000, Date.now()), parts[0]), ...(overlays.length ? [satGetMap(overlays, null, width, box, true)] : []));
+      }
+    }
+    window.__satCdseLast = "";
     const blob = await satComposeParts(parts, c.product.gibs ? "NASA GIBS" : "EUMETView", {});
-    return URL.createObjectURL(blob);
+    const src = !olci ? "" : !cdse ? (sat.cdse ? "EUMETView ~1 km (zoom in for 300 m)" : `EUMETView ~1 km${sat.cdseWhy ? ` – Copernicus Data Space: ${sat.cdseWhy}` : ""}`)
+      : window.__satCdseLast === "cdse" ? "300 m from Copernicus Data Space" : `EUMETView ~1 km – Copernicus Data Space failed: ${window.__satCdseLast || "?"}`;
+    return { url: URL.createObjectURL(blob), src };
   };
   window.__satDetailRevoke = (u) => { try { URL.revokeObjectURL(u); } catch {} };
   // One image (an outline clicked): Sentinel-2 the tile's own scene; Sentinel-3 EUMETView's layer of
@@ -26907,6 +26958,7 @@
       });
       if (win.closed) return;
       const credit = satSource() === "radar" ? "Met Office, CC BY-SA" : satSource() === "hires" ? satCredit(product) : "© EUMETSAT";
+      if (product.sensor === "Sentinel-3") await satCdseCheck();
       const res = satNativeRes(product);
       const O = { id, bbox: box.bbox, res, focus: focus || null, prefix: (product.gibs ? "NASA_" : product.radar ? "MetOffice_" : "EUMETSAT_") + product.key + (frame ? "_single" : ""), t: frame ? frame.t0 : sat.t };
       win.document.open();
@@ -26944,7 +26996,7 @@
       }
       return null;
     }
-    var view = null, timer = null, gen = 0, cur = null, drag = null, dpr = window.devicePixelRatio || 1, MAXPX = 3000;
+    var view = null, timer = null, gen = 0, cur = null, drag = null, dpr = window.devicePixelRatio || 1, MAXPX = 2500;
     function km(m) { return m >= 1000 ? (Math.round(m / 100) / 10) + " km" : Math.round(m) + " m"; }
     function fit() {
       var m = Math.max((A[2] - A[0]) / st.clientWidth, (A[3] - A[1]) / st.clientHeight);
@@ -26982,7 +27034,8 @@
       if (!op || op.closed || !op.__satDetail) { busy.textContent = "The Satellite tab is closed \u2013 no more detail can be loaded."; return; }
       busy.textContent = "loading\u2026";
       bb = bb.map(Math.round);
-      op.__satDetail(O.id, bb, w).then(function (url) {
+      op.__satDetail(O.id, bb, w).then(function (res) {
+        var url = res.url;
         if (g !== gen) { op.__satDetailRevoke(url); return; }
         var im = new Image();
         im.onload = function () {
@@ -26990,7 +27043,7 @@
           if (cur) op.__satDetailRevoke(cur.url);
           cur = { url: url, bb: bb, m: (bb[2] - bb[0]) / w };
           dt.src = url; dt.style.display = "block"; place(dt, bb);
-          busy.textContent = "";
+          busy.textContent = res.src || "";
         };
         im.onerror = function () { if (g === gen) busy.textContent = "The image couldn't be shown."; };
         im.src = url;
