@@ -2932,7 +2932,7 @@
         <dt>NORA3 (MET Norway hindcast)</dt>
         <dd>MET Norway&rsquo;s NORA3 atmospheric hindcast &ndash; the HARMONIE-AROME model on a 3&nbsp;km grid over Scandinavia, the North Sea, the Norwegian and Barents Seas and the north-east Atlantic (outside that area it has no data), hourly &ndash; read from MET Norway&rsquo;s THREDDS server (open, CC BY 4.0): air temperature, relative humidity (and the dew point from them, Magnus formula), sea-level pressure, precipitation and wind speed and direction at 10&nbsp;m. It&rsquo;s published in whole months, some weeks after each month ends, so the newest hour is usually 3&ndash;7 weeks old (its age is shown); the readout shows the last 10 days of the newest month published, the chart periods up to 30 days (MET Norway&rsquo;s server is too slow for longer ones here &ndash; the Meteo tab&rsquo;s NORA3 model covers whole years). Much finer than ERA5 near coasts and over the North Sea. No gust, weather, snow, visibility or cloud base; NORA3&rsquo;s wave hindcast runs about a year behind, so no waves here.</dd>
         <dt>Met Office UKV + AMM15 sea</dt>
-        <dd>The Met Office&rsquo;s own models, up to the current hour, via Open-Meteo (model <code>ukmo_seamless</code>): the UKV 2&nbsp;km model over the UK, Ireland and the nearby seas (the northern North Sea included), the global 10&nbsp;km model elsewhere; each hour from the latest run. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, cloud base (UKV only) and the weather code (no snow depth). At sea on the North-West European shelf (46&ndash;62.7&deg;&nbsp;N, 16&deg;&nbsp;W&ndash;13&deg;&nbsp;E: the North Sea, Irish Sea, Channel, Biscay and west of Ireland) also the Met Office&rsquo;s AMM15 1.5&nbsp;km ocean models, hourly from Copernicus Marine (NWSHELF analysis-forecast, no login): waves from WAVEWATCH&nbsp;III &ndash; significant wave height, peak and mean (Tm02) period, mean direction (from) &ndash; and from NEMO the sea surface temperature and surface current (speed, and the direction it flows towards), <em>with</em> the tides. The readout and chart periods up to 30 days come from Open-Meteo&rsquo;s forecast API, which keeps the runs for about 8 weeks; longer periods (90 days to 5 years) from its historical forecast archive &ndash; the same first hours of each run, joined up &ndash; which has the Met Office models from about March 2022 (AMM15 sea values from 29 September 2023). A long period for a point Open-Meteo hasn&rsquo;t served lately can take a minute or more to load. These are the models&rsquo; shortest-range forecast hours, not forecasts made days ahead. Model values for the nearest grid cell, not measurements.</dd>
+        <dd>The Met Office&rsquo;s own models, up to the current hour, via Open-Meteo (model <code>ukmo_seamless</code>): the UKV 2&nbsp;km model over the UK, Ireland and the nearby seas (the northern North Sea included), the global 10&nbsp;km model elsewhere; each hour from the latest run. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, cloud base (UKV only) and the weather code (no snow depth). At sea on the North-West European shelf (46&ndash;62.7&deg;&nbsp;N, 16&deg;&nbsp;W&ndash;13&deg;&nbsp;E: the North Sea, Irish Sea, Channel, Biscay and west of Ireland) also the Met Office&rsquo;s AMM15 1.5&nbsp;km ocean models, hourly from Copernicus Marine (NWSHELF analysis-forecast, no login): waves from WAVEWATCH&nbsp;III &ndash; significant wave height, peak and mean (Tm02) period, mean direction (from) &ndash; and from NEMO the sea surface temperature and surface current (speed, and the direction it flows towards), <em>with</em> the tides. The readout and chart periods up to 30 days come from Open-Meteo&rsquo;s forecast API, which keeps the runs for about 8 weeks; longer periods (90 days to 5 years) from its historical forecast archive &ndash; the same first hours of each run, joined up &ndash; which has the Met Office models from about March 2022 (AMM15 sea values from 29 September 2023). A long period for a point Open-Meteo hasn&rsquo;t served lately can take a minute or more to load. These are the models&rsquo; shortest-range forecast hours, not forecasts made days ahead. Model values for the nearest grid cell, not measurements. Surface maps (Mode: Surface) don&rsquo;t use Open-Meteo: the weather comes straight from the Met Office&rsquo;s own open data on AWS &ndash; UKV 2&nbsp;km, a run every hour (published about 3&ndash;4 hours later, kept for 2 years), each hour from the newest run at or before it, so its own run&rsquo;s analysis (T+0) once that is out; on UKV&rsquo;s 2&nbsp;km grid (the British Isles and the seas around, about 44&ndash;62&deg;&nbsp;N, 17&deg;&nbsp;W&ndash;15&deg;&nbsp;E), read a file of about 1.3&nbsp;MB per hour and variable. Cloud base is where cover reaches 2.5 oktas; no snow depth (the open data has only its water equivalent).</dd>
         <dt>NOAA GFS + GFS-Wave</dt>
         <dd>NOAA&rsquo;s Global Forecast System, via Open-Meteo (no key; CC BY 4.0; model <code>gfs_seamless</code>: GFS on a 0.11&ndash;0.25&deg; grid worldwide, over the US the HRRR 3&nbsp;km model for its first hours); each hour from the latest run, up to the current hour. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, snow depth and the weather code (no cloud base). At sea also GFS-Wave 0.25&deg; (WAVEWATCH&nbsp;III): significant wave height, mean period and direction (no peak period). The readout and chart periods up to 30 days come from the forecast API (about 8 weeks kept); 90 days to 5 years from Open-Meteo&rsquo;s historical forecast archive &ndash; GFS from April 2021, GFS-Wave from 19 June 2024. Waves before that come from NOAA&rsquo;s WAVEWATCH&nbsp;III archive on ERDDAP (PacIOOS; the same operational wave model &ndash; GFS-Wave since March 2021 &ndash; on a coarser 0.5&deg; grid, read every 3 hours and interpolated to each hour): significant wave height, <em>peak</em> period and peak direction. That server is slow, so a 3- or 5-year period takes a minute or two longer. A long period for a point Open-Meteo hasn&rsquo;t served lately can take a minute or more to load. These are the shortest-range forecast hours of each run, not forecasts made days ahead. Model values for the nearest grid cell, not measurements. Surface maps (Mode: Surface) don&rsquo;t use Open-Meteo, so there is no allowance to wait for: the weather comes straight from NOAA&rsquo;s GFS 0.25&deg; files on AWS (NOAA Open Data; runs at 00, 06, 12 and 18&nbsp;UTC, published about 4 hours later; each hour from the newest run at or before it; cloud base is GFS&rsquo;s cloud <em>ceiling</em>, the base of the lowest layer covering more than half the sky), the waves from the WAVEWATCH&nbsp;III 0.5&deg; on PacIOOS ERDDAP (height with peak direction, and peak period).</dd>
         <dt>MET Norway MEPS + WW3 waves</dt>
@@ -14840,6 +14840,20 @@
     wave_tp: { kind: "era5z", v: "peak_wave_period" },
     wave_tm: { kind: "era5z", v: "mean_wave_period" },
   };
+  // The Met Office's UKV 2 km, read straight from its open data on AWS (a NetCDF file per run,
+  // hour and variable): f, the file's variable name; dirF: its wind direction file; acc: an
+  // hour's total, in the file an hour into each run. (No snow depth - only its water equivalent.)
+  const WX_SURF_UKV = {
+    temperature: { kind: "ukv", f: "temperature_at_screen_level", offset: -273.15 },
+    dew_point: { kind: "ukv", f: "temperature_of_dew_point_at_screen_level", offset: -273.15 },
+    humidity: { kind: "ukv", f: "relative_humidity_at_screen_level", scale: 100, max: 100 },
+    mslp: { kind: "ukv", f: "pressure_at_mean_sea_level", scale: 0.01 },
+    precip: { kind: "ukv", f: "precipitation_accumulation-PT01H", scale: 1000, acc: true },
+    wind_speed: { kind: "ukv", f: "wind_speed_at_10m", dirF: "wind_direction_at_10m" },
+    wind_gust: { kind: "ukv", f: "wind_gust_at_10m" },
+    visibility: { kind: "ukv", f: "visibility_at_screen_level", scale: 0.001 },
+    cloud_base: { kind: "ukv", f: "height_AGL_at_cloud_base_where_cloud_cover_2p5_oktas" },
+  };
   const WX_SURF_ATM_ALL = ["temperature", "dew_point", "humidity", "mslp", "precip", "snow", "wind_speed", "wind_gust", "visibility", "cloud_base"];
   // Per model source: its parameters (in the readout's order) and where each comes from - the same
   // models as the source's point readout. latest: how its newest hour is found ("now" - the current
@@ -14850,9 +14864,8 @@
     omlatest: { latest: { kind: "now" }, params: {
       ...wxSurfOm(WX_SURF_FORECAST, "best_match", WX_SURF_ATM_ALL, WX_SURF_OM_ATM),
       ...wxSurfOm(WX_SURF_MARINE, null, ["wave_hs", "wave_tp", "wave_tm", "sea_temp"], WX_SURF_OM_SEA) } },
-    ukmolatest: { latest: { kind: "now" }, params: {
-      // (No snow depth: Open-Meteo has none for the Met Office models.)
-      ...wxSurfOm(WX_SURF_FORECAST, "ukmo_seamless", WX_SURF_ATM_ALL.filter((k) => k !== "snow"), WX_SURF_OM_ATM),
+    ukmolatest: { latest: { kind: "now" }, credit: "Met Office UKV 2 km (Met Office open data on AWS) + AMM15 1.5 km sea (Copernicus Marine)", params: {
+      ...WX_SURF_UKV,
       wave_hs: { kind: "arco", ds: "amm15wav", v: "VHM0", dirV: "VMDR" }, wave_tp: { kind: "arco", ds: "amm15wav", v: "VTPK" }, wave_tm: { kind: "arco", ds: "amm15wav", v: "VTM02" },
       sea_temp: { kind: "arco", ds: "amm15sst", v: "thetao" }, current_speed: { kind: "arco", ds: "amm15cur", v: "uo", v2: "vo" } } },
     gfs: { latest: { kind: "now" }, credit: "NOAA GFS 0.25° (NOAA Open Data on AWS) + WW3 0.5° waves (PacIOOS ERDDAP)", params: WX_SURF_GFS },
@@ -14942,7 +14955,7 @@
     const key = [sourceKey, paramKey, ms, bb.s, bb.n, bb.w, bb.e, f].join("|");
     if (!wxSurfGridCache.has(key)) {
       if (wxSurfGridCache.size > 40) wxSurfGridCache.delete(wxSurfGridCache.keys().next().value);
-      const one = (sp, extra) => (sp.kind === "om" ? wxSurfOpenMeteo(sp, ms, bb, fine ? 3 : 1, extra) : sp.kind === "nora3" ? wxSurfNora3(sp, ms, bb, f) : sp.kind === "ww3" ? wxSurfWw3(sp, ms, bb, f) : sp.kind === "meps" ? wxSurfMeps(sp, ms, bb, f) : sp.kind === "gfs" ? wxSurfGfs(sp, ms, bb, f) : sp.kind === "ecmwf" ? wxSurfEcmwf(sp, ms, bb, f) : sp.kind === "era5z" ? wxSurfEra5(sp, ms, bb, f) : sp.kind === "ww3e" ? wxSurfWw3Erddap(sp, ms, bb) : wxSurfArco(sp, ms, bb, f));
+      const one = (sp, extra) => (sp.kind === "om" ? wxSurfOpenMeteo(sp, ms, bb, fine ? 3 : 1, extra) : sp.kind === "nora3" ? wxSurfNora3(sp, ms, bb, f) : sp.kind === "ww3" ? wxSurfWw3(sp, ms, bb, f) : sp.kind === "meps" ? wxSurfMeps(sp, ms, bb, f) : sp.kind === "gfs" ? wxSurfGfs(sp, ms, bb, f) : sp.kind === "ecmwf" ? wxSurfEcmwf(sp, ms, bb, f) : sp.kind === "era5z" ? wxSurfEra5(sp, ms, bb, f) : sp.kind === "ukv" ? wxSurfUkv(sp, ms, bb, f) : sp.kind === "ww3e" ? wxSurfWw3Erddap(sp, ms, bb) : wxSurfArco(sp, ms, bb, f));
       const p = Promise.all([one(spec, sameOm ? wind : null), wind && !sameOm ? one(wind).catch(() => null) : null])
         .then(([g, wg]) => {
           if (!Array.prototype.some.call(g.val, Number.isFinite)) throw new Error(`No ${WX_SURFACE_PARAMS[paramKey].label.toLowerCase()} values in this area at this time.`);
@@ -15483,6 +15496,73 @@
     a.val = val;
     return wxSurfLatLonSub(a, dir, bb, f, ms);
   }
+  // Lambert azimuthal equal-area on the WGS84 ellipsoid (Snyder 1987, oblique case), as the Met
+  // Office's UKV grid: origin 54.9N, 2.5W.
+  function ukvLaea() {
+    const a = 6378137, b = 6356752.314140356, e2 = 1 - (b * b) / (a * a), e = Math.sqrt(e2), r = Math.PI / 180;
+    const q = (s) => (1 - e2) * (s / (1 - e2 * s * s) - (1 / (2 * e)) * Math.log((1 - e * s) / (1 + e * s)));
+    const qp = q(1), Rq = a * Math.sqrt(qp / 2), phi1 = 54.9 * r, lam0 = -2.5 * r;
+    const b1 = Math.asin(q(Math.sin(phi1)) / qp), D = (a * Math.cos(phi1)) / Math.sqrt(1 - e2 * Math.sin(phi1) ** 2) / (Rq * Math.cos(b1));
+    const fwd = (lat, lon) => {
+      const be = Math.asin(q(Math.sin(lat * r)) / qp), dl = lon * r - lam0;
+      const B = Rq * Math.sqrt(2 / (1 + Math.sin(b1) * Math.sin(be) + Math.cos(b1) * Math.cos(be) * Math.cos(dl)));
+      return [B * D * Math.cos(be) * Math.sin(dl), (B / D) * (Math.cos(b1) * Math.sin(be) - Math.sin(b1) * Math.cos(be) * Math.cos(dl))];
+    };
+    const inv = (x, y) => {
+      const rho = Math.hypot(x / D, D * y);
+      if (rho < 1e-9) return [phi1 / r, lam0 / r];
+      const ce = 2 * Math.asin(rho / (2 * Rq));
+      const bp = Math.asin(Math.cos(ce) * Math.sin(b1) + (D * y * Math.sin(ce) * Math.cos(b1)) / rho);
+      const lam = lam0 + Math.atan2(x * Math.sin(ce), D * rho * Math.cos(b1) * Math.cos(ce) - D * D * y * Math.sin(b1) * Math.sin(ce));
+      const phi = bp + (e2 / 3 + (31 * e2 * e2) / 180 + (517 * e2 ** 3) / 5040) * Math.sin(2 * bp) + ((23 * e2 * e2) / 360 + (251 * e2 ** 3) / 3780) * Math.sin(4 * bp) + ((761 * e2 ** 3) / 45360) * Math.sin(6 * bp);
+      return [phi / r, lam / r];
+    };
+    return { fwd, inv };
+  }
+  // The Met Office's UKV 2 km on AWS: a run every hour (published about 3-4 hours later), a file
+  // per variable and hour; each hour from the newest run at or before it whose file is there (its
+  // own run's T+0 once published). Grid: 1042 x 970, 2 km, x from -1158 km, y from -1036 km.
+  const UKV_S3 = "https://met-office-atmospheric-model-data.s3.eu-west-2.amazonaws.com/uk-deterministic-2km";
+  let wxSurfUkvProj = null;
+  async function wxSurfUkvFile(run, ms, name) {
+    const iso = (t) => new Date(t).toISOString().slice(0, 13).replace(/-/g, "") + "00Z", lead = Math.round((ms - run) / 3600e3);
+    const url = `${UKV_S3}/${iso(run)}/${iso(ms)}-PT${String(lead).padStart(4, "0")}H00M-${name}.nc`;
+    const res = await fetchWithTimeout(url, 90000);
+    if (res.status === 404 || res.status === 403) return null;
+    if (!res.ok) throw new Error(`The Met Office's open data didn't answer (HTTP ${res.status}).`);
+    return res.arrayBuffer();
+  }
+  function wxSurfUkvGrid(hdf5, buf) {
+    const f = new hdf5.File(buf, "ukv.nc");
+    const k = f.keys.find((n) => { const o = f.get(n); return o && o.shape && o.shape.length === 2 && o.shape[0] > 100 && o.shape[1] > 100; });
+    if (!k) throw new Error("The Met Office file has no grid.");
+    return f.get(k).value;
+  }
+  async function wxSurfUkv(spec, ms, bb, f = 1) {
+    if (!cinsJsfive) cinsJsfive = import(CINS_JSFIVE_URL).catch(() => { cinsJsfive = null; throw new Error("Couldn't load the NetCDF reader (jsfive) from jsDelivr - check your connection."); });
+    const hdf5 = await cinsJsfive, P = wxSurfUkvProj || (wxSurfUkvProj = ukvLaea());
+    const H = 3600e3, minLead = spec.acc ? 1 : 0;
+    let run = ms - minLead * H, buf = null;
+    for (let k = 0; k < 10 && !buf; k++, run -= H) buf = await wxSurfUkvFile(run, ms, spec.f);
+    if (!buf) throw new Error("No Met Office UKV run covers this hour (its open data is about 3-4 hours behind and kept for 2 years).");
+    run += H;
+    const dbuf = spec.dirF ? await wxSurfUkvFile(run, ms, spec.dirF) : null;
+    const raw = wxSurfUkvGrid(hdf5, buf), draw = dbuf ? wxSurfUkvGrid(hdf5, dbuf) : null;
+    const NI = 1042, NJ = 970, X0 = -1158000, Y0 = -1036000, D = 2000;
+    const box = wxSurfIndexBox(bb, (la, lo) => { const [x, y] = P.fwd(la, lo); return [(x - X0) / D, (y - Y0) / D]; }, NI, NJ, f * WX_SURF_GRID_NODES);
+    if (!box) throw new Error("This area is outside the Met Office UKV model's area (the British Isles and the seas around).");
+    const nx = box.nx, ny = box.ny, N = nx * ny, lat = new Float64Array(N), lon = new Float64Array(N), val = new Float32Array(N), dir = draw ? new Float32Array(N) : null;
+    for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) {
+      const o = r * nx + c, j = box.j0 + r * box.st, i = box.i0 + c * box.st, q = j * NI + i;
+      const [la, lo] = P.inv(X0 + i * D, Y0 + j * D);
+      lat[o] = la; lon[o] = lo;
+      let x = raw[q] * (spec.scale || 1) + (spec.offset || 0);
+      if (spec.max && x > spec.max) x = spec.max;
+      val[o] = Number.isFinite(x) && Math.abs(x) < 1e20 ? x : NaN;
+      if (dir) dir[o] = draw[q];
+    }
+    return { nx, ny, lat, lon, val, dir, time: ms };
+  }
   // ERA5 on Google Cloud (ARCO ERA5, kept up to about a week ago, ERA5T for the newest months):
   // chunk i of a variable is hour i since 1900-01-01, the whole 0.25° globe (721 x 1440).
   // (Google sends no CORS headers for it, so it comes through the Worker - see WEATHER_PROXY_URL.)
@@ -15620,6 +15700,9 @@
     // The window's Source menu: the models with maps; picking one is as picking it in the tab.
     sources: () => [...document.getElementById("weatherSource").options].filter((o) => WX_SURFACE_SOURCES[o.value]).map((o) => [o.value, o.text]),
     setSource: (k) => { const el = document.getElementById("weatherSource"); el.value = k; el.dispatchEvent(new Event("change")); },
+    // The window's Domain menu: the tab's Domain menu's choices; picking one sets it there too.
+    domains: () => [...document.getElementById("weatherSurfaceDomain").options].map((o) => [o.value, o.text]),
+    setDomain: (k) => { const el = document.getElementById("weatherSurfaceDomain"); el.value = k; el.dispatchEvent(new Event("change")); },
   };
   function openWeatherSurface() {
     if (!wxSurfaceSelection()) { showWeatherError("Pick a parameter first."); return; }
@@ -15767,6 +15850,10 @@
       if (domainChanged) { R = null; vbuf = null; userMoved = false; fitDomain(); }
       document.title = sel.param.label + " · " + sel.source + " · " + sel.domain;
       $("ttl").textContent = sel.domain;
+      var ds = $("dom");
+      ds.innerHTML = "";
+      api.domains().forEach(function (kv) { ds.add(new Option(kv[1], kv[0])); });
+      ds.value = sel.domainKey;
       var ss = $("src");
       ss.innerHTML = "";
       api.sources().forEach(function (kv) { ss.add(new Option(kv[1], kv[0])); });
@@ -16234,6 +16321,7 @@
     $("arrows").onchange = function () { try { localStorage.setItem("geocalc_wx_surface_arrows", this.checked ? "1" : "0"); } catch (e) {} render(); };
     $("par").onchange = function () { api.setParam(this.value); start(); };
     $("src").onchange = function () { api.setSource(this.value); }; // (the tab redraws the window)
+    $("dom").onchange = function () { api.setDomain(this.value); };
     try { $("resol").value = localStorage.getItem("geocalc_wx_surface_res") === "fine" ? "fine" : "normal"; } catch (e) {}
     $("resol").onchange = function () { try { localStorage.setItem("geocalc_wx_surface_res", this.value); } catch (e) {} load(); };
     $("prev").onclick = function () { step(-1); };
@@ -16256,28 +16344,28 @@
       "#bar button{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:4px;padding:1px 5px;font:inherit;font-weight:600;cursor:pointer}" +
       "#bar button:hover{filter:brightness(1.2)}#bar button:disabled{opacity:.4;cursor:default}" +
       "#tlab{font-family:ui-monospace,Consolas,monospace;font-weight:600;min-width:100px;text-align:center}" +
-      ".grp{display:inline-flex;align-items:center;gap:5px}" +
+      ".grp{display:inline-flex;align-items:center;gap:5px 8px;flex-wrap:wrap}.grp+.grp{border-left:1px solid #454d56;padding-left:9px}" +
       "#msg{color:#9aa0a6;overflow:hidden;text-overflow:ellipsis;min-width:0}#msg.err{color:#ff9b8f}" +
       "#hov{margin-left:auto;font-family:ui-monospace,Consolas,monospace;color:#cfe3ff}" +
       "#credit{position:absolute;right:0;bottom:16px;z-index:800;font-size:10px;color:#333;background:rgba(255,255,255,.75);padding:1px 6px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
       "#res{color:#9aa0a6}" +
       ".cb[hidden]{display:none}.cb{display:inline-flex;align-items:center;gap:4px;font-weight:600;cursor:pointer;user-select:none}.cb input{margin:0;width:11px;height:11px;cursor:pointer}" +
-      "#src,#par{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:4px;padding:0 2px;font:inherit;font-size:10px;font-weight:600;cursor:pointer}" +
+      "#src,#par,#dom{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:4px;padding:0 2px;font:inherit;font-size:10px;font-weight:600;cursor:pointer}" +
       "#resol{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:4px;padding:0 2px;font:inherit;cursor:pointer}" +
       ".pick .leaflet-popup-content{margin:8px 12px;font:12px/1.45 Segoe UI,Roboto,sans-serif}.pk b{font-size:14px}.pkp{color:#5a6a70;font-size:11px}" +
       "#map{cursor:crosshair}.leaflet-grab{cursor:crosshair}" +
       "#map{position:absolute;inset:36px 0 0 0;background:#e8eef0}" +
       "#legend{position:absolute;left:10px;bottom:22px;z-index:800;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}" +
       "</style></head><body>" +
-      '<div id="bar"><select id="src" title="Source (model)"></select><select id="par" title="Parameter"></select><span id="ttl"></span>' +
+      '<div id="bar"><span class="grp"><select id="src" title="Source (model)"></select><select id="par" title="Parameter"></select><select id="dom" title="Domain (the area read and drawn)"></select></span>' +
       '<span class="grp"><button id="prev" type="button" title="An hour earlier (Left arrow)">&#9664;</button><span id="tlab">—</span>' +
       '<button id="next" type="button" title="An hour later (Right arrow)">&#9654;</button><button id="latest" type="button">Latest</button></span>' +
-      '<label class="cb" title="Fine: three times the Open-Meteo points (three requests, up to ~2 min the first time for each day) and twice the nodes a side from the model grids">Resolution <select id="resol"><option value="normal">Normal</option><option value="fine">Fine</option></select></label>' +
+      '<span class="grp"><label class="cb" title="Fine: three times the Open-Meteo points (three requests, up to ~2 min the first time for each day) and twice the nodes a side from the model grids">Resolution <select id="resol"><option value="normal">Normal</option><option value="fine">Fine</option></select></label>' +
       '<label class="cb" id="barbslbl" title="Wind barbs: staff towards where the wind comes from; pennant 50 kn, feather 10 kn, half feather 5 kn" hidden><input id="barbs" type="checkbox" checked>Wind barbs</label>' +
       '<label class="cb" id="arrlbl" title="Direction arrows: waves towards where they go, currents towards where they flow" hidden><input id="arrows" type="checkbox" checked>Arrows</label>' +
       '<label class="cb" title="Latitude/longitude lines"><input id="grid" type="checkbox" checked>Lat/lon grid</label>' +
-      '<label class="cb" title="The model grid nodes read (blue dots; rings where the model has no value)"><input id="nodes" type="checkbox">Grid</label>' +
-      '<span id="res"></span><span id="msg"></span><span id="hov"></span></div>' +
+      '<label class="cb" title="The model grid nodes read (blue dots; rings where the model has no value)"><input id="nodes" type="checkbox">Grid</label></span>' +
+      '<span id="res"></span><span id="ttl" hidden></span><span id="msg"></span><span id="hov"></span></div>' +
       '<div id="map"></div><canvas id="legend" hidden></canvas><div id="credit"></div>' +
       '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"><\/script>' +
       "<script>(" + wxSurfacePage.toString() + ")();<\/script></body></html>";
