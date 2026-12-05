@@ -2890,7 +2890,7 @@
             <option value="ogimet">OGIMET (Russia+)</option>
             <option value="awc">METAR (airports)</option>
             <option value="metnolatest">MET Norway MEPS + WW3 waves</option>
-            <option value="omlatest">Latest analysis (Open-Meteo)</option>
+            <option value="omlatest">Latest analysis (best available)</option>
             <option value="era5">ERA5 (ECMWF reanalysis)</option>
             <option value="ecmwfan">ECMWF IFS hist. analysis</option>
             <option value="nora3">NORA3 (MET Norway hindcast)</option>
@@ -2922,9 +2922,9 @@
         <dd><b>Measurements</b>: observations from weather stations, buoys and platforms (the sources below). <b>Models</b>: model data for a point instead of a station (ERA5 and NORA3 reanalyses and the ECMWF IFS historical analysis, days to weeks behind; the latest analyses of Open-Meteo, MET Norway, the Met Office, NOAA GFS and Copernicus Marine, up to the current hour) &ndash; the Location menu then lists your saved locations (Location_Geo.xlsx) and the station you last viewed under Measurements, so a station&rsquo;s observations can be compared with the model at the same place.</dd>
         <dt>Mode (Models)</dt>
         <dd><b>Point</b>: the model at one location, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the Location menu becomes a <b>Parameter</b> menu (the parameters this model has: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, current speed), and the Series button becomes <b>Surface</b>, which opens the map in its own window (changing the model or parameter here redraws it). The map shows the model&rsquo;s values at one hour (at first its newest; &#9664; / &#9654; or the arrow keys step an hour, three for Copernicus Marine&rsquo;s waves; <b>Latest</b> goes back to the newest) as colours with a scale in the corner, isolines with their values, and wind barbs or arrows for the direction (see below). Pointing at the map gives the value there; <b>Lat/lon grid</b> in the window&rsquo;s bar shows or hides latitude and longitude lines (spaced to suit the zoom, labelled along the top and right edges); Wind speed is drawn with traditional <b>wind barbs</b> (the staff points to where the wind comes from; a pennant is 50&nbsp;knots, a full feather 10, a half feather 5, a circle calm), also drawn over pressure maps (the same model&rsquo;s 10&nbsp;m wind, read with the pressure &ndash; from Open-Meteo in the same request, at no extra cost), which the <b>Wind barbs</b> checkbox in the bar shows or hides; waves and currents have arrows towards where they go, which the <b>Arrows</b> checkbox shows or hides. A left click shows the value at that point in a small box (with the direction for wind, waves and currents), kept up to date as the hour changes. <b>Resolution</b>: Normal, or Fine &ndash; three times as many Open-Meteo points (about 1.7 times closer; three requests, and because of its 600-points-a-minute limit the second and third come a minute apart, so a new day takes up to about two minutes the first time and uses about 1350 of its 5000 points an hour) and twice as many nodes a side from the model grids (NORA3, WW3, Copernicus Marine). <b>Grid</b> shows, as blue dots, all the grid nodes the colours and isolines are interpolated from &ndash; also those just outside the domain its edges are drawn from (rings: nodes where the model has no value, e.g. land for the sea parameters, which are not used; for Open-Meteo, the points asked for, each with the value of the model cell nearest to it). The <b>Domain</b> menu (below Parameter) sets the area read and drawn: Northern Europe (50&ndash;70&deg;&nbsp;N, 12&deg;&nbsp;W&ndash;30&deg;&nbsp;E) or the North Sea (51&ndash;62&deg;&nbsp;N, 5&deg;&nbsp;W&ndash;10&deg;&nbsp;E), West of Shetland (59.5&ndash;62&deg;&nbsp;N, 6&deg;&nbsp;W&ndash;0&deg;) or the North Atlantic (40&ndash;72&deg;&nbsp;N, 50&deg;&nbsp;W&ndash;50&deg;&nbsp;E &ndash; from Open-Meteo only about 3&deg; between points; zoom adds no detail, Fine helps); the map opens fitted to it and can be zoomed and moved, but the data stay the domain&rsquo;s.
-          Where the model has no value nothing is drawn: sea parameters stop at the coast and are never interpolated across land (nor are regional models beyond their area); a grid cell is only coloured from corners that have values. Where the data come from: the regional models are read on their own grids (NORA3 and MET Norway&rsquo;s WW3 4&nbsp;km from MET Norway&rsquo;s THREDDS server, the Met Office AMM15 and Copernicus Marine&rsquo;s global model from Copernicus Marine), thinned to about 200&ndash;400 points a side; everything else from Open-Meteo at about 450 points spread over the domain (Open-Meteo counts each point as one call of its free allowance &ndash; 600 a minute, 5000 an hour &ndash; so this is coarse, about 1.2&deg; over Northern Europe and 0.5&deg; over the North Sea, and near the coast the sea values stop short of it; one request brings a whole day, so stepping through its hours costs nothing more; if the allowance runs out the window says so and tries again after the wait). Coastlines and borders: Natural Earth; base map: Esri.</dd>
-        <dt>Latest analysis (Open-Meteo)</dt>
-        <dd>The newest model state for the point, up to the current hour: Open-Meteo&rsquo;s forecast API (no key; CC BY 4.0) with its &ldquo;best match&rdquo; &ndash; for each place the most detailed of the national and global models that cover it (e.g. DWD ICON-D2, M&eacute;t&eacute;o-France AROME, Met Office UKV, MET Norway MEPS, ECMWF IFS, NOAA GFS), each hour taken from the latest run, i.e. its analysis or first forecast hours. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, snow depth and the weather code &ndash; and at sea, from Open-Meteo&rsquo;s marine API (its best wave model: e.g. ECMWF WAM, M&eacute;t&eacute;o-France MFWAM, DWD EWAM), significant wave height, peak and mean period, direction and sea surface temperature. Open-Meteo doesn&rsquo;t say which model it picked, so Geocalculator finds out by comparing the best-match values with each model&rsquo;s own (2&nbsp;m temperature for the weather, Hs for the waves, SST for the sea temperature) and names it under the readout and on each chart; &ldquo;a blend, closest &hellip;&rdquo; means no single model matched exactly. Other parameters (e.g. visibility) can come from another model where the named one lacks them. The readout loads the last 10 days; chart periods reach back up to 90 days. Model values for the nearest grid cell, not measurements.</dd>
+          Where the model has no value nothing is drawn: sea parameters stop at the coast and are never interpolated across land (nor are regional models beyond their area); a grid cell is only coloured from corners that have values. Where the data come from: the regional models are read on their own grids (NORA3 and MET Norway&rsquo;s WW3 4&nbsp;km from MET Norway&rsquo;s THREDDS server, the Met Office AMM15 and Copernicus Marine&rsquo;s global model from Copernicus Marine), thinned to about 200&ndash;400 points a side; everything else from Open-Meteo at about 450 points spread over the domain (Open-Meteo counts each point as one call of its free allowance &ndash; 600 a minute, 5000 an hour &ndash; so this is coarse, about 1.2&deg; over Northern Europe and 0.5&deg; over the North Sea, and near the coast the sea values stop short of it; one request brings a whole day, so stepping through its hours costs nothing more; if the allowance runs out the window says so and tries again after the wait). The three <b>Location</b> checkboxes (red, blue, green) at the right of the bar show the saved locations of that colour group (as in the map picker) as dots with their names. Coastlines and borders: Natural Earth; base map: Esri.</dd>
+        <dt>Latest analysis (best available)</dt>
+        <dd>The newest model state for the point, up to the current hour: Open-Meteo&rsquo;s forecast API (no key; CC BY 4.0) with its &ldquo;best match&rdquo; &ndash; for each place the most detailed of the national and global models that cover it (e.g. DWD ICON-D2, M&eacute;t&eacute;o-France AROME, Met Office UKV, MET Norway MEPS, ECMWF IFS, NOAA GFS), each hour taken from the latest run, i.e. its analysis or first forecast hours. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, snow depth and the weather code &ndash; and at sea, from Open-Meteo&rsquo;s marine API (its best wave model: e.g. ECMWF WAM, M&eacute;t&eacute;o-France MFWAM, DWD EWAM), significant wave height, peak and mean period, direction and sea surface temperature. Open-Meteo doesn&rsquo;t say which model it picked, so Geocalculator finds out by comparing the best-match values with each model&rsquo;s own (2&nbsp;m temperature for the weather, Hs for the waves, SST for the sea temperature) and names it under the readout and on each chart; &ldquo;a blend, closest &hellip;&rdquo; means no single model matched exactly. Other parameters (e.g. visibility) can come from another model where the named one lacks them. The readout loads the last 10 days; chart periods reach back up to 90 days. Model values for the nearest grid cell, not measurements. Surface maps (Mode: Surface) don&rsquo;t use Open-Meteo: at each map point they take the finest model that covers it and has the hour, each read directly as for its own source &ndash; Met Office UKV 2&nbsp;km, then MET Norway MEPS 2.5&nbsp;km, then NOAA GFS 0.25&deg; for the weather; MET Norway WW3 4&nbsp;km, the Met Office AMM15 1.5&nbsp;km, then NOAA WW3 0.5&deg; for the waves; the AMM15, then Copernicus Marine&rsquo;s global model for the sea temperature &ndash; on a common grid over the domain. Where a finer model covers a point but has no value there (e.g. land in a wave model) the point stays empty rather than taking a coarser model&rsquo;s value.</dd>
         <dt>ERA5 (ECMWF reanalysis)</dt>
         <dd>ECMWF&rsquo;s ERA5 global reanalysis (about 25&nbsp;km grid, hourly), via Open-Meteo&rsquo;s historical archive (no key; CC BY 4.0): air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), snow depth and the weather code &ndash; and at sea ERA5-Ocean&rsquo;s waves (significant wave height, mean period, direction). ERA5 runs about 5&ndash;6 days behind today, so the readout shows the newest hour it has (its age is shown); the first weeks are the preliminary ERA5T, replaced by final ERA5 two to three months later. Values are for the grid cell nearest the point, not a measurement. Chart periods reach back up to a year (ERA5 itself goes back to 1940). No visibility, cloud base or pressure tendency; the DLP saver is for measurements only. Surface maps (Mode: Surface) don&rsquo;t use Open-Meteo: they come from Google&rsquo;s copy of ERA5 (ARCO ERA5, 0.25&deg;, hourly from 1940 to about a week ago, the newest months as the preliminary ERA5T), through the page&rsquo;s small proxy (Google sends no CORS headers for it): each hour is one download of the whole globe per variable (about 2&nbsp;MB), so a map takes a second or two. Maps also have cloud base and wave peak period; humidity comes from temperature and dew point, snow depth from its water equivalent and density.</dd>
         <dt>ECMWF IFS hist. analysis</dt>
@@ -13922,7 +13922,7 @@
       mapColor: "#4f46e5", // indigo
     },
     omlatest: {
-      label: "Latest analysis (Open-Meteo)", get stations() { return weatherModelLocations(); }, countryOrder: ["Map point", "Last station viewed", "Saved locations"],
+      label: "Latest analysis (best available)", get stations() { return weatherModelLocations(); }, countryOrder: ["Map point", "Last station viewed", "Saved locations"],
       needsKey: false, fetch: (id) => fetchOpenMeteoLatestObservations(id, 240), credit: "Open-Meteo · best-match models, latest runs", model: true,
       mapColor: "#2563eb",
     },
@@ -14854,6 +14854,17 @@
     visibility: { kind: "ukv", f: "visibility_at_screen_level", scale: 0.001 },
     cloud_base: { kind: "ukv", f: "height_AGL_at_cloud_base_where_cloud_cover_2p5_oktas" },
   };
+  // "Latest analysis" maps: at each point the finest model there, read directly (as Open-Meteo's best
+  // match does): the weather from UKV, else MEPS, else GFS; waves from MET Norway's WW3 4 km, else
+  // AMM15, else NOAA's WW3 0.5°; sea temperature from AMM15, else Copernicus Marine's global model.
+  const WX_SURF_BLEND = {};
+  ["temperature", "dew_point", "humidity", "mslp", "precip", "snow", "wind_speed", "wind_gust", "visibility", "cloud_base"].forEach((k) => {
+    WX_SURF_BLEND[k] = { kind: "blend", parts: [WX_SURF_UKV[k], WX_SURF_MEPS[k], WX_SURF_GFS[k]].filter(Boolean) };
+  });
+  WX_SURF_BLEND.wave_hs = { kind: "blend", parts: [{ kind: "ww3", v: "hs", dirV: "dir" }, { kind: "arco", ds: "amm15wav", v: "VHM0", dirV: "VMDR" }, { kind: "ww3e", v: "Thgt", dirV: "Tdir" }] };
+  WX_SURF_BLEND.wave_tp = { kind: "blend", parts: [{ kind: "ww3", v: "tp" }, { kind: "arco", ds: "amm15wav", v: "VTPK" }, { kind: "ww3e", v: "Tper" }] };
+  WX_SURF_BLEND.wave_tm = { kind: "blend", parts: [{ kind: "ww3", v: "t02" }, { kind: "arco", ds: "amm15wav", v: "VTM02" }] };
+  WX_SURF_BLEND.sea_temp = { kind: "blend", parts: [{ kind: "arco", ds: "amm15sst", v: "thetao" }, { kind: "arco", ds: "glophy", v: "thetao" }] };
   const WX_SURF_ATM_ALL = ["temperature", "dew_point", "humidity", "mslp", "precip", "snow", "wind_speed", "wind_gust", "visibility", "cloud_base"];
   // Per model source: its parameters (in the readout's order) and where each comes from - the same
   // models as the source's point readout. latest: how its newest hour is found ("now" - the current
@@ -14861,9 +14872,7 @@
   const WX_SURFACE_SOURCES = {
     era5: { latest: { kind: "era5z" }, credit: "ECMWF ERA5 0.25° (Copernicus C3S; Google's ARCO ERA5 copy)", params: WX_SURF_ERA5 },
     ecmwfan: { latest: { kind: "now" }, credit: "ECMWF IFS + WAM 0.25° open data (CC BY 4.0, Google Cloud copy)", params: WX_SURF_ECMWF },
-    omlatest: { latest: { kind: "now" }, params: {
-      ...wxSurfOm(WX_SURF_FORECAST, "best_match", WX_SURF_ATM_ALL, WX_SURF_OM_ATM),
-      ...wxSurfOm(WX_SURF_MARINE, null, ["wave_hs", "wave_tp", "wave_tm", "sea_temp"], WX_SURF_OM_SEA) } },
+    omlatest: { latest: { kind: "now" }, credit: "Best available at each point: Met Office UKV 2 km, MET Norway MEPS 2.5 km, NOAA GFS 0.25°; waves MET Norway WW3 4 km, Met Office AMM15, NOAA WW3 0.5°; sea temperature AMM15, Copernicus global", params: WX_SURF_BLEND },
     ukmolatest: { latest: { kind: "now" }, credit: "Met Office UKV 2 km (Met Office open data on AWS) + AMM15 1.5 km sea (Copernicus Marine)", params: {
       ...WX_SURF_UKV,
       wave_hs: { kind: "arco", ds: "amm15wav", v: "VHM0", dirV: "VMDR" }, wave_tp: { kind: "arco", ds: "amm15wav", v: "VTPK" }, wave_tm: { kind: "arco", ds: "amm15wav", v: "VTM02" },
@@ -14955,7 +14964,7 @@
     const key = [sourceKey, paramKey, ms, bb.s, bb.n, bb.w, bb.e, f].join("|");
     if (!wxSurfGridCache.has(key)) {
       if (wxSurfGridCache.size > 40) wxSurfGridCache.delete(wxSurfGridCache.keys().next().value);
-      const one = (sp, extra) => (sp.kind === "om" ? wxSurfOpenMeteo(sp, ms, bb, fine ? 3 : 1, extra) : sp.kind === "nora3" ? wxSurfNora3(sp, ms, bb, f) : sp.kind === "ww3" ? wxSurfWw3(sp, ms, bb, f) : sp.kind === "meps" ? wxSurfMeps(sp, ms, bb, f) : sp.kind === "gfs" ? wxSurfGfs(sp, ms, bb, f) : sp.kind === "ecmwf" ? wxSurfEcmwf(sp, ms, bb, f) : sp.kind === "era5z" ? wxSurfEra5(sp, ms, bb, f) : sp.kind === "ukv" ? wxSurfUkv(sp, ms, bb, f) : sp.kind === "ww3e" ? wxSurfWw3Erddap(sp, ms, bb) : wxSurfArco(sp, ms, bb, f));
+      const one = (sp, extra) => (sp.kind === "blend" ? wxSurfBlend(sp, ms, bb, f) : sp.kind === "om" ? wxSurfOpenMeteo(sp, ms, bb, fine ? 3 : 1, extra) : sp.kind === "nora3" ? wxSurfNora3(sp, ms, bb, f) : sp.kind === "ww3" ? wxSurfWw3(sp, ms, bb, f) : sp.kind === "meps" ? wxSurfMeps(sp, ms, bb, f) : sp.kind === "gfs" ? wxSurfGfs(sp, ms, bb, f) : sp.kind === "ecmwf" ? wxSurfEcmwf(sp, ms, bb, f) : sp.kind === "era5z" ? wxSurfEra5(sp, ms, bb, f) : sp.kind === "ukv" ? wxSurfUkv(sp, ms, bb, f) : sp.kind === "ww3e" ? wxSurfWw3Erddap(sp, ms, bb) : wxSurfArco(sp, ms, bb, f));
       const p = Promise.all([one(spec, sameOm ? wind : null), wind && !sameOm ? one(wind).catch(() => null) : null])
         .then(([g, wg]) => {
           if (!Array.prototype.some.call(g.val, Number.isFinite)) throw new Error(`No ${WX_SURFACE_PARAMS[paramKey].label.toLowerCase()} values in this area at this time.`);
@@ -15130,7 +15139,7 @@
     if (!raw || !la || !lo || raw.length < n) throw new Error("MET Norway's WW3 returned an unexpected response.");
     const dr = spec.dirV ? parseDapAsciiBlock(text, spec.dirV) : null;
     const ok = (x) => Number.isFinite(x) && x > -900 && Math.abs(x) < 1e30;
-    return { nx: box.nx, ny: box.ny, lat: Float64Array.from(la), lon: Float64Array.from(lo),
+    return { nx: box.nx, ny: box.ny, lat: Float64Array.from(la), lon: Float64Array.from(lo), toCR: (la, lo) => { const q = toIdx(la, lo); return [(q[0] - box.i0) / box.st, (q[1] - box.j0) / box.st]; }, 
       val: Float32Array.from(raw.slice(0, n), (x) => (ok(x) ? x : NaN)), dir: dr ? Float32Array.from(dr.slice(0, n), (x) => (ok(x) ? x : NaN)) : null, time: ms };
   }
   // MET Norway's MEPS 2.5 km: a run every 3 hours (00, 03 … 21 UTC), each file 67 hourly steps
@@ -15195,7 +15204,7 @@
       } else x = ok(x) ? x * (spec.scale || 1) + (spec.offset || 0) : NaN;
       val[k] = x;
     }
-    return { nx: box.nx, ny: box.ny, lat: Float64Array.from(la), lon: Float64Array.from(lo), val,
+    return { nx: box.nx, ny: box.ny, lat: Float64Array.from(la), lon: Float64Array.from(lo), val, toCR: (la, lo) => { const q = toIdx(la, lo); return [(q[0] - box.i0) / box.st, (q[1] - box.j0) / box.st]; }, 
       dir: dr ? Float32Array.from(dr.slice(0, n), (x) => (ok(x) ? x : NaN)) : null, time: ms };
   }
   // GRIB2 message -> { ni, nj, la1, lo1, di, dj, scan, val: Float32Array (NaN missing) }: regular
@@ -15418,7 +15427,8 @@
       val[o] = field.val[q];
       if (dir) dir[o] = dirAll[q];
     }
-    return { nx, ny, lat, lon, val, dir, time: ms };
+    const toCR = (la, lo) => { let c = (lo - m0 * d) / (st * d); if (c < 0) c += 360 / (st * d); else if (c > nx - 1) c -= 360 / (st * d); return [c, (la - k0 * d) / (st * d)]; };
+    return { nx, ny, lat, lon, val, dir, time: ms, toCR };
   }
   // NOAA's WW3 (GFS-Wave) 0.5° hourly on PacIOOS ERDDAP: the domain and a node around it, one
   // variable per request (faster); land is NaN.
@@ -15434,7 +15444,8 @@
     const lats = [...new Set(rows.map((r) => +r[2]))], N = rows.length, nx = N / lats.length;
     const num = (x) => (x === "NaN" || x === "" ? NaN : +x);
     return { nx, ny: lats.length, lat: Float64Array.from(rows, (r) => +r[2]), lon: Float64Array.from(rows, (r) => +r[3]),
-      val: Float32Array.from(rows, (r) => num(r[4])), dir: drows ? Float32Array.from(drows, (r) => num(r[4])) : null, time: ms };
+      val: Float32Array.from(rows, (r) => num(r[4])), dir: drows ? Float32Array.from(drows, (r) => num(r[4])) : null, time: ms,
+      toCR: (la, lo) => [(lo - +rows[0][3]) / 0.5, (la - +rows[0][2]) / 0.5] };
   }
   // ECMWF open data on Google Cloud (kept from 2025 on; the newest runs about 8 hours after their
   // time): runs at 00 and 12 UTC, 3-hourly steps; each 3-hourly time from the newest run at or
@@ -15549,7 +15560,8 @@
     const dbuf = spec.dirF ? await wxSurfUkvFile(run, ms, spec.dirF) : null;
     const raw = wxSurfUkvGrid(hdf5, buf), draw = dbuf ? wxSurfUkvGrid(hdf5, dbuf) : null;
     const NI = 1042, NJ = 970, X0 = -1158000, Y0 = -1036000, D = 2000;
-    const box = wxSurfIndexBox(bb, (la, lo) => { const [x, y] = P.fwd(la, lo); return [(x - X0) / D, (y - Y0) / D]; }, NI, NJ, f * WX_SURF_GRID_NODES);
+    const toIdx = (la, lo) => { const [x, y] = P.fwd(la, lo); return [(x - X0) / D, (y - Y0) / D]; };
+    const box = wxSurfIndexBox(bb, toIdx, NI, NJ, f * WX_SURF_GRID_NODES);
     if (!box) throw new Error("This area is outside the Met Office UKV model's area (the British Isles and the seas around).");
     const nx = box.nx, ny = box.ny, N = nx * ny, lat = new Float64Array(N), lon = new Float64Array(N), val = new Float32Array(N), dir = draw ? new Float32Array(N) : null;
     for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) {
@@ -15561,7 +15573,7 @@
       val[o] = Number.isFinite(x) && Math.abs(x) < 1e20 ? x : NaN;
       if (dir) dir[o] = draw[q];
     }
-    return { nx, ny, lat, lon, val, dir, time: ms };
+    return { nx, ny, lat, lon, val, dir, time: ms, toCR: (la, lo) => { const q = toIdx(la, lo); return [(q[0] - box.i0) / box.st, (q[1] - box.j0) / box.st]; } };
   }
   // ERA5 on Google Cloud (ARCO ERA5, kept up to about a week ago, ERA5T for the newest months):
   // chunk i of a variable is hour i since 1900-01-01, the whole 0.25° globe (721 x 1440).
@@ -15591,6 +15603,42 @@
     }
     const field = { ni: lo.length, nj: la.length, la1: la[0], lo1: lo[0], di: Math.abs(lo[1] - lo[0]), dj: Math.abs(la[1] - la[0]), scan: la[1] > la[0] ? 0x40 : 0, val };
     return wxSurfLatLonSub(field, dir, bb, f, ms);
+  }
+  // A "blend" parameter: every part's grid (a part that fails or misses the area is left out), then
+  // a regular lat/lon grid over the domain (cells about square on the ground), each node from the
+  // first part whose grid covers it - bilinear from that grid's corners with a value (directions as
+  // unit vectors), or no value (e.g. land in a sea model) without falling through to a coarser one.
+  const WX_SURF_READ = { ww3: wxSurfWw3, ww3e: (sp, ms, bb) => wxSurfWw3Erddap(sp, ms, bb), arco: wxSurfArco, gfs: wxSurfGfs, meps: wxSurfMeps, ukv: wxSurfUkv };
+  async function wxSurfBlend(spec, ms, bb, f = 1) {
+    const gs = await Promise.all(spec.parts.map((sp) => WX_SURF_READ[sp.kind](sp, ms, bb, f).catch(() => null)));
+    if (!gs.some(Boolean)) throw new Error("None of the models has this hour for this area yet.");
+    const midLat = ((bb.s + bb.n) / 2) * Math.PI / 180, kx = Math.cos(midLat);
+    const n = f * WX_SURF_GRID_NODES, d = Math.max(bb.n - bb.s, (bb.e - bb.w) * kx) / (n - 1), dlat = d, dlon = d / kx;
+    const s0 = bb.s - 2 * dlat, w0 = bb.w - 2 * dlon, ny = Math.ceil((bb.n - bb.s) / dlat) + 5, nx = Math.ceil((bb.e - bb.w) / dlon) + 5, N = nx * ny;
+    const lat = new Float64Array(N), lon = new Float64Array(N), val = new Float32Array(N).fill(NaN), dir = gs.some((g) => g && g.dir) ? new Float32Array(N).fill(NaN) : null;
+    const used = new Set();
+    for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) {
+      const o = r * nx + c, la = s0 + r * dlat, lo = w0 + c * dlon;
+      lat[o] = la; lon[o] = lo;
+      for (let k = 0; k < gs.length; k++) {
+        const g = gs[k];
+        if (!g || !g.toCR) continue;
+        const [x, y] = g.toCR(la, lo);
+        if (!(x >= 0 && y >= 0 && x <= g.nx - 1 && y <= g.ny - 1)) continue;
+        const i = Math.min(Math.floor(x), g.nx - 2), j = Math.min(Math.floor(y), g.ny - 2), fx = x - i, fy = y - j;
+        let sw = 0, sv = 0, su = 0, sd = 0;
+        [[i, j, (1 - fx) * (1 - fy)], [i + 1, j, fx * (1 - fy)], [i, j + 1, (1 - fx) * fy], [i + 1, j + 1, fx * fy]].forEach(([ii, jj, w]) => {
+          const q = jj * g.nx + ii, v = g.val[q];
+          if (!(v === v) || w <= 0) return;
+          sw += w; sv += w * v;
+          if (g.dir && g.dir[q] === g.dir[q]) { const a = g.dir[q] * Math.PI / 180; su += w * Math.sin(a); sd += w * Math.cos(a); }
+        });
+        if (sw > 0) { val[o] = sv / sw; if (dir && (su || sd)) dir[o] = (Math.atan2(su, sd) * 180 / Math.PI + 360) % 360; }
+        used.add(k);
+        break;
+      }
+    }
+    return { nx, ny, lat, lon, val, dir, time: ms };
   }
   // Copernicus Marine ARCO time-chunked store of a dataset: URL from its STAC entry, then each
   // variable's .zarray/.zattrs (chunk shape, dtype, fill, scale/offset). Cached per page load.
@@ -15666,7 +15714,7 @@
       val = new Float32Array(n); dir = new Float32Array(n);
       for (let k = 0; k < n; k++) { val[k] = Math.hypot(a[k], b[k]); dir[k] = ((Math.atan2(a[k], b[k]) * 180) / Math.PI + 360) % 360; }
     }
-    return { nx: box.nx, ny: box.ny, lat, lon, val, dir, time: ms };
+    return { nx: box.nx, ny: box.ny, lat, lon, val, dir, time: ms, toCR: (la, lo) => { const q = toIdx(la, lo); return [(q[0] - box.i0) / box.st, (q[1] - box.j0) / box.st]; } };
   }
 
   // The window: one per page, reused; it asks this page for what to draw (window.__wxSurface).
@@ -15701,6 +15749,7 @@
     sources: () => [...document.getElementById("weatherSource").options].filter((o) => WX_SURFACE_SOURCES[o.value]).map((o) => [o.value, o.text]),
     setSource: (k) => { const el = document.getElementById("weatherSource"); el.value = k; el.dispatchEvent(new Event("change")); },
     // The window's Domain menu: the tab's Domain menu's choices; picking one sets it there too.
+    locations: () => savedLocations.filter((l) => ["1", "2", "3"].includes(String(l.group))).map((l) => ({ name: l.name, lat: l.lat, lon: l.lon, group: String(l.group) })),
     domains: () => [...document.getElementById("weatherSurfaceDomain").options].map((o) => [o.value, o.text]),
     setDomain: (k) => { const el = document.getElementById("weatherSurfaceDomain"); el.value = k; el.dispatchEvent(new Event("change")); },
   };
@@ -15767,6 +15816,31 @@
     var ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
     L.tileLayer(ESRI + "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Esri, HERE, Garmin, &copy; OpenStreetMap contributors · coastlines: Natural Earth" }).addTo(map);
     ["fill", "lbl", "lines"].forEach(function (n, k) { var p = map.createPane(n); p.style.zIndex = 350 + k * 10; p.style.pointerEvents = "none"; });
+    // Saved locations (the three Saved Locations colour groups), ticked in the bar: dots and names.
+    var locPane = map.createPane("locs"); locPane.style.zIndex = 640; locPane.style.pointerEvents = "none";
+    var locLayer = L.layerGroup().addTo(map), LOCCOL = { "1": "#a5382f", "2": "#2b5f9e", "3": "#2f7a3d" };
+    function drawLocs() {
+      locLayer.clearLayers();
+      var on = [];
+      Array.prototype.forEach.call(document.querySelectorAll("#locgrp input"), function (cb) { if (cb.checked) on.push(cb.getAttribute("data-g")); });
+      api.locations().filter(function (l) { return on.indexOf(String(l.group)) !== -1; }).forEach(function (l) {
+        L.circleMarker([l.lat, l.lon], { pane: "locs", radius: 4, color: "#fff", weight: 1.5, fillColor: LOCCOL[l.group], fillOpacity: 1, interactive: false })
+          .bindTooltip(l.name, { permanent: true, direction: "right", offset: [5, 0], className: "gtip", pane: "locs" }).addTo(locLayer);
+      });
+    }
+    (function () {
+      var saved = [];
+      try { saved = (localStorage.getItem("geocalc_wx_surface_locs") || "").split(","); } catch (e) {}
+      Array.prototype.forEach.call(document.querySelectorAll("#locgrp input"), function (cb) {
+        cb.checked = saved.indexOf(cb.getAttribute("data-g")) !== -1;
+        cb.onchange = function () {
+          var on = [];
+          Array.prototype.forEach.call(document.querySelectorAll("#locgrp input"), function (x) { if (x.checked) on.push(x.getAttribute("data-g")); });
+          try { localStorage.setItem("geocalc_wx_surface_locs", on.join(",")); } catch (e) {}
+          drawLocs();
+        };
+      });
+    })();
     L.tileLayer(ESRI + "World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, pane: "lbl", opacity: 0.85 }).addTo(map);
     var cFill = document.createElement("canvas"), cLines = document.createElement("canvas");
     cFill.style.opacity = "0.8";
@@ -15850,6 +15924,7 @@
       if (domainChanged) { R = null; vbuf = null; userMoved = false; fitDomain(); }
       document.title = sel.param.label + " · " + sel.source + " · " + sel.domain;
       $("ttl").textContent = sel.domain;
+      drawLocs();
       var ds = $("dom");
       ds.innerHTML = "";
       api.domains().forEach(function (kv) { ds.add(new Option(kv[1], kv[0])); });
@@ -16344,6 +16419,8 @@
       "#bar button{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:4px;padding:1px 5px;font:inherit;font-weight:600;cursor:pointer}" +
       "#bar button:hover{filter:brightness(1.2)}#bar button:disabled{opacity:.4;cursor:default}" +
       "#tlab{font-family:ui-monospace,Consolas,monospace;font-weight:600;min-width:100px;text-align:center}" +
+      ".lg1{color:#e08e85}.lg1 input{accent-color:#a5382f}.lg2{color:#7fb0e0}.lg2 input{accent-color:#2b5f9e}.lg3{color:#7fca8f}.lg3 input{accent-color:#2f7a3d}" +
+      ".gtip{background:transparent;border:0;box-shadow:none;font-size:11px;font-weight:600;padding:0 2px;color:#1b1f24;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}.gtip:before{display:none}" +
       ".grp{display:inline-flex;align-items:center;gap:5px 8px;flex-wrap:wrap}.grp+.grp{border-left:1px solid #454d56;padding-left:9px}" +
       "#msg{color:#9aa0a6;overflow:hidden;text-overflow:ellipsis;min-width:0}#msg.err{color:#ff9b8f}" +
       "#hov{margin-left:auto;font-family:ui-monospace,Consolas,monospace;color:#cfe3ff}" +
@@ -16365,6 +16442,8 @@
       '<label class="cb" id="arrlbl" title="Direction arrows: waves towards where they go, currents towards where they flow" hidden><input id="arrows" type="checkbox" checked>Arrows</label>' +
       '<label class="cb" title="Latitude/longitude lines"><input id="grid" type="checkbox" checked>Lat/lon grid</label>' +
       '<label class="cb" title="The model grid nodes read (blue dots; rings where the model has no value)"><input id="nodes" type="checkbox">Grid</label></span>' +
+      '<span class="grp" id="locgrp" title="Saved locations, by their colour group"><label class="cb lg1"><input type="checkbox" data-g="1">Location</label>' +
+      '<label class="cb lg2"><input type="checkbox" data-g="2">Location</label><label class="cb lg3"><input type="checkbox" data-g="3">Location</label></span>' +
       '<span id="res"></span><span id="ttl" hidden></span><span id="msg"></span><span id="hov"></span></div>' +
       '<div id="map"></div><canvas id="legend" hidden></canvas><div id="credit"></div>' +
       '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"><\/script>' +
