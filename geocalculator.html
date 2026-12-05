@@ -2567,7 +2567,7 @@
         <dt>Date &amp; time</dt>
         <dd>Times are UTC, every 3 hours from the start of today to the end of the model's forecast; Previous / Next step 3 hours, across days. Precipitation is the total of the hour before the time shown; wind gust is the hour's highest gust; wind and wave directions are where they come <em>from</em>. Present weather is the model's WMO weather code as text.</dd>
         <dt>Mode</dt>
-        <dd><b>Point</b> (the menu at the bottom right): the forecast for the coordinates, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the coordinates give way to a <b>Domain</b> menu (Northern Europe, the North Sea, West of Shetland or the North Atlantic) and a <b>Parameter</b> menu (the model&rsquo;s parameters: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, currents), and <b>Show surface</b> opens the map in its own window for the date and time picked (the same window as the Weather tab&rsquo;s Surface maps: colours, isolines, wind barbs, wave and current arrows, saved locations; &#9664; / &#9654; or the arrow keys step 3 hours, <b>Now</b> goes back to the current 3-hour slot; the tab&rsquo;s date and time follow it, and changing them, the source, parameter or domain here redraws it). The models are read straight from their producers&rsquo; open data, not from Open-Meteo: <b>ECMWF</b> &ndash; IFS and WAM 0.25&deg; open data, 3-hourly to 6 days ahead and 6-hourly to 15 days (from the newest 00 or 12 UTC run, published about 8 hours after it); <b>NOAA GFS</b> &ndash; GFS 0.25&deg; from NOAA&rsquo;s copy on AWS, hourly to 5 days and 3-hourly to 16 days, waves from NOAA&rsquo;s WW3 0.5&deg; (about 6 days ahead); <b>Met Office</b> &ndash; the UKV 2&nbsp;km model (the British Isles and the seas around; the 03 and 15 UTC runs reach 5 days ahead, the others 2 days or 12 hours), the sea from the AMM15 1.5&nbsp;km shelf-seas model (Copernicus Marine). <b>DWD ICON</b> &ndash; ICON-EU (about 6.5&nbsp;km; 29.5&ndash;70.5&deg;&nbsp;N, 23.5&deg;&nbsp;W&ndash;62.5&deg;&nbsp;E, 5 days ahead), beyond its area or its 5 days the global ICON (about 13&nbsp;km, 7 days), from DWD&rsquo;s open data through the page&rsquo;s small proxy (DWD sends no CORS headers); hourly to 78&nbsp;h, then 3-hourly; ICON&rsquo;s own triangular grid, each map point taking the nearest cell&rsquo;s value; no visibility, and cloud base (its ceiling) from ICON-EU only; no waves. Precipitation is per hour: where the model&rsquo;s steps are 3 or 6 hours apart, the hourly average over the step.</dd>
+        <dd><b>Point</b> (the menu at the bottom right): the forecast for the coordinates, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the coordinates give way to a <b>Domain</b> menu (Northern Europe, the North Sea, West of Shetland or the North Atlantic) and a <b>Parameter</b> menu (the model&rsquo;s parameters: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, currents), and <b>Show surface</b> opens the map in its own window for the date and time picked (the same window as the Weather tab&rsquo;s Surface maps: colours, isolines, wind barbs, wave and current arrows, saved locations; &#9664; / &#9654; or the arrow keys step 3 hours, <b>Now</b> goes back to the current 3-hour slot; the tab&rsquo;s date and time follow it, and changing them, the source, parameter or domain here redraws it). The models are read straight from their producers&rsquo; open data, not from Open-Meteo: <b>ECMWF</b> &ndash; IFS and WAM 0.25&deg; open data, 3-hourly to 6 days ahead and 6-hourly to 15 days (from the newest 00 or 12 UTC run, published about 8 hours after it); <b>NOAA GFS</b> &ndash; GFS 0.25&deg; from NOAA&rsquo;s copy on AWS, hourly to 5 days and 3-hourly to 16 days, waves from NOAA&rsquo;s WW3 0.5&deg; (about 6 days ahead); <b>Met Office</b> &ndash; the UKV 2&nbsp;km model (the British Isles and the seas around; the 03 and 15 UTC runs reach 5 days ahead, the others 2 days or 12 hours), the sea from the AMM15 1.5&nbsp;km shelf-seas model (Copernicus Marine). <b>DWD ICON</b> &ndash; ICON-EU (about 6.5&nbsp;km; 29.5&ndash;70.5&deg;&nbsp;N, 23.5&deg;&nbsp;W&ndash;62.5&deg;&nbsp;E, 5 days ahead), beyond its area or its 5 days the global ICON (about 13&nbsp;km, 7 days), from DWD&rsquo;s open data through the page&rsquo;s small proxy (DWD sends no CORS headers); hourly to 78&nbsp;h, then 3-hourly; ICON&rsquo;s own triangular grid, each map point taking the nearest cell&rsquo;s value; no visibility, and cloud base (its ceiling) from ICON-EU only; waves from DWD&rsquo;s wave models &ndash; EWAM (0.1&deg;&nbsp;&times;&nbsp;0.05&deg;, 30&ndash;66&deg;&nbsp;N, 10.5&deg;&nbsp;W&ndash;42&deg;&nbsp;E, hourly to 78&nbsp;h), beyond it GWAM (0.25&deg;, 3-hourly to 7 days): wave height and direction, and the mean period (T<sub>m&minus;1,0</sub>, the energy period); no peak period. Precipitation is per hour: where the model&rsquo;s steps are 3 or 6 hours apart, the hourly average over the step.</dd>
         <dt>Series</dt>
         <dd>Opens every parameter's whole forecast (hourly) on one chart, one y-axis per unit; the Period menu in its top-left corner shows the first 1, 2, 3, 5 or 7 days, or the model's whole range (Max). Temperature, pressure, wind speed and wave height are shown at first; tick the others in the legend. Drag across the chart to zoom; export as PNG or CSV.</dd>
       </dl>
@@ -14898,6 +14898,9 @@
     wind_speed: wxSurfIconSpec("U_10M", { v2: "V_10M" }),
     wind_gust: wxSurfIconSpec("VMAX_10M"),
     cloud_base: wxSurfIconSpec("CEILING", { min: 0, max: 15000 }, ["icon-eu"]),
+    // Waves: DWD's EWAM, beyond its area or 78 h GWAM (mean period: Tm-1,0).
+    wave_hs: { kind: "blend", parts: ["ewam", "gwam"].map((model) => ({ kind: "dwdwave", model, v: "swh", dirV: "mwd" })) },
+    wave_tm: { kind: "blend", parts: ["ewam", "gwam"].map((model) => ({ kind: "dwdwave", model, v: "tm10" })) },
   };
   const WX_SURF_ATM_ALL = ["temperature", "dew_point", "humidity", "mslp", "precip", "snow", "wind_speed", "wind_gust", "visibility", "cloud_base"];
   // Per model source: its parameters (in the readout's order) and where each comes from - the same
@@ -14911,7 +14914,7 @@
       ...WX_SURF_UKV,
       wave_hs: { kind: "arco", ds: "amm15wav", v: "VHM0", dirV: "VMDR" }, wave_tp: { kind: "arco", ds: "amm15wav", v: "VTPK" }, wave_tm: { kind: "arco", ds: "amm15wav", v: "VTM02" },
       sea_temp: { kind: "arco", ds: "amm15sst", v: "thetao" }, current_speed: { kind: "arco", ds: "amm15cur", v: "uo", v2: "vo" } } },
-    iconfc: { latest: { kind: "now" }, credit: "DWD ICON-EU 6.5 km, global ICON 13 km beyond its area or 5 days (DWD open data)", params: WX_SURF_ICON },
+    iconfc: { latest: { kind: "now" }, credit: "DWD ICON-EU 6.5 km, global ICON 13 km beyond its area or 5 days; waves EWAM, GWAM beyond (DWD open data)", params: WX_SURF_ICON },
     gfs: { latest: { kind: "now" }, credit: "NOAA GFS 0.25° (NOAA Open Data on AWS) + WW3 0.5° waves (PacIOOS ERDDAP)", params: WX_SURF_GFS },
     metnolatest: { latest: { kind: "now" }, credit: "MET Norway MEPS 2.5 km (thredds.met.no) + WW3 4 km waves", params: {
       ...WX_SURF_MEPS,
@@ -15357,7 +15360,10 @@
       if (dir) dir[o] = dirAll[q];
     }
     const toCR = (la, lo) => { let c = (lo - m0 * d) / (st * d); if (c < 0) c += 360 / (st * d); else if (c > nx - 1) c -= 360 / (st * d); return [c, (la - k0 * d) / (st * d)]; };
-    return { nx, ny, lat, lon, val, dir, time: ms, toCR };
+    // (Within the field's own area - a regional model's: beyond it a blend takes the next model.)
+    const latLo = north ? field.la1 : field.la1 - (field.nj - 1) * field.dj, latHi = latLo + (field.nj - 1) * field.dj, global = field.ni * d >= 359.9;
+    const inArea = (la, lo) => la >= latLo - 1e-6 && la <= latHi + 1e-6 && (global || (((lo - field.lo1) % 360) + 360) % 360 <= (field.ni - 1) * d + 1e-6);
+    return { nx, ny, lat, lon, val, dir, time: ms, toCR, inArea };
   }
   // NOAA's WW3 (GFS-Wave) 0.5° hourly on PacIOOS ERDDAP: the domain and a node around it, one
   // variable per request (faster); land is NaN.
@@ -15513,6 +15519,156 @@
     }
     return { nx, ny, lat, lon, val, dir, time: ms, toCR: (la, lo) => { const q = toIdx(la, lo); return [(q[0] - box.i0) / box.st, (q[1] - box.j0) / box.st]; } };
   }
+  // bzip2 decompression (DWD's wave model files): Huffman + move-to-front + run-length stages, then
+  // the inverse Burrows-Wheeler transform and the final run-length decoding, block by block (and
+  // stream by stream, for concatenated files). No CRC check.
+  function bunzip2(u8) {
+    // (A bit reader over a 24-bit window; pos counts bits read.)
+    let pos = 0, acc = 0, accN = 0, bytePos = 0;
+    const bits = (n) => {
+      while (accN < n) {
+        if (bytePos >= u8.length) throw new Error("bzip2: unexpected end of data.");
+        acc = ((acc << 8) | u8[bytePos++]) & 0xffffffff;
+        accN += 8;
+      }
+      accN -= n;
+      pos += n;
+      return (acc >>> accN) & ((1 << n) - 1);
+    };
+    const align = () => { const r = accN & 7; accN -= r; pos += r; };
+    const chunks = [];
+    let total = 0;
+    while (bytePos - (accN >> 3) + 4 <= u8.length) {
+      align();
+      if (bits(8) !== 0x42 || bits(8) !== 0x5a || bits(8) !== 0x68) break; // "BZh"
+      const level = bits(8) - 48;
+      if (level < 1 || level > 9) throw new Error("bzip2: bad header.");
+      const tt = new Uint32Array(level * 100000);
+      for (;;) {
+        const m1 = bits(24), m2 = bits(24);
+        if (m1 === 0x177245 && m2 === 0x385090) { bits(16); bits(16); break; } // end of stream (+ CRC)
+        if (m1 !== 0x314159 || m2 !== 0x265359) throw new Error("bzip2: bad block.");
+        bits(16); bits(16); // block CRC
+        if (bits(1)) throw new Error("bzip2: randomised blocks aren't supported.");
+        const origPtr = bits(24);
+        // The bytes in use.
+        const used = bits(16), seq = [];
+        for (let i = 0; i < 16; i++) if (used & (0x8000 >> i)) { const w = bits(16); for (let j = 0; j < 16; j++) if (w & (0x8000 >> j)) seq.push(i * 16 + j); }
+        const alpha = seq.length + 2, nGroups = bits(3), nSel = bits(15);
+        // Selectors (move-to-front coded).
+        const mtfG = [0, 1, 2, 3, 4, 5].slice(0, nGroups), sel = new Uint8Array(nSel);
+        for (let i = 0; i < nSel; i++) {
+          let j = 0;
+          while (bits(1)) j++;
+          const v = mtfG[j];
+          mtfG.splice(j, 1); mtfG.unshift(v);
+          sel[i] = v;
+        }
+        // Code lengths per table -> canonical decoding tables (limit/base/perm).
+        const tables = [];
+        for (let t = 0; t < nGroups; t++) {
+          const len = new Uint8Array(alpha);
+          let L = bits(5);
+          for (let i = 0; i < alpha; i++) {
+            for (;;) { if (L < 1 || L > 20) throw new Error("bzip2: bad code length."); if (!bits(1)) break; L += bits(1) ? -1 : 1; }
+            len[i] = L;
+          }
+          let minL = 32, maxL = 0;
+          for (let i = 0; i < alpha; i++) { if (len[i] > maxL) maxL = len[i]; if (len[i] < minL) minL = len[i]; }
+          const perm = [], limit = new Int32Array(maxL + 2), base = new Int32Array(maxL + 2);
+          for (let l = minL; l <= maxL; l++) for (let i = 0; i < alpha; i++) if (len[i] === l) perm.push(i);
+          let code = 0, k = 0;
+          for (let l = minL; l <= maxL; l++) {
+            const start = k;
+            for (let i = 0; i < alpha; i++) if (len[i] === l) k++;
+            base[l] = code - start; // symbol index = code - base
+            code += k - start;
+            limit[l] = code - 1;
+            code <<= 1;
+          }
+          tables.push({ minL, maxL, perm, limit, base });
+        }
+        // Symbols: RUNA/RUNB runs of the front byte, else move-to-front positions.
+        const mtf = seq.slice(), counts = new Uint32Array(256);
+        let n = 0, g = 0, left = 0, tb = null, run = 0, runW = 1;
+        const flush = () => {
+          if (!run) return;
+          const b = mtf[0];
+          if (n + run > tt.length) throw new Error("bzip2: block overflow.");
+          counts[b] += run;
+          for (let r = 0; r < run; r++) tt[n++] = b;
+          run = 0; runW = 1;
+        };
+        for (;;) {
+          if (!left) { if (g >= nSel) throw new Error("bzip2: out of selectors."); tb = tables[sel[g++]]; left = 50; }
+          left--;
+          let l = tb.minL, code = bits(l);
+          while (l <= tb.maxL && code > tb.limit[l]) { code = (code << 1) | bits(1); l++; }
+          if (l > tb.maxL) throw new Error("bzip2: bad Huffman code.");
+          const sym = tb.perm[code - tb.base[l]];
+          if (sym === 0 || sym === 1) { run += runW << sym; runW <<= 1; continue; }
+          flush();
+          if (sym === alpha - 1) break; // end of block
+          const j = sym - 1, b = mtf[j];
+          mtf.splice(j, 1); mtf.unshift(b);
+          if (n >= tt.length) throw new Error("bzip2: block overflow.");
+          counts[b]++;
+          tt[n++] = b;
+        }
+        if (origPtr >= n) throw new Error("bzip2: bad origin pointer.");
+        // Inverse BWT: tt[i] high bits <- the next position.
+        const cum = new Uint32Array(256);
+        for (let i = 0, s = 0; i < 256; i++) { cum[i] = s; s += counts[i]; }
+        for (let i = 0; i < n; i++) { const b = tt[i] & 0xff; tt[cum[b]++] |= i << 8; }
+        // Out, undoing the first run-length stage (4 equal bytes + a count).
+        let buf = new Uint8Array(n + (n >> 2) + 1024), o = 0, p = tt[origPtr] >>> 8, last = -1, same = 0;
+        for (let k = 0; k < n; k++) {
+          const e = tt[p], b = e & 0xff;
+          p = e >>> 8;
+          if (o + 256 > buf.length) { const big = new Uint8Array(buf.length * 2); big.set(buf.subarray(0, o)); buf = big; }
+          if (same === 4) {
+            for (let r = 0; r < b; r++) buf[o++] = last;
+            same = 0; last = -1;
+            continue;
+          }
+          if (b === last) same++; else { same = 1; last = b; }
+          buf[o++] = b;
+        }
+        chunks.push(buf.subarray(0, o));
+        total += o;
+      }
+    }
+    const res = new Uint8Array(total);
+    let off = 0;
+    for (const c of chunks) { res.set(c, off); off += c.length; }
+    return res;
+  }
+  // DWD's wave models (open data, through the page's proxy - no CORS headers there): EWAM 0.1° x
+  // 0.05° over Europe (30-66° N, 10.5° W-42° E; hourly to 78 h) and GWAM 0.25° globally (3-hourly to
+  // 174 h), runs at 00 and 12 UTC; a bzip2-compressed GRIB2 file per variable and step; land masked.
+  const DWD_WAVE_PROXY = "https://frost-proxy.alluzeff.workers.dev/dwdwave";
+  const WX_SURF_DWD_WAVE = { ewam: { len: 78, every: 1 }, gwam: { len: 174, every: 3 } };
+  async function wxSurfDwdWaveField(model, v, run, step) {
+    const d = new Date(run), hh = String(d.getUTCHours()).padStart(2, "0"), ymdh = d.toISOString().slice(0, 13).replace(/[-T]/g, "");
+    const res = await fetchWithTimeout(`${DWD_WAVE_PROXY}/${model}/${hh}/${v}/${model.toUpperCase()}_${v.toUpperCase()}_${ymdh}_${String(step).padStart(3, "0")}.grib2.bz2`, 90000);
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`DWD's open data didn't answer (HTTP ${res.status}).`);
+    return grib2Decode(bunzip2(new Uint8Array(await res.arrayBuffer())).buffer);
+  }
+  async function wxSurfDwdWave(spec, ms, bb, f = 1) {
+    const M = WX_SURF_DWD_WAVE[spec.model], H = 3600e3;
+    let run = Math.floor(Math.min(ms, Date.now()) / (12 * H)) * 12 * H, field = null, step = 0;
+    for (let k = 0; k < 4 && !field; k++, run -= 12 * H) {
+      step = Math.round((ms - run) / H);
+      if (step > M.len) break;
+      if (step % M.every) throw new Error(`DWD's ${spec.model.toUpperCase()} has only every ${M.every} hours.`);
+      field = await wxSurfDwdWaveField(spec.model, spec.v, run, step);
+    }
+    if (!field) throw new Error(`No ${spec.model.toUpperCase()} run covers this time (DWD keeps about two days of runs).`);
+    run += 12 * H;
+    const dirF = spec.dirV ? await wxSurfDwdWaveField(spec.model, spec.dirV, run, step) : null;
+    return wxSurfLatLonSub(field, dirF ? dirF.val : null, bb, f, ms);
+  }
   // DWD's ICON (open data, through the page's proxy - DWD sends no CORS headers): ICON-EU 6.5 km
   // (runs at 00/06/12/18 UTC to 120 h, the others to 51 h) and the global ICON 13 km (00/12 UTC to
   // 180 h, 06/18 to 120 h); hourly steps to 78 h, then 3-hourly. A file per parameter, run and
@@ -15530,6 +15686,8 @@
     if (hit && Date.now() - hit.at < 10 * 60e3) return hit.p;
     const e = { at: Date.now() };
     e.p = fetchWithTimeout(`${ICON_PROXY}/${model}/T_2M/runs`, 30000).then((res) => {
+      // (DWD always has the list: a 404 is the page's proxy without its /icon route - not yet redeployed.)
+      if (res.status === 404) throw new Error("The page's proxy (Cloudflare Worker) has no ICON route yet - it needs redeploying with the current cloudflare/frost-proxy.js.");
       if (!res.ok) throw new Error(`DWD's open data didn't answer (HTTP ${res.status}).`);
       return res.text();
     }).then((t) => [...new Set([...t.matchAll(/(\d{4}-\d{2}-\d{2}T\d{2})%3A00\//g)].map((m) => Date.parse(m[1] + ":00Z")))].sort((a, b) => b - a));
@@ -15661,10 +15819,12 @@
   // a regular lat/lon grid over the domain (cells about square on the ground), each node from the
   // first part whose grid covers it - bilinear from that grid's corners with a value (directions as
   // unit vectors), or no value (e.g. land in a sea model) without falling through to a coarser one.
-  const WX_SURF_READ = { icon: wxSurfIcon, ww3: wxSurfWw3, ww3e: (sp, ms, bb) => wxSurfWw3Erddap(sp, ms, bb), arco: wxSurfArco, gfs: wxSurfGfs, meps: wxSurfMeps, ukv: wxSurfUkv };
+  const WX_SURF_READ = { icon: wxSurfIcon, dwdwave: wxSurfDwdWave, ww3: wxSurfWw3, ww3e: (sp, ms, bb) => wxSurfWw3Erddap(sp, ms, bb), arco: wxSurfArco, gfs: wxSurfGfs, meps: wxSurfMeps, ukv: wxSurfUkv };
   async function wxSurfBlend(spec, ms, bb, f = 1) {
-    const gs = await Promise.all(spec.parts.map((sp) => WX_SURF_READ[sp.kind](sp, ms, bb, f).catch(() => null)));
-    if (!gs.some(Boolean)) throw new Error("None of the models has this hour for this area yet.");
+    const errs = [];
+    const gs = await Promise.all(spec.parts.map((sp) => WX_SURF_READ[sp.kind](sp, ms, bb, f).catch((e) => { errs.push(e); return null; })));
+    // (None answered: the first model's reason - e.g. a proxy route not deployed - rather than a guess.)
+    if (!gs.some(Boolean)) throw errs[0] && errs[0].message ? errs[0] : new Error("None of the models has this hour for this area yet.");
     const midLat = ((bb.s + bb.n) / 2) * Math.PI / 180, kx = Math.cos(midLat);
     const n = f * WX_SURF_GRID_NODES, d = Math.max(bb.n - bb.s, (bb.e - bb.w) * kx) / (n - 1), dlat = d, dlon = d / kx;
     const s0 = bb.s - 2 * dlat, w0 = bb.w - 2 * dlon, ny = Math.ceil((bb.n - bb.s) / dlat) + 5, nx = Math.ceil((bb.e - bb.w) / dlon) + 5, N = nx * ny;
@@ -24255,7 +24415,7 @@
   const FC_SURFACE = {
     ecmwf: { src: "ecmwfan", hours: 348, label: "ECMWF IFS + WAM 0.25°" },
     gfs: { src: "gfs", hours: 378, label: "NOAA GFS 0.25° + WW3 waves" },
-    icon: { src: "iconfc", hours: 168, label: "DWD ICON-EU + ICON" },
+    icon: { src: "iconfc", hours: 168, label: "DWD ICON + EWAM/GWAM" },
     ukmo: { src: "ukmolatest", hours: 114, label: "Met Office UKV 2 km + AMM15 sea" },
   };
   let fcSurfT = null; // the hour shown (ms)

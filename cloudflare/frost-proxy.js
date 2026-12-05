@@ -60,6 +60,9 @@
 //   no CORS headers (the Forecast tab's Surface maps). Paths /icon/<model>/<PARAM>/runs (the list
 //   of its runs) and /icon/<model>/<PARAM>/<YYYY-MM-DDTHH>/<PTnnnH00M> (one field, GRIB2 on ICON's
 //   own triangular grid; CLAT/CLON give the cells' coordinates).
+// - DWD's wave models (https://opendata.dwd.de/weather/maritime/wave_models/<ewam|gwam>/grib/...) -
+//   same server, for the same maps. Path /dwdwave/<model>/<00|12>/<variable>/<MODEL>_<VAR>_
+//   <YYYYMMDDHH>_<step>.grib2.bz2.
 //
 // The keys are added here, server-side, so they never appear in the page source. Only GET
 // requests for those read-only paths are forwarded - it can't be used as a general proxy.
@@ -100,6 +103,7 @@ const ERA5 = "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_3
 const ERA5_PATH = /^\/era5\/(\.zattrs|(?:latitude|longitude)\/0|[a-z0-9_]{2,90}\/\d{1,7}\.0\.0)$/;
 const ICON = "https://opendata.dwd.de/weather/nwp/v1/m/";
 const ICON_PATH = /^\/icon\/(icon-eu|icon)\/([A-Z0-9_]{1,12})\/(?:runs|(\d{4}-\d{2}-\d{2}T\d{2})\/(PT\d{3}H00M))$/;
+const DWD_WAVE_PATH = /^\/dwdwave\/(ewam|gwam)\/(00|12)\/([a-z0-9_]{2,8})\/((?:EWAM|GWAM)_[A-Z0-9_]{2,8}_\d{10}_\d{3}\.grib2\.bz2)$/;
 const NDBC_PATH = /^\/ndbc\/(realtime2\/[A-Z0-9]{4,7}\.txt|stdmet\/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\/[a-z0-9]{4,7}(\d{5,6})?\.txt(\.gz)?|historical\/stdmet\/[a-z0-9]{4,7}h\d{4}\.txt\.gz)$/;
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -173,6 +177,8 @@ function route(url, env) {
       ? { upstream: `${ICON}${model}/p/${param}/r/${run}%3A00/s/${step}.grib2`, auth: {}, maxAge: 86400 }
       : { upstream: `${ICON}${model}/p/${param}/r/`, auth: {}, maxAge: 300 };
   }
+  const dwdWave = DWD_WAVE_PATH.exec(url.pathname);
+  if (dwdWave) return { upstream: `https://opendata.dwd.de/weather/maritime/wave_models/${dwdWave[1]}/grib/${dwdWave[2]}/${dwdWave[3]}/${dwdWave[4]}`, auth: {}, maxAge: 86400 };
   const ndbc = NDBC_PATH.exec(url.pathname);
   if (ndbc) return { upstream: `${NDBC}data/${ndbc[1]}`, auth: {} };
   if (url.pathname === "/ndbc/station_page") {
