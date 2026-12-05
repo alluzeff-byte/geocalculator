@@ -2889,11 +2889,11 @@
             <option value="imgw">IMGW (Poland)</option>
             <option value="ogimet">OGIMET (Russia+)</option>
             <option value="awc">METAR (airports)</option>
+            <option value="metnolatest">MET Norway MEPS + WW3 waves</option>
             <option value="omlatest">Latest analysis (Open-Meteo)</option>
             <option value="era5">ERA5 (ECMWF reanalysis)</option>
             <option value="ecmwfan">ECMWF IFS hist. analysis</option>
             <option value="nora3">NORA3 (MET Norway hindcast)</option>
-            <option value="metnolatest">MET Norway MEPS + WW3 waves</option>
             <option value="ukmolatest">Met Office UKV + AMM15 sea</option>
             <option value="gfs">NOAA GFS + GFS-Wave</option>
             <option value="cmemslatest">Copernicus Marine analysis</option>
@@ -2934,9 +2934,9 @@
         <dt>Met Office UKV + AMM15 sea</dt>
         <dd>The Met Office&rsquo;s own models, up to the current hour, via Open-Meteo (model <code>ukmo_seamless</code>): the UKV 2&nbsp;km model over the UK, Ireland and the nearby seas (the northern North Sea included), the global 10&nbsp;km model elsewhere; each hour from the latest run. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, cloud base (UKV only) and the weather code (no snow depth). At sea on the North-West European shelf (46&ndash;62.7&deg;&nbsp;N, 16&deg;&nbsp;W&ndash;13&deg;&nbsp;E: the North Sea, Irish Sea, Channel, Biscay and west of Ireland) also the Met Office&rsquo;s AMM15 1.5&nbsp;km ocean models, hourly from Copernicus Marine (NWSHELF analysis-forecast, no login): waves from WAVEWATCH&nbsp;III &ndash; significant wave height, peak and mean (Tm02) period, mean direction (from) &ndash; and from NEMO the sea surface temperature and surface current (speed, and the direction it flows towards), <em>with</em> the tides. The readout and chart periods up to 30 days come from Open-Meteo&rsquo;s forecast API, which keeps the runs for about 8 weeks; longer periods (90 days to 5 years) from its historical forecast archive &ndash; the same first hours of each run, joined up &ndash; which has the Met Office models from about March 2022 (AMM15 sea values from 29 September 2023). A long period for a point Open-Meteo hasn&rsquo;t served lately can take a minute or more to load. These are the models&rsquo; shortest-range forecast hours, not forecasts made days ahead. Model values for the nearest grid cell, not measurements.</dd>
         <dt>NOAA GFS + GFS-Wave</dt>
-        <dd>NOAA&rsquo;s Global Forecast System, via Open-Meteo (no key; CC BY 4.0; model <code>gfs_seamless</code>: GFS on a 0.11&ndash;0.25&deg; grid worldwide, over the US the HRRR 3&nbsp;km model for its first hours); each hour from the latest run, up to the current hour. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, snow depth and the weather code (no cloud base). At sea also GFS-Wave 0.25&deg; (WAVEWATCH&nbsp;III): significant wave height, mean period and direction (no peak period). The readout and chart periods up to 30 days come from the forecast API (about 8 weeks kept); 90 days to 5 years from Open-Meteo&rsquo;s historical forecast archive &ndash; GFS from April 2021, GFS-Wave from 19 June 2024. Waves before that come from NOAA&rsquo;s WAVEWATCH&nbsp;III archive on ERDDAP (PacIOOS; the same operational wave model &ndash; GFS-Wave since March 2021 &ndash; on a coarser 0.5&deg; grid, read every 3 hours and interpolated to each hour): significant wave height, <em>peak</em> period and peak direction. That server is slow, so a 3- or 5-year period takes a minute or two longer. A long period for a point Open-Meteo hasn&rsquo;t served lately can take a minute or more to load. These are the shortest-range forecast hours of each run, not forecasts made days ahead. Model values for the nearest grid cell, not measurements.</dd>
+        <dd>NOAA&rsquo;s Global Forecast System, via Open-Meteo (no key; CC BY 4.0; model <code>gfs_seamless</code>: GFS on a 0.11&ndash;0.25&deg; grid worldwide, over the US the HRRR 3&nbsp;km model for its first hours); each hour from the latest run, up to the current hour. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, snow depth and the weather code (no cloud base). At sea also GFS-Wave 0.25&deg; (WAVEWATCH&nbsp;III): significant wave height, mean period and direction (no peak period). The readout and chart periods up to 30 days come from the forecast API (about 8 weeks kept); 90 days to 5 years from Open-Meteo&rsquo;s historical forecast archive &ndash; GFS from April 2021, GFS-Wave from 19 June 2024. Waves before that come from NOAA&rsquo;s WAVEWATCH&nbsp;III archive on ERDDAP (PacIOOS; the same operational wave model &ndash; GFS-Wave since March 2021 &ndash; on a coarser 0.5&deg; grid, read every 3 hours and interpolated to each hour): significant wave height, <em>peak</em> period and peak direction. That server is slow, so a 3- or 5-year period takes a minute or two longer. A long period for a point Open-Meteo hasn&rsquo;t served lately can take a minute or more to load. These are the shortest-range forecast hours of each run, not forecasts made days ahead. Model values for the nearest grid cell, not measurements. Surface maps (Mode: Surface) don&rsquo;t use Open-Meteo, so there is no allowance to wait for: the weather comes straight from NOAA&rsquo;s GFS 0.25&deg; files on AWS (NOAA Open Data; runs at 00, 06, 12 and 18&nbsp;UTC, published about 4 hours later; each hour from the newest run at or before it; cloud base is GFS&rsquo;s cloud <em>ceiling</em>, the base of the lowest layer covering more than half the sky), the waves from the WAVEWATCH&nbsp;III 0.5&deg; on PacIOOS ERDDAP (height with peak direction, and peak period).</dd>
         <dt>MET Norway MEPS + WW3 waves</dt>
-        <dd>MET Norway&rsquo;s own operational models, up to the current hour. Weather: MET Nordic &ndash; MET Norway&rsquo;s 1&nbsp;km analysis of the MEPS 2.5&nbsp;km model (HARMONIE-AROME) corrected with station observations &ndash; and MEPS forecasts, via Open-Meteo (model <code>metno_seamless</code>; Scandinavia, the Baltic, Finland and the nearby seas &ndash; elsewhere Open-Meteo fills in from ECMWF): temperature, dew point, humidity, pressure, precipitation, wind speed, gust and direction, visibility and weather code. Waves: MET Norway&rsquo;s WAVEWATCH III 4&nbsp;km model (the operational successor of MyWaveWAM 4&nbsp;km), read from MET Norway&rsquo;s THREDDS archive &ndash; significant wave height, peak and mean (T<sub>m02</sub>) period and mean direction for the North Sea, the Norwegian and Barents Seas and the waters around (four runs a day; for past days the first 24 hours of each day&rsquo;s 00 UTC run, for today the newest run). Chart periods up to 30 days.</dd>
+        <dd>MET Norway&rsquo;s own operational models, up to the current hour. Weather: MET Nordic &ndash; MET Norway&rsquo;s 1&nbsp;km analysis of the MEPS 2.5&nbsp;km model (HARMONIE-AROME) corrected with station observations &ndash; and MEPS forecasts, via Open-Meteo (model <code>metno_seamless</code>; Scandinavia, the Baltic, Finland and the nearby seas &ndash; elsewhere Open-Meteo fills in from ECMWF): temperature, dew point, humidity, pressure, precipitation, wind speed, gust and direction, visibility and weather code. Waves: MET Norway&rsquo;s WAVEWATCH III 4&nbsp;km model (the operational successor of MyWaveWAM 4&nbsp;km), read from MET Norway&rsquo;s THREDDS archive &ndash; significant wave height, peak and mean (T<sub>m02</sub>) period and mean direction for the North Sea, the Norwegian and Barents Seas and the waters around (four runs a day; for past days the first 24 hours of each day&rsquo;s 00 UTC run, for today the newest run). Chart periods up to 30 days. Surface maps (Mode: Surface) read MEPS itself, not Open-Meteo: its 2.5&nbsp;km grid straight from MET Norway&rsquo;s THREDDS run files (a run every 3 hours, published about 2&ndash;3 hours later; each hour from the newest run at or before it), with no Open-Meteo allowance to wait for; only within the MEPS area (its western edge runs from about 11&deg;&nbsp;W at 70&deg;&nbsp;N through 5&deg;&nbsp;W at 60&deg;&nbsp;N to 0&deg; at 52&deg;&nbsp;N, so the west of the West of Shetland and North Sea domains is empty).</dd>
         <dt>Copernicus Marine analysis</dt>
         <dd>The Copernicus Marine Service&rsquo;s global ocean analysis and forecast, up to the current hour, read straight from its open cloud store (no login; Copernicus Marine licence, acknowledgement required): <b>physics</b> &ndash; Mercator Ocean&rsquo;s 1/12&deg; (about 8&nbsp;km) NEMO model (GLOBAL_ANALYSISFORECAST_PHY_001_024), hourly means at the surface: sea temperature and the surface current (speed, and the direction it flows <em>towards</em>; no tides in this model) &ndash; and <b>waves</b> &ndash; M&eacute;t&eacute;o-France&rsquo;s MFWAM 1/12&deg; wave model (GLOBAL_ANALYSISFORECAST_WAV_001_027): significant wave height, peak and mean (T<sub>m02</sub>) period and mean direction (from), every 3 hours, interpolated to the hours between. Daily analyses (with data assimilation of satellite and in-situ observations) followed by the forecast, so the newest hours are the first forecast hours. Sea points only; no weather values. Chart periods up to 90 days.</dd>
         <dt>DLP saver</dt>
@@ -14771,6 +14771,40 @@
   const WX_SURF_OM_SEA = { wave_hs: ["wave_height", "wave_direction"], wave_tp: ["wave_peak_period"], wave_tm: ["wave_period"], sea_temp: ["sea_surface_temperature"] };
   const WX_SURF_FORECAST = "api.open-meteo.com/v1/forecast", WX_SURF_ARCHIVE = "archive-api.open-meteo.com/v1/archive", WX_SURF_MARINE = "marine-api.open-meteo.com/v1/marine";
   const wxSurfOm = (host, model, keys, table) => Object.fromEntries(keys.map((k) => [k, { kind: "om", host, model, v: table[k][0], dir: table[k][1] || null, scale: table[k][2] || 1 }]));
+  // MET Norway's MEPS 2.5 km, read straight from its run files on THREDDS (v: the variable; lev:
+  // it has a one-level height axis; acc: accumulated since the run start, so the hour's amount is the
+  // difference from the hour before; v2/calc "dew": the dew point from temperature and humidity).
+  const WX_SURF_MEPS = {
+    temperature: { kind: "meps", v: "air_temperature_2m", lev: true, offset: -273.15 },
+    dew_point: { kind: "meps", v: "air_temperature_2m", v2: "relative_humidity_2m", lev: true, calc: "dew" },
+    humidity: { kind: "meps", v: "relative_humidity_2m", lev: true, scale: 100 },
+    mslp: { kind: "meps", v: "air_pressure_at_sea_level", lev: true, scale: 0.01 },
+    precip: { kind: "meps", v: "precipitation_amount_acc", lev: true, acc: true },
+    snow: { kind: "meps", v: "SFX_DSN_T_ISBA", scale: 100 },
+    wind_speed: { kind: "meps", v: "wind_speed", dirV: "wind_direction", lev: true },
+    wind_gust: { kind: "meps", v: "wind_speed_of_gust", lev: true },
+    visibility: { kind: "meps", v: "visibility_in_air", lev: true, scale: 0.001 },
+    cloud_base: { kind: "meps", v: "cloud_base_altitude", lev: true },
+  };
+  // NOAA GFS and GFS-Wave 0.25°, read straight from NOAA's open-data copy on AWS (GRIB2, one field
+  // per byte range from each file's .idx): rec, the field's name and level as the .idx gives them;
+  // v2: the second wind component; acc: accumulated from the run start (the hour is the difference
+  // from the file an hour before); file "wave": the wave model's files.
+  const WX_SURF_GFS = {
+    temperature: { kind: "gfs", rec: "TMP:2 m above ground", offset: -273.15 },
+    dew_point: { kind: "gfs", rec: "DPT:2 m above ground", offset: -273.15 },
+    humidity: { kind: "gfs", rec: "RH:2 m above ground" },
+    mslp: { kind: "gfs", rec: "PRMSL:mean sea level", scale: 0.01 },
+    precip: { kind: "gfs", rec: "APCP:surface", acc: true },
+    snow: { kind: "gfs", rec: "SNOD:surface", scale: 100 },
+    wind_speed: { kind: "gfs", rec: "UGRD:10 m above ground", v2: "VGRD:10 m above ground" },
+    wind_gust: { kind: "gfs", rec: "GUST:surface" },
+    visibility: { kind: "gfs", rec: "VIS:surface", scale: 0.001 },
+    cloud_base: { kind: "gfs", rec: "HGT:cloud ceiling", max: 15000 },
+    // (The wave files are JPEG 2000-packed, so the waves come from NOAA's WW3 0.5° on PacIOOS ERDDAP.)
+    wave_hs: { kind: "ww3e", v: "Thgt", dirV: "Tdir" },
+    wave_tp: { kind: "ww3e", v: "Tper" },
+  };
   const WX_SURF_ATM_ALL = ["temperature", "dew_point", "humidity", "mslp", "precip", "snow", "wind_speed", "wind_gust", "visibility", "cloud_base"];
   // Per model source: its parameters (in the readout's order) and where each comes from - the same
   // models as the source's point readout. latest: how its newest hour is found ("now" - the current
@@ -14792,11 +14826,9 @@
       ...wxSurfOm(WX_SURF_FORECAST, "ukmo_seamless", WX_SURF_ATM_ALL, WX_SURF_OM_ATM),
       wave_hs: { kind: "arco", ds: "amm15wav", v: "VHM0", dirV: "VMDR" }, wave_tp: { kind: "arco", ds: "amm15wav", v: "VTPK" }, wave_tm: { kind: "arco", ds: "amm15wav", v: "VTM02" },
       sea_temp: { kind: "arco", ds: "amm15sst", v: "thetao" }, current_speed: { kind: "arco", ds: "amm15cur", v: "uo", v2: "vo" } } },
-    gfs: { latest: { kind: "now" }, params: {
-      ...wxSurfOm(WX_SURF_FORECAST, "gfs_seamless", WX_SURF_ATM_ALL, WX_SURF_OM_ATM),
-      ...wxSurfOm(WX_SURF_MARINE, "ncep_gfswave025", ["wave_hs", "wave_tm"], WX_SURF_OM_SEA) } },
-    metnolatest: { latest: { kind: "now" }, params: {
-      ...wxSurfOm(WX_SURF_FORECAST, "metno_seamless", WX_SURF_ATM_ALL, WX_SURF_OM_ATM),
+    gfs: { latest: { kind: "now" }, credit: "NOAA GFS 0.25° (NOAA Open Data on AWS) + WW3 0.5° waves (PacIOOS ERDDAP)", params: WX_SURF_GFS },
+    metnolatest: { latest: { kind: "now" }, credit: "MET Norway MEPS 2.5 km (thredds.met.no) + WW3 4 km waves", params: {
+      ...WX_SURF_MEPS,
       wave_hs: { kind: "ww3", v: "hs", dirV: "dir" }, wave_tp: { kind: "ww3", v: "tp" }, wave_tm: { kind: "ww3", v: "t02" } } },
     cmemslatest: { latest: { kind: "now" }, params: {
       wave_hs: { kind: "arco", ds: "glowav", v: "VHM0", dirV: "VMDR" }, wave_tp: { kind: "arco", ds: "glowav", v: "VTPK" }, wave_tm: { kind: "arco", ds: "glowav", v: "VTM02" },
@@ -14876,7 +14908,7 @@
     const key = [sourceKey, paramKey, ms, bb.s, bb.n, bb.w, bb.e, f].join("|");
     if (!wxSurfGridCache.has(key)) {
       if (wxSurfGridCache.size > 40) wxSurfGridCache.delete(wxSurfGridCache.keys().next().value);
-      const one = (sp, extra) => (sp.kind === "om" ? wxSurfOpenMeteo(sp, ms, bb, fine ? 3 : 1, extra) : sp.kind === "nora3" ? wxSurfNora3(sp, ms, bb, f) : sp.kind === "ww3" ? wxSurfWw3(sp, ms, bb, f) : wxSurfArco(sp, ms, bb, f));
+      const one = (sp, extra) => (sp.kind === "om" ? wxSurfOpenMeteo(sp, ms, bb, fine ? 3 : 1, extra) : sp.kind === "nora3" ? wxSurfNora3(sp, ms, bb, f) : sp.kind === "ww3" ? wxSurfWw3(sp, ms, bb, f) : sp.kind === "meps" ? wxSurfMeps(sp, ms, bb, f) : sp.kind === "gfs" ? wxSurfGfs(sp, ms, bb, f) : sp.kind === "ww3e" ? wxSurfWw3Erddap(sp, ms, bb) : wxSurfArco(sp, ms, bb, f));
       const p = Promise.all([one(spec, sameOm ? wind : null), wind && !sameOm ? one(wind).catch(() => null) : null])
         .then(([g, wg]) => {
           if (!Array.prototype.some.call(g.val, Number.isFinite)) throw new Error(`No ${WX_SURFACE_PARAMS[paramKey].label.toLowerCase()} values in this area at this time.`);
@@ -15054,6 +15086,232 @@
     return { nx: box.nx, ny: box.ny, lat: Float64Array.from(la), lon: Float64Array.from(lo),
       val: Float32Array.from(raw.slice(0, n), (x) => (ok(x) ? x : NaN)), dir: dr ? Float32Array.from(dr.slice(0, n), (x) => (ok(x) ? x : NaN)) : null, time: ms };
   }
+  // MET Norway's MEPS 2.5 km: a run every 3 hours (00, 03 … 21 UTC), each file 67 hourly steps
+  // from the run time; Lambert conformal grid (tangent at 63.3N, central meridian 15E, sphere
+  // 6371 km), x from -1060084 m and y from -1332517.9 m in 2500 m steps (949 x 1069). The hour comes
+  // from the newest published run at or before it (accumulated precipitation needs an hour before).
+  const METNO_MEPS_URL = "https://thredds.met.no/thredds/dodsC/meps25epsarchive";
+  const wxSurfMepsDays = new Map(); // day ms -> { at, p: promise of run hours published that day }
+  function wxSurfMepsRuns(day) {
+    const hit = wxSurfMepsDays.get(day), recent = Date.now() - day < 2 * 864e5;
+    if (hit && (!recent || Date.now() - hit.at < 10 * 60e3)) return hit.p;
+    const path = new Date(day).toISOString().slice(0, 10).replace(/-/g, "/");
+    const p = fetchWithTimeout(`${METNO_MEPS_URL.replace("/dodsC/", "/catalog/")}/${path}/catalog.xml`, 30000)
+      .then((res) => (res.ok ? res.text() : ""))
+      .then((t) => [...new Set([...t.matchAll(/meps_det_2_5km_\d{8}T(\d{2})Z\.nc/g)].map((m) => +m[1]))]);
+    wxSurfMepsDays.set(day, { at: Date.now(), p });
+    p.catch(() => wxSurfMepsDays.delete(day));
+    return p;
+  }
+  async function wxSurfMepsRun(ms, minLead) {
+    const H = 3600e3, D = 864e5, last = ms - minLead * H;
+    for (let d = 0; d < 3; d++) {
+      const day = Math.floor(last / D) * D - d * D;
+      const runs = (await wxSurfMepsRuns(day)).map((h) => day + h * H).filter((r) => r <= last);
+      if (runs.length) {
+        const run = Math.max(...runs);
+        if (ms - run <= 66 * H) return run;
+      }
+    }
+    throw new Error("No MEPS run covers this hour (MET Norway publishes each run about 2-3 hours after its time).");
+  }
+  function mepsLambertXY(lat, lon) {
+    const r = Math.PI / 180, n = Math.sin(63.3 * r), Re = 6371000;
+    const F = (Math.cos(63.3 * r) * Math.pow(Math.tan(Math.PI / 4 + (63.3 * r) / 2), n)) / n;
+    const rho0 = (Re * F) / Math.pow(Math.tan(Math.PI / 4 + (63.3 * r) / 2), n);
+    const rho = (Re * F) / Math.pow(Math.tan(Math.PI / 4 + (lat * r) / 2), n), th = n * (lon - 15) * r;
+    return { x: rho * Math.sin(th), y: rho0 - rho * Math.cos(th) };
+  }
+  async function wxSurfMeps(spec, ms, bb, f = 1) {
+    const toIdx = (lat, lon) => { const { x, y } = mepsLambertXY(lat, lon); return [(x + 1060084) / 2500, (y + 1332517.9) / 2500]; };
+    const box = wxSurfIndexBox(bb, toIdx, 949, 1069, f * WX_SURF_GRID_NODES);
+    if (!box) throw new Error("This area is outside MEPS's model area (Scandinavia, Finland, the Baltic, the North Sea and the Norwegian Sea).");
+    const run = await wxSurfMepsRun(ms, spec.acc ? 1 : 0), ti = Math.round((ms - run) / 3600e3);
+    const rd = new Date(run), path = rd.toISOString().slice(0, 10).replace(/-/g, "/");
+    const stamp = `${rd.toISOString().slice(0, 10).replace(/-/g, "")}T${String(rd.getUTCHours()).padStart(2, "0")}Z`;
+    const r = `%5B${box.j0}:${box.st}:${box.j1}%5D%5B${box.i0}:${box.st}:${box.i1}%5D`;
+    const one = (v) => `${v}%5B${spec.acc ? `${ti - 1}:1:${ti}` : ti}%5D${spec.lev ? "%5B0%5D" : ""}${r}`;
+    const vars = [spec.v, spec.v2, spec.dirV].filter(Boolean);
+    const text = await wxSurfDap(`${METNO_MEPS_URL}/${path}/meps_det_2_5km_${stamp}.nc.ascii?${vars.map(one).join(",")},latitude${r},longitude${r}`);
+    const n = box.nx * box.ny, la = parseDapAsciiBlock(text, "latitude"), lo = parseDapAsciiBlock(text, "longitude");
+    const get = (v) => { const a = parseDapAsciiBlock(text, v); return a && a.length >= n * (spec.acc ? 2 : 1) ? a : null; };
+    const raw = get(spec.v), raw2 = spec.v2 ? get(spec.v2) : null, dr = spec.dirV ? get(spec.dirV) : null;
+    if (!raw || !la || !lo || (spec.v2 && !raw2)) throw new Error("MEPS returned an unexpected response.");
+    const ok = (x) => Number.isFinite(x) && Math.abs(x) < 1e30;
+    const val = new Float32Array(n);
+    for (let k = 0; k < n; k++) {
+      let x = raw[k];
+      if (spec.acc) x = ok(raw[k]) && ok(raw[n + k]) ? Math.max(0, raw[n + k] - raw[k]) : NaN;
+      else if (spec.calc === "dew") { // Magnus formula over water
+        const t = raw[k] - 273.15, rh = raw2[k];
+        if (ok(raw[k]) && ok(rh) && rh > 0) { const g = Math.log(Math.min(rh, 1)) + (17.625 * t) / (243.04 + t); x = (243.04 * g) / (17.625 - g); } else x = NaN;
+      } else x = ok(x) ? x * (spec.scale || 1) + (spec.offset || 0) : NaN;
+      val[k] = x;
+    }
+    return { nx: box.nx, ny: box.ny, lat: Float64Array.from(la), lon: Float64Array.from(lo), val,
+      dir: dr ? Float32Array.from(dr.slice(0, n), (x) => (ok(x) ? x : NaN)) : null, time: ms };
+  }
+  // GRIB2 message -> { ni, nj, la1, lo1, di, dj, scan, val: Float32Array (NaN missing) }: regular
+  // lat/lon grid (template 3.0); simple (5.0) or complex packing, with spatial differencing (5.2,
+  // 5.3, as GFS uses); bitmap (land in the wave files).
+  function grib2Decode(buf) {
+    const u8 = new Uint8Array(buf), dv = new DataView(buf);
+    if (String.fromCharCode(u8[0], u8[1], u8[2], u8[3]) !== "GRIB" || u8[7] !== 2) throw new Error("Not a GRIB2 message.");
+    const sm32 = (o) => { const v = dv.getUint32(o); return v >= 0x80000000 ? -(v - 0x80000000) : v; };
+    const sm16 = (o) => { const v = dv.getUint16(o); return v >= 0x8000 ? -(v - 0x8000) : v; };
+    let p = 16, g = null, s5 = -1, bitmap = null, d7 = -1;
+    while (p + 5 <= u8.length && !(u8[p] === 55 && u8[p + 1] === 55 && u8[p + 2] === 55 && u8[p + 3] === 55)) {
+      const L = dv.getUint32(p), sec = u8[p + 4];
+      if (sec === 3) {
+        if (dv.getUint16(p + 12) !== 0) throw new Error("GRIB2 grid type not supported.");
+        g = { ni: dv.getUint32(p + 30), nj: dv.getUint32(p + 34), la1: sm32(p + 46) / 1e6, lo1: sm32(p + 50) / 1e6, di: dv.getUint32(p + 63) / 1e6, dj: dv.getUint32(p + 67) / 1e6, scan: u8[p + 71] };
+      } else if (sec === 5) s5 = p;
+      else if (sec === 6) { if (u8[p + 5] === 0) bitmap = u8.subarray(p + 6, p + L); else if (u8[p + 5] !== 255) throw new Error("GRIB2 bitmap type not supported."); }
+      else if (sec === 7) d7 = p + 5;
+      p += L;
+    }
+    if (!g || s5 < 0 || d7 < 0) throw new Error("Incomplete GRIB2 message.");
+    const n = dv.getUint32(s5 + 5), tmpl = dv.getUint16(s5 + 9), R = dv.getFloat32(s5 + 11), E = sm16(s5 + 15), D = sm16(s5 + 17), nb = u8[s5 + 19];
+    let pos = d7 * 8;
+    const rd = (k) => { let v = 0; while (k > 0) { const off = pos & 7, t = Math.min(8 - off, k); v = v * (1 << t) + ((u8[pos >> 3] >> (8 - off - t)) & ((1 << t) - 1)); pos += t; k -= t; } return v; };
+    const align = () => { pos = Math.ceil(pos / 8) * 8; };
+    const X = new Float64Array(n);
+    if (tmpl === 0) { for (let k = 0; k < n; k++) X[k] = nb ? rd(nb) : 0; }
+    else if (tmpl === 2 || tmpl === 3) {
+      const mvm = u8[s5 + 22], NG = dv.getUint32(s5 + 31), refW = u8[s5 + 35], bW = u8[s5 + 36], refL = dv.getUint32(s5 + 37), incL = u8[s5 + 41], lastL = dv.getUint32(s5 + 42), bL = u8[s5 + 46];
+      let order = 0, ival1 = 0, ival2 = 0, minsd = 0;
+      if (tmpl === 3) {
+        order = u8[s5 + 47];
+        const nx = u8[s5 + 48] * 8, rs = () => { const v = rd(nx), top = Math.pow(2, nx - 1); return v >= top ? -(v - top) : v; };
+        if (order >= 1) ival1 = rs();
+        if (order === 2) ival2 = rs();
+        minsd = rs();
+      }
+      const ref = new Float64Array(NG), wid = new Uint8Array(NG), len = new Uint32Array(NG);
+      for (let k = 0; k < NG; k++) ref[k] = rd(nb);
+      align();
+      for (let k = 0; k < NG; k++) wid[k] = rd(bW) + refW;
+      align();
+      for (let k = 0; k < NG; k++) len[k] = refL + rd(bL) * incL;
+      align();
+      if (NG) len[NG - 1] = lastL;
+      const allOnes = (w) => Math.pow(2, w) - 1;
+      let k = 0;
+      for (let q = 0; q < NG; q++) {
+        const w = wid[q], miss = mvm ? allOnes(w) : -1;
+        for (let m = 0; m < len[q] && k < n; m++, k++) {
+          if (w) { const v = rd(w); X[k] = mvm && v === miss ? NaN : ref[q] + v; }
+          else X[k] = mvm && ref[q] === allOnes(nb) ? NaN : ref[q];
+        }
+      }
+      if (order) {
+        const idx = [];
+        for (let k2 = 0; k2 < n; k2++) if (X[k2] === X[k2]) idx.push(k2);
+        if (idx.length) X[idx[0]] = ival1;
+        if (order === 2 && idx.length > 1) X[idx[1]] = ival2;
+        for (let m = order; m < idx.length; m++) {
+          const a = idx[m], b = idx[m - 1];
+          X[a] = order === 1 ? X[a] + minsd + X[b] : X[a] + minsd + 2 * X[b] - X[idx[m - 2]];
+        }
+      }
+    } else throw new Error(`GRIB2 packing ${tmpl} not supported.`);
+    const two = Math.pow(2, E), ten = Math.pow(10, D), N = g.ni * g.nj, val = new Float32Array(N);
+    if (bitmap) { let k = 0; for (let i = 0; i < N; i++) val[i] = bitmap[i >> 3] & (0x80 >> (i & 7)) ? (R + X[k++] * two) / ten : NaN; }
+    else for (let i = 0; i < N; i++) val[i] = (R + X[i] * two) / ten;
+    g.val = val;
+    return g;
+  }
+  // GFS on AWS: runs at 00, 06, 12, 18 UTC (published about 4 hours later), hourly files to 120 h;
+  // each hour from the newest run at or before it whose file is there.
+  const GFS_AWS = "https://noaa-gfs-bdp-pds.s3.amazonaws.com";
+  const wxSurfGfsIdxCache = new Map(); // file url -> { at, p: promise of [{ desc, a, b }] or null }
+  function wxSurfGfsUrl(run, fh, file) {
+    const d = new Date(run), ymd = d.toISOString().slice(0, 10).replace(/-/g, ""), hh = String(d.getUTCHours()).padStart(2, "0"), F = String(fh).padStart(3, "0");
+    return file === "wave" ? `${GFS_AWS}/gfs.${ymd}/${hh}/wave/gridded/gfswave.t${hh}z.global.0p25.f${F}.grib2` : `${GFS_AWS}/gfs.${ymd}/${hh}/atmos/gfs.t${hh}z.pgrb2.0p25.f${F}`;
+  }
+  function wxSurfGfsIdx(url) {
+    const hit = wxSurfGfsIdxCache.get(url);
+    if (hit && (hit.ok || Date.now() - hit.at < 5 * 60e3)) return hit.p;
+    const e = { at: Date.now(), ok: false };
+    e.p = fetchWithTimeout(url + ".idx", 30000).then((res) => (res.ok ? res.text() : null)).then((t) => {
+      if (!t) return null;
+      const L = t.trim().split("\n").map((l) => { const m = l.split(":"); return { a: +m[1], desc: m.slice(3).join(":") }; });
+      L.forEach((x, i) => { x.b = i + 1 < L.length ? L[i + 1].a - 1 : null; });
+      e.ok = true;
+      return L;
+    });
+    wxSurfGfsIdxCache.set(url, e);
+    e.p.catch(() => wxSurfGfsIdxCache.delete(url));
+    return e.p;
+  }
+  async function wxSurfGfsField(url, idx, test) {
+    const r = idx.find((x) => test(x.desc));
+    if (!r) throw new Error("GFS: the field isn't in this run's file.");
+    const res = await fetchWithTimeout(url, 90000, { headers: { Range: `bytes=${r.a}-${r.b === null ? "" : r.b}` } });
+    if (!res.ok) throw new Error(`NOAA's GFS files didn't answer (HTTP ${res.status}).`);
+    return grib2Decode(await res.arrayBuffer());
+  }
+  async function wxSurfGfs(spec, ms, bb, f = 1) {
+    const H = 3600e3, minLead = spec.acc ? 1 : 0;
+    let run = Math.floor((ms - minLead * H) / (6 * H)) * 6 * H, idx = null, fh = 0, url = "";
+    for (let k = 0; k < 4 && !idx; k++, run -= 6 * H) {
+      fh = Math.round((ms - run) / H);
+      if (fh > 120) break;
+      url = wxSurfGfsUrl(run, fh, spec.file);
+      idx = await wxSurfGfsIdx(url);
+      if (idx) break;
+    }
+    if (!idx) throw new Error("No GFS run covers this hour yet (NOAA publishes each run about 4 hours after its time).");
+    const is = (rec, extra) => (d) => d.startsWith(rec + ":") && (!extra || d.includes(extra));
+    let field, f2 = null, fd = null;
+    if (spec.acc) {
+      field = await wxSurfGfsField(url, idx, is(spec.rec, `:0-${fh} hour acc`));
+      if (fh > 1) {
+        const u0 = wxSurfGfsUrl(run, fh - 1, spec.file), i0 = await wxSurfGfsIdx(u0);
+        if (!i0) throw new Error("GFS: the hour before isn't there.");
+        const prev = await wxSurfGfsField(u0, i0, is(spec.rec, `:0-${fh - 1} hour acc`));
+        field.val = field.val.map((x, i) => Math.max(0, x - prev.val[i]));
+      }
+    } else {
+      [field, f2, fd] = await Promise.all([wxSurfGfsField(url, idx, is(spec.rec)), spec.v2 ? wxSurfGfsField(url, idx, is(spec.v2)) : null, spec.dirRec ? wxSurfGfsField(url, idx, is(spec.dirRec)) : null]);
+    }
+    // The domain's nodes (two more on each side for its edges), every st-th of the 0.25° grid.
+    const d = field.di, span = Math.max(bb.n - bb.s, bb.e - bb.w) / d, st = Math.max(1, Math.ceil(span / (f * WX_SURF_GRID_NODES)));
+    const k0 = Math.floor(bb.s / d / st) * st - 2 * st, k1 = Math.ceil(bb.n / d / st) * st + 2 * st;
+    const m0 = Math.floor(bb.w / d / st) * st - 2 * st, m1 = Math.ceil(bb.e / d / st) * st + 2 * st;
+    const nx = (m1 - m0) / st + 1, ny = (k1 - k0) / st + 1, N = nx * ny;
+    const lat = new Float64Array(N), lon = new Float64Array(N), val = new Float32Array(N), dir = spec.v2 || spec.dirRec ? new Float32Array(N) : null;
+    const north = (field.scan & 0x40) !== 0;
+    for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) {
+      const o = r * nx + c, la = (k0 + r * st) * d, lo = (m0 + c * st) * d;
+      lat[o] = la; lon[o] = lo;
+      const j = Math.round(north ? (la - field.la1) / field.dj : (field.la1 - la) / field.dj), i = Math.round((((lo - field.lo1) % 360) + 360) % 360 / d);
+      if (j < 0 || j >= field.nj || i < 0 || i >= field.ni) { val[o] = NaN; if (dir) dir[o] = NaN; continue; }
+      const q = j * field.ni + i;
+      let x = field.val[q];
+      if (f2) { const v = f2.val[q]; dir[o] = (Math.atan2(-x, -v) * 180 / Math.PI + 360) % 360; x = Math.hypot(x, v); }
+      else if (fd) dir[o] = fd.val[q];
+      x = x * (spec.scale || 1) + (spec.offset || 0);
+      val[o] = Number.isFinite(x) && !(spec.max && x > spec.max) ? x : NaN;
+    }
+    return { nx, ny, lat, lon, val, dir, time: ms };
+  }
+  // NOAA's WW3 (GFS-Wave) 0.5° hourly on PacIOOS ERDDAP: the domain and a node around it, one
+  // variable per request (faster); land is NaN.
+  async function wxSurfWw3Erddap(spec, ms, bb) {
+    const iso = new Date(ms).toISOString().replace(".000Z", "Z"), sn = (x, up) => (up ? Math.ceil(x * 2) / 2 + 0.5 : Math.floor(x * 2) / 2 - 0.5);
+    const box = `%5B(${iso})%5D%5B(0.0)%5D%5B(${sn(bb.s)}):1:(${Math.min(77.5, sn(bb.n, true))})%5D%5B(${sn(bb.w)}):1:(${sn(bb.e, true)})%5D`;
+    const one = async (v) => {
+      const res = await fetchWithTimeout(`${WW3_BASE_URL}_lon180.csv?${v}${box}`, 90000);
+      if (!res.ok) throw new Error(res.status === 404 ? "NOAA's WW3 has no waves for this hour (PacIOOS ERDDAP)." : `PacIOOS ERDDAP didn't answer (HTTP ${res.status}).`);
+      return (await res.text()).trim().split("\n").slice(2).map((l) => l.split(","));
+    };
+    const [rows, drows] = await Promise.all([one(spec.v), spec.dirV ? one(spec.dirV) : null]);
+    const lats = [...new Set(rows.map((r) => +r[2]))], N = rows.length, nx = N / lats.length;
+    const num = (x) => (x === "NaN" || x === "" ? NaN : +x);
+    return { nx, ny: lats.length, lat: Float64Array.from(rows, (r) => +r[2]), lon: Float64Array.from(rows, (r) => +r[3]),
+      val: Float32Array.from(rows, (r) => num(r[4])), dir: drows ? Float32Array.from(drows, (r) => num(r[4])) : null, time: ms };
+  }
   // Copernicus Marine ARCO time-chunked store of a dataset: URL from its STAC entry, then each
   // variable's .zarray/.zattrs (chunk shape, dtype, fill, scale/offset). Cached per page load.
   const wxSurfArcoMeta = new Map();
@@ -15146,7 +15404,7 @@
     const src = WEATHER_SOURCES[sourceKey];
     if (!WX_SURFACE_SOURCES[sourceKey] || !WX_SURFACE_SOURCES[sourceKey].params[paramKey]) return null;
     const spec = WX_SURFACE_SOURCES[sourceKey].params[paramKey];
-    return { sourceKey, paramKey, source: src.label, credit: src.credit, param: WX_SURFACE_PARAMS[paramKey],
+    return { sourceKey, paramKey, source: src.label, credit: WX_SURFACE_SOURCES[sourceKey].credit || src.credit, param: WX_SURFACE_PARAMS[paramKey],
       domainKey, domain: dm.label, bb: { s: dm.s, n: dm.n, w: dm.w, e: dm.e },
       step: spec.kind === "arco" ? WX_SURF_ARCO[spec.ds].step : 1, t0: spec.kind === "arco" ? WX_SURF_ARCO[spec.ds].t0 : 0 };
   }
@@ -15154,6 +15412,9 @@
     selection: wxSurfaceSelection,
     latest: (sel) => wxSurfaceLatest(sel.sourceKey, sel.paramKey),
     grid: (sel, ms, bb, fine, progress) => { wxSurfProgress = progress || null; return wxSurfaceGrid(sel.sourceKey, sel.paramKey, ms, bb, fine); },
+    // The window's Parameter menu: this model's parameters; picking one sets the tab's menu too.
+    params: () => wxSurfaceParamsFor(document.getElementById("weatherSource").value).map((k) => [k, `${WX_SURFACE_PARAMS[k].label} (${WX_SURFACE_PARAMS[k].unit})`]),
+    setParam: (k) => { document.getElementById("weatherSurfaceParam").value = k; },
   };
   function openWeatherSurface() {
     if (!wxSurfaceSelection()) { showWeatherError("Pick a parameter first."); return; }
@@ -15296,7 +15557,11 @@
       // The map fits the domain (it can still be zoomed and moved; the data stay the domain's).
       if (domainChanged) { R = null; vbuf = null; userMoved = false; fitDomain(); }
       document.title = sel.param.label + " · " + sel.source + " · " + sel.domain;
-      $("ttl").textContent = sel.param.label + " (" + sel.param.unit + ") · " + sel.source + " · " + sel.domain;
+      $("ttl").textContent = sel.source + " · " + sel.domain;
+      var ps = $("par");
+      ps.innerHTML = "";
+      api.params().forEach(function (kv) { ps.add(new Option(kv[1], kv[0])); });
+      ps.value = sel.paramKey;
       $("credit").textContent = sel.credit;
       $("barbslbl").hidden = sel.paramKey !== "wind_speed" && sel.paramKey !== "mslp";
       $("arrlbl").hidden = !sel.param.arrows || sel.paramKey === "wind_speed";
@@ -15595,7 +15860,7 @@
       arrows.forEach(function (o) {
         var ang = Math.atan2(o[2], o[3]) + toward * Math.PI / 180, dx = Math.sin(ang), dy = -Math.cos(ang), Lh = 9 * dpr;
         var x1 = o[0] - dx * Lh, y1 = o[1] - dy * Lh, x2 = o[0] + dx * Lh, y2 = o[1] + dy * Lh, hw = 4 * dpr;
-        [["rgba(255,255,255,0.9)", 3.4 * dpr], ["#1b1f24", 1.4 * dpr]].forEach(function (st) {
+        [["#1b1f24", 1.4 * dpr]].forEach(function (st) {
           lc.strokeStyle = st[0]; lc.lineWidth = st[1];
           lc.beginPath(); lc.moveTo(x1, y1); lc.lineTo(x2, y2);
           lc.moveTo(x2 - dx * hw * 1.4 - dy * hw, y2 - dy * hw * 1.4 + dx * hw); lc.lineTo(x2, y2); lc.lineTo(x2 - dx * hw * 1.4 + dy * hw, y2 - dy * hw * 1.4 - dx * hw);
@@ -15754,6 +16019,7 @@
     $("barbs").onchange = function () { try { localStorage.setItem("geocalc_wx_surface_barbs", this.checked ? "1" : "0"); } catch (e) {} render(); };
     try { $("arrows").checked = localStorage.getItem("geocalc_wx_surface_arrows") !== "0"; } catch (e) {}
     $("arrows").onchange = function () { try { localStorage.setItem("geocalc_wx_surface_arrows", this.checked ? "1" : "0"); } catch (e) {} render(); };
+    $("par").onchange = function () { api.setParam(this.value); start(); };
     try { $("resol").value = localStorage.getItem("geocalc_wx_surface_res") === "fine" ? "fine" : "normal"; } catch (e) {}
     $("resol").onchange = function () { try { localStorage.setItem("geocalc_wx_surface_res", this.value); } catch (e) {} load(); };
     $("prev").onclick = function () { step(-1); };
@@ -15782,13 +16048,14 @@
       "#credit{position:absolute;right:0;bottom:16px;z-index:800;font-size:10px;color:#333;background:rgba(255,255,255,.75);padding:1px 6px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
       "#res{color:#9aa0a6}" +
       ".cb[hidden]{display:none}.cb{display:inline-flex;align-items:center;gap:4px;font-weight:600;cursor:pointer;user-select:none}.cb input{margin:0;width:11px;height:11px;cursor:pointer}" +
+      "#par{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:4px;padding:0 2px;font:inherit;font-size:10px;font-weight:600;cursor:pointer}" +
       "#resol{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:4px;padding:0 2px;font:inherit;cursor:pointer}" +
       ".pick .leaflet-popup-content{margin:8px 12px;font:12px/1.45 Segoe UI,Roboto,sans-serif}.pk b{font-size:14px}.pkp{color:#5a6a70;font-size:11px}" +
       "#map{cursor:crosshair}.leaflet-grab{cursor:crosshair}" +
       "#map{position:absolute;inset:36px 0 0 0;background:#e8eef0}" +
       "#legend{position:absolute;left:10px;bottom:22px;z-index:800;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}" +
       "</style></head><body>" +
-      '<div id="bar"><span id="ttl"></span>' +
+      '<div id="bar"><select id="par" title="Parameter"></select><span id="ttl"></span>' +
       '<span class="grp"><button id="prev" type="button" title="An hour earlier (Left arrow)">&#9664;</button><span id="tlab">—</span>' +
       '<button id="next" type="button" title="An hour later (Right arrow)">&#9654;</button><button id="latest" type="button">Latest</button></span>' +
       '<label class="cb" title="Fine: three times the Open-Meteo points (three requests, up to ~2 min the first time for each day) and twice the nodes a side from the model grids">Resolution <select id="resol"><option value="normal">Normal</option><option value="fine">Fine</option></select></label>' +
