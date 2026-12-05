@@ -663,6 +663,10 @@
   .synoptic-times .synoptic-none { color: var(--ink-muted); font-size: 0.85rem; align-self: center; }
   .synoptic-nav { display: flex; gap: 8px; margin-top: 14px; }
   .synoptic-nav [hidden] { display: none; }
+  .forecast-mode-row { display: flex; justify-content: flex-end; margin-top: 12px; }
+  .forecast-mode { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); }
+  .forecast-mode select { width: auto; min-width: 120px; text-transform: none; letter-spacing: normal; }
+  [data-tab-panel="forecast"] .fc-point[hidden], [data-tab-panel="forecast"] .fc-surface[hidden], [data-tab-panel="forecast"] .readout[hidden] { display: none; }
   .synoptic-readout { text-align: center; }
   .synoptic-img { display: block; max-width: 100%; height: auto; margin: 10px auto 6px; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; }
   .synoptic-readout .method a { color: inherit; }
@@ -2468,27 +2472,27 @@
     <div class="points">
       <div class="point-card">
         <div class="point-card-header">
-          <h2>Coordinates</h2>
-          <div class="coord-clip">
+          <h2 id="forecastPlaceTitle">Coordinates</h2>
+          <div class="coord-clip fc-point">
             <button type="button" class="coord-clip-btn" data-coordclip="copy" data-panel="F">Copy</button>
             <button type="button" class="coord-clip-btn" data-coordclip="paste" data-panel="F" disabled>Paste</button>
           </div>
         </div>
-        <div class="field-row">
+        <div class="field-row fc-point">
           <label class="axis-label" id="label-latF">Latitude</label>
           <div class="coord-fields-row">
             <div class="coord-fields" data-key="latF" aria-labelledby="label-latF"></div>
           </div>
           <div class="field-error" data-key="latF" aria-live="polite"></div>
         </div>
-        <div class="field-row">
+        <div class="field-row fc-point">
           <label class="axis-label" id="label-lonF">Longitude</label>
           <div class="coord-fields-row">
             <div class="coord-fields" data-key="lonF" aria-labelledby="label-lonF"></div>
           </div>
           <div class="field-error" data-key="lonF" aria-live="polite"></div>
         </div>
-        <div class="field-row">
+        <div class="field-row fc-point">
           <label class="axis-label" id="label-locF">Saved location</label>
           <div class="loc-row-inline">
             <select class="field-input dd-input" id="locationSelectF" aria-labelledby="label-locF" disabled>
@@ -2496,6 +2500,19 @@
             </select>
             <button type="button" class="map-btn" data-mappoint="F" aria-label="Pick coordinates from a map">Map</button>
           </div>
+        </div>
+        <div class="field-row fc-surface" hidden>
+          <label class="axis-label" for="forecastSurfaceDomain">Domain</label>
+          <select class="field-input dd-input" id="forecastSurfaceDomain">
+            <option value="neu" selected>Northern Europe (50N,12W - 70N,30E)</option>
+            <option value="nsea">North Sea (51N,5W - 62N,10E)</option>
+            <option value="wos">West of Shetland (59.5N,6W - 62N,0)</option>
+            <option value="natl">North Atlantic (40N,50W - 72N,50E)</option>
+          </select>
+        </div>
+        <div class="field-row fc-surface" hidden>
+          <label class="axis-label" for="forecastSurfaceParam">Parameter</label>
+          <select class="field-input dd-input" id="forecastSurfaceParam"></select>
         </div>
         <div class="field-row">
           <label class="axis-label" for="forecastModel">Source</label>
@@ -2525,6 +2542,14 @@
           <button type="button" class="route-btn" id="forecastNext" title="3 hours later">Next &#9654;</button>
           <button type="button" class="route-btn" id="forecastSeriesBtn" title="All series saved with a chart window's Add button (forecasts and Weather tab observations), on one chart - click a readout value for that parameter's forecast chart">Series</button>
         </div>
+        <div class="forecast-mode-row">
+          <label class="forecast-mode" title="Point: the forecast for one location; Surface: a map of one parameter over an area">Mode
+            <select class="field-input dd-input" id="forecastMode">
+              <option value="point" selected>Point</option>
+              <option value="surface">Surface</option>
+            </select>
+          </label>
+        </div>
       </div>
     </div>
 
@@ -2540,6 +2565,8 @@
         <dd>Waves come from Open-Meteo's marine API, from the wave model matching the source: ECMWF WAM, NOAA GFS-Wave, DWD GWAM, and for the Met Office ECMWF WAM (the Met Office's wave model isn't available there). Shown only at sea. Hs is the significant wave height; the mean period is the model's mean wave period; the peak period comes only from ECMWF WAM; the direction is where the waves come <em>from</em>.</dd>
         <dt>Date &amp; time</dt>
         <dd>Times are UTC, every 3 hours from the start of today to the end of the model's forecast; Previous / Next step 3 hours, across days. Precipitation is the total of the hour before the time shown; wind gust is the hour's highest gust; wind and wave directions are where they come <em>from</em>. Present weather is the model's WMO weather code as text.</dd>
+        <dt>Mode</dt>
+        <dd><b>Point</b> (the menu at the bottom right): the forecast for the coordinates, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the coordinates give way to a <b>Domain</b> menu (Northern Europe, the North Sea, West of Shetland or the North Atlantic) and a <b>Parameter</b> menu (the model&rsquo;s parameters: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, currents), and <b>Show surface</b> opens the map in its own window for the date and time picked (the same window as the Weather tab&rsquo;s Surface maps: colours, isolines, wind barbs, wave and current arrows, saved locations; &#9664; / &#9654; or the arrow keys step 3 hours, <b>Now</b> goes back to the current 3-hour slot; the tab&rsquo;s date and time follow it, and changing them, the source, parameter or domain here redraws it). The models are read straight from their producers&rsquo; open data, not from Open-Meteo: <b>ECMWF</b> &ndash; IFS and WAM 0.25&deg; open data, 3-hourly to 6 days ahead and 6-hourly to 15 days (from the newest 00 or 12 UTC run, published about 8 hours after it); <b>NOAA GFS</b> &ndash; GFS 0.25&deg; from NOAA&rsquo;s copy on AWS, hourly to 5 days and 3-hourly to 16 days, waves from NOAA&rsquo;s WW3 0.5&deg; (about 6 days ahead); <b>Met Office</b> &ndash; the UKV 2&nbsp;km model (the British Isles and the seas around; the 03 and 15 UTC runs reach 5 days ahead, the others 2 days or 12 hours), the sea from the AMM15 1.5&nbsp;km shelf-seas model (Copernicus Marine). DWD ICON has no maps (its open data comes on ICON&rsquo;s own triangular grid, from a server the page can&rsquo;t read directly). Precipitation is per hour: where the model&rsquo;s steps are 3 or 6 hours apart, the hourly average over the step.</dd>
         <dt>Series</dt>
         <dd>Opens every parameter's whole forecast (hourly) on one chart, one y-axis per unit; the Period menu in its top-left corner shows the first 1, 2, 3, 5 or 7 days, or the model's whole range (Max). Temperature, pressure, wind speed and wave height are shown at first; tick the others in the legend. Drag across the chart to zoom; export as PNG or CSV.</dd>
       </dl>
@@ -2921,8 +2948,8 @@
         <dt>Data</dt>
         <dd><b>Measurements</b>: observations from weather stations, buoys and platforms (the sources below). <b>Models</b>: model data for a point instead of a station (ERA5 and NORA3 reanalyses and the ECMWF IFS historical analysis, days to weeks behind; the latest analyses of Open-Meteo, MET Norway, the Met Office, NOAA GFS and Copernicus Marine, up to the current hour) &ndash; the Location menu then lists your saved locations (Location_Geo.xlsx) and the station you last viewed under Measurements, so a station&rsquo;s observations can be compared with the model at the same place.</dd>
         <dt>Mode (Models)</dt>
-        <dd><b>Point</b>: the model at one location, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the Location menu becomes a <b>Parameter</b> menu (the parameters this model has: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, current speed), and the Series button becomes <b>Surface</b>, which opens the map in its own window (changing the model or parameter here redraws it). The map shows the model&rsquo;s values at one hour (at first its newest; &#9664; / &#9654; or the arrow keys step an hour, three for Copernicus Marine&rsquo;s waves; <b>Latest</b> goes back to the newest) as colours with a scale in the corner, isolines with their values, and wind barbs or arrows for the direction (see below). Pointing at the map gives the value there; <b>Lat/lon grid</b> in the window&rsquo;s bar shows or hides latitude and longitude lines (spaced to suit the zoom, labelled along the top and right edges); Wind speed is drawn with traditional <b>wind barbs</b> (the staff points to where the wind comes from; a pennant is 50&nbsp;knots, a full feather 10, a half feather 5, a circle calm), also drawn over pressure maps (the same model&rsquo;s 10&nbsp;m wind, read with the pressure &ndash; from Open-Meteo in the same request, at no extra cost), which the <b>Wind barbs</b> checkbox in the bar shows or hides; waves and currents have arrows towards where they go, which the <b>Arrows</b> checkbox shows or hides. A left click shows the value at that point in a small box (with the direction for wind, waves and currents), kept up to date as the hour changes. <b>Resolution</b>: Normal, or Fine &ndash; three times as many Open-Meteo points (about 1.7 times closer; three requests, and because of its 600-points-a-minute limit the second and third come a minute apart, so a new day takes up to about two minutes the first time and uses about 1350 of its 5000 points an hour) and twice as many nodes a side from the model grids (NORA3, WW3, Copernicus Marine). <b>Grid</b> shows, as blue dots, all the grid nodes the colours and isolines are interpolated from &ndash; also those just outside the domain its edges are drawn from (rings: nodes where the model has no value, e.g. land for the sea parameters, which are not used; for Open-Meteo, the points asked for, each with the value of the model cell nearest to it). The <b>Domain</b> menu (below Parameter) sets the area read and drawn: Northern Europe (50&ndash;70&deg;&nbsp;N, 12&deg;&nbsp;W&ndash;30&deg;&nbsp;E) or the North Sea (51&ndash;62&deg;&nbsp;N, 5&deg;&nbsp;W&ndash;10&deg;&nbsp;E), West of Shetland (59.5&ndash;62&deg;&nbsp;N, 6&deg;&nbsp;W&ndash;0&deg;) or the North Atlantic (40&ndash;72&deg;&nbsp;N, 50&deg;&nbsp;W&ndash;50&deg;&nbsp;E &ndash; from Open-Meteo only about 3&deg; between points; zoom adds no detail, Fine helps); the map opens fitted to it and can be zoomed and moved, but the data stay the domain&rsquo;s.
-          Where the model has no value nothing is drawn: sea parameters stop at the coast and are never interpolated across land (nor are regional models beyond their area); a grid cell is only coloured from corners that have values. Where the data come from: the regional models are read on their own grids (NORA3 and MET Norway&rsquo;s WW3 4&nbsp;km from MET Norway&rsquo;s THREDDS server, the Met Office AMM15 and Copernicus Marine&rsquo;s global model from Copernicus Marine), thinned to about 200&ndash;400 points a side; everything else from Open-Meteo at about 450 points spread over the domain (Open-Meteo counts each point as one call of its free allowance &ndash; 600 a minute, 5000 an hour &ndash; so this is coarse, about 1.2&deg; over Northern Europe and 0.5&deg; over the North Sea, and near the coast the sea values stop short of it; one request brings a whole day, so stepping through its hours costs nothing more; if the allowance runs out the window says so and tries again after the wait). The three <b>Location</b> checkboxes (red, blue, green) at the right of the bar show the saved locations of that colour group (as in the map picker) as dots with their names. Coastlines and borders: Natural Earth; base map: Esri.</dd>
+        <dd><b>Point</b>: the model at one location, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the Location menu becomes a <b>Parameter</b> menu (the parameters this model has: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, current speed), and the Series button becomes <b>Surface</b>, which opens the map in its own window (changing the model or parameter here redraws it). The map shows the model&rsquo;s values at one hour (at first its newest; &#9664; / &#9654; or the arrow keys step an hour, three for Copernicus Marine&rsquo;s waves; <b>Latest</b> goes back to the newest) as colours with a scale in the corner, isolines with their values, and wind barbs or arrows for the direction (see below). Pointing at the map gives the value there; <b>Lat/lon grid</b> in the window&rsquo;s bar shows or hides latitude and longitude lines (spaced to suit the zoom, labelled along the top and right edges); Wind speed is drawn with traditional <b>wind barbs</b> (the staff points to where the wind comes from; a pennant is 50&nbsp;knots, a full feather 10, a half feather 5, a circle calm), also drawn over pressure maps (the same model&rsquo;s 10&nbsp;m wind), which the <b>Wind barbs</b> checkbox in the bar shows or hides; waves and currents have arrows towards where they go, which the <b>Arrows</b> checkbox shows or hides. A left click shows the value at that point in a small box (with the direction for wind, waves and currents), kept up to date as the hour changes. <b>Resolution</b>: Normal, or Fine &ndash; twice as many grid nodes a side read from the model (where its own grid is finer than the Normal spacing). <b>Grid</b> shows, as blue dots, all the grid nodes the colours and isolines are interpolated from &ndash; also those just outside the domain its edges are drawn from (rings: nodes where the model has no value, e.g. land for the sea parameters, which are not used). The <b>Domain</b> menu (below Parameter) sets the area read and drawn: Northern Europe (50&ndash;70&deg;&nbsp;N, 12&deg;&nbsp;W&ndash;30&deg;&nbsp;E) or the North Sea (51&ndash;62&deg;&nbsp;N, 5&deg;&nbsp;W&ndash;10&deg;&nbsp;E), West of Shetland (59.5&ndash;62&deg;&nbsp;N, 6&deg;&nbsp;W&ndash;0&deg;) or the North Atlantic (40&ndash;72&deg;&nbsp;N, 50&deg;&nbsp;W&ndash;50&deg;&nbsp;E); the map opens fitted to it and can be zoomed and moved, but the data stay the domain&rsquo;s.
+          Where the model has no value nothing is drawn: sea parameters stop at the coast and are never interpolated across land (nor are regional models beyond their area); a grid cell is only coloured from corners that have values. Where the data come from: no map uses Open-Meteo &ndash; each model is read straight from its producer&rsquo;s open data on its own grid (see each source below), thinned to about 200 points a side (400 with Fine) where its grid is finer; one hour of the area per download, so stepping through the hours reads each hour once and keeps it. The three <b>Location</b> checkboxes (red, blue, green) at the right of the bar show the saved locations of that colour group (as in the map picker) as dots with their names. Coastlines and borders: Natural Earth; base map: Esri.</dd>
         <dt>Latest analysis (best available)</dt>
         <dd>The newest model state for the point, up to the current hour: Open-Meteo&rsquo;s forecast API (no key; CC BY 4.0) with its &ldquo;best match&rdquo; &ndash; for each place the most detailed of the national and global models that cover it (e.g. DWD ICON-D2, M&eacute;t&eacute;o-France AROME, Met Office UKV, MET Norway MEPS, ECMWF IFS, NOAA GFS), each hour taken from the latest run, i.e. its analysis or first forecast hours. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, snow depth and the weather code &ndash; and at sea, from Open-Meteo&rsquo;s marine API (its best wave model: e.g. ECMWF WAM, M&eacute;t&eacute;o-France MFWAM, DWD EWAM), significant wave height, peak and mean period, direction and sea surface temperature. Open-Meteo doesn&rsquo;t say which model it picked, so Geocalculator finds out by comparing the best-match values with each model&rsquo;s own (2&nbsp;m temperature for the weather, Hs for the waves, SST for the sea temperature) and names it under the readout and on each chart; &ldquo;a blend, closest &hellip;&rdquo; means no single model matched exactly. Other parameters (e.g. visibility) can come from another model where the named one lacks them. The readout loads the last 10 days; chart periods reach back up to 90 days. Model values for the nearest grid cell, not measurements. Surface maps (Mode: Surface) don&rsquo;t use Open-Meteo: at each map point they take the finest model that covers it and has the hour, each read directly as for its own source &ndash; Met Office UKV 2&nbsp;km, then MET Norway MEPS 2.5&nbsp;km, then NOAA GFS 0.25&deg; for the weather; MET Norway WW3 4&nbsp;km, the Met Office AMM15 1.5&nbsp;km, then NOAA WW3 0.5&deg; for the waves; the AMM15, then Copernicus Marine&rsquo;s global model for the sea temperature &ndash; on a common grid over the domain. Where a finer model covers a point but has no value there (e.g. land in a wave model) the point stays empty rather than taking a coarser model&rsquo;s value.</dd>
         <dt>ERA5 (ECMWF reanalysis)</dt>
@@ -14762,15 +14789,6 @@
     sea_temp: { label: "Sea temperature", unit: "°C", dec: 1, cmap: "temp", sea: true },
     current_speed: { label: "Current speed", unit: "m/s", dec: 2, cmap: "current", min: 0, arrows: "to", sea: true },
   };
-  // Open-Meteo variable(s) of each parameter: [variable, direction variable, scale].
-  const WX_SURF_OM_ATM = {
-    temperature: ["temperature_2m"], dew_point: ["dew_point_2m"], humidity: ["relative_humidity_2m"], mslp: ["pressure_msl"],
-    precip: ["precipitation"], snow: ["snow_depth", null, 100], wind_speed: ["wind_speed_10m", "wind_direction_10m"],
-    wind_gust: ["wind_gusts_10m"], visibility: ["visibility", null, 0.001], cloud_base: ["cloud_base"],
-  };
-  const WX_SURF_OM_SEA = { wave_hs: ["wave_height", "wave_direction"], wave_tp: ["wave_peak_period"], wave_tm: ["wave_period"], sea_temp: ["sea_surface_temperature"] };
-  const WX_SURF_FORECAST = "api.open-meteo.com/v1/forecast", WX_SURF_ARCHIVE = "archive-api.open-meteo.com/v1/archive", WX_SURF_MARINE = "marine-api.open-meteo.com/v1/marine";
-  const wxSurfOm = (host, model, keys, table) => Object.fromEntries(keys.map((k) => [k, { kind: "om", host, model, v: table[k][0], dir: table[k][1] || null, scale: table[k][2] || 1 }]));
   // MET Norway's MEPS 2.5 km, read straight from its run files on THREDDS (v: the variable; lev:
   // it has a one-level height axis; acc: accumulated since the run start, so the hour's amount is the
   // difference from the hour before; v2/calc "dew": the dew point from temperature and humidity).
@@ -14868,7 +14886,7 @@
   const WX_SURF_ATM_ALL = ["temperature", "dew_point", "humidity", "mslp", "precip", "snow", "wind_speed", "wind_gust", "visibility", "cloud_base"];
   // Per model source: its parameters (in the readout's order) and where each comes from - the same
   // models as the source's point readout. latest: how its newest hour is found ("now" - the current
-  // hour; "probe" - Open-Meteo's archive at one point; "nora3" - its newest published month).
+  // hour; "era5z" - the end of Google's ERA5 copy; "nora3" - its newest published month).
   const WX_SURFACE_SOURCES = {
     era5: { latest: { kind: "era5z" }, credit: "ECMWF ERA5 0.25° (Copernicus C3S; Google's ARCO ERA5 copy)", params: WX_SURF_ERA5 },
     ecmwfan: { latest: { kind: "now" }, credit: "ECMWF IFS + WAM 0.25° open data (CC BY 4.0, Google Cloud copy)", params: WX_SURF_ECMWF },
@@ -14901,7 +14919,6 @@
     amm15sst: { geo: AMM15_SST.store, t0: AMM15_SST.t0, step: 1, lat0: 46, dlat: (62.74324035644531 - 46) / 1239, nlat: 1240, lon0: -16, dlon: 29 / 957, nlon: 958, known: { thetao: [0.001, 25] } },
     amm15cur: { geo: AMM15_CUR.store, t0: AMM15_CUR.t0, step: 1, lat0: 46, dlat: (62.74324035644531 - 46) / 1239, nlat: 1240, lon0: -16, dlon: 29 / 957, nlon: 958, known: { uo: [0.001, 0], vo: [0.001, 0] } },
   };
-  const WX_SURF_OM_POINTS = 450; // Open-Meteo counts each point as a call: 600 a minute, 5000 an hour, 10000 a day
   const WX_SURF_GRID_NODES = 200; // most grid nodes per side read from the model grids (NORA3, WW3; Copernicus twice as many)
 
   function wxSurfaceParamsFor(sourceKey) {
@@ -14920,7 +14937,7 @@
       const t0 = spec.kind === "arco" ? WX_SURF_ARCO[spec.ds].t0 : 0;
       return t0 + Math.floor((hourNow - t0) / (step * 3600e3)) * step * 3600e3;
     }
-    const key = sourceKey + "|" + (L.kind === "probe" && spec.host === WX_SURF_MARINE ? "sea" : "atm");
+    const key = sourceKey;
     const hit = wxSurfLatestCache.get(key);
     if (hit && Date.now() - hit.at < 20 * 60e3) return hit.ms;
     let ms;
@@ -14929,22 +14946,9 @@
       const stop = a && (a.valid_time_stop_era5t || a.valid_time_stop);
       if (!stop) throw new Error("Google's ERA5 copy didn't answer.");
       ms = Date.parse(stop.slice(0, 10) + "T23:00:00Z");
-    } else if (L.kind === "nora3") {
+    } else {
       const [y, m] = await nora3LatestMonth();
       ms = Date.UTC(y, m, 1) - 3600e3;
-    } else {
-      // One point (the middle of the North Sea - the lag is the same everywhere), the last 12 days.
-      const sea = spec.host === WX_SURF_MARINE, day = (x) => new Date(x).toISOString().slice(0, 10);
-      const q = new URLSearchParams({ latitude: "56", longitude: "3", hourly: sea ? "wave_height" : "temperature_2m", models: sea ? spec.model : L.model,
-        start_date: day(Date.now() - 12 * 864e5), end_date: day(Date.now()), timezone: "GMT" });
-      const res = await fetchWithTimeout(`https://${sea ? WX_SURF_MARINE : L.host}?${q}`, 45000);
-      const body = await res.json().catch(() => null);
-      if (!res.ok || !body || !body.hourly) throw new Error(`Open-Meteo: ${(body && body.reason) || `HTTP ${res.status}`}`);
-      const h = body.hourly, vals = h.wave_height || h.temperature_2m || [];
-      let i = vals.length - 1;
-      while (i >= 0 && !Number.isFinite(vals[i])) i--;
-      if (i < 0) throw new Error("The model has no recent data.");
-      ms = Date.parse(h.time[i] + ":00Z");
     }
     wxSurfLatestCache.set(key, { at: Date.now(), ms });
     return ms;
@@ -14952,20 +14956,17 @@
 
   // The grid of a parameter at one hour over bbox {s, n, w, e}: { nx, ny, lat, lon, val (NaN where
   // the model has none), dir (degrees, or null), time } - row-major, south row first. fine: the
-  // window's Resolution "Fine" (three times the Open-Meteo points, twice the model-grid nodes a side).
+  // window's Resolution "Fine" (twice the model-grid nodes a side).
   const wxSurfGridCache = new Map(); // key -> promise
-  let wxSurfProgress = null; // the window's message line while a multi-part Open-Meteo read waits
   function wxSurfaceGrid(sourceKey, paramKey, ms, bb, fine) {
     const params = WX_SURFACE_SOURCES[sourceKey].params, spec = params[paramKey], f = fine ? 2 : 1;
-    // Pressure maps also get the model's wind, for barbs (from Open-Meteo in the same request - it
-    // costs nothing more - when the wind comes from the same model).
+    // Pressure maps also get the model's wind, for barbs.
     const wind = paramKey === "mslp" && params.wind_speed ? params.wind_speed : null;
-    const sameOm = wind && spec.kind === "om" && wind.kind === "om" && wind.host === spec.host && wind.model === spec.model;
     const key = [sourceKey, paramKey, ms, bb.s, bb.n, bb.w, bb.e, f].join("|");
     if (!wxSurfGridCache.has(key)) {
       if (wxSurfGridCache.size > 40) wxSurfGridCache.delete(wxSurfGridCache.keys().next().value);
-      const one = (sp, extra) => (sp.kind === "blend" ? wxSurfBlend(sp, ms, bb, f) : sp.kind === "om" ? wxSurfOpenMeteo(sp, ms, bb, fine ? 3 : 1, extra) : sp.kind === "nora3" ? wxSurfNora3(sp, ms, bb, f) : sp.kind === "ww3" ? wxSurfWw3(sp, ms, bb, f) : sp.kind === "meps" ? wxSurfMeps(sp, ms, bb, f) : sp.kind === "gfs" ? wxSurfGfs(sp, ms, bb, f) : sp.kind === "ecmwf" ? wxSurfEcmwf(sp, ms, bb, f) : sp.kind === "era5z" ? wxSurfEra5(sp, ms, bb, f) : sp.kind === "ukv" ? wxSurfUkv(sp, ms, bb, f) : sp.kind === "ww3e" ? wxSurfWw3Erddap(sp, ms, bb) : wxSurfArco(sp, ms, bb, f));
-      const p = Promise.all([one(spec, sameOm ? wind : null), wind && !sameOm ? one(wind).catch(() => null) : null])
+      const one = (sp) => (sp.kind === "blend" ? wxSurfBlend(sp, ms, bb, f) : sp.kind === "nora3" ? wxSurfNora3(sp, ms, bb, f) : sp.kind === "ww3" ? wxSurfWw3(sp, ms, bb, f) : sp.kind === "meps" ? wxSurfMeps(sp, ms, bb, f) : sp.kind === "gfs" ? wxSurfGfs(sp, ms, bb, f) : sp.kind === "ecmwf" ? wxSurfEcmwf(sp, ms, bb, f) : sp.kind === "era5z" ? wxSurfEra5(sp, ms, bb, f) : sp.kind === "ukv" ? wxSurfUkv(sp, ms, bb, f) : sp.kind === "ww3e" ? wxSurfWw3Erddap(sp, ms, bb) : wxSurfArco(sp, ms, bb, f));
+      const p = Promise.all([one(spec), wind ? one(wind).catch(() => null) : null])
         .then(([g, wg]) => {
           if (!Array.prototype.some.call(g.val, Number.isFinite)) throw new Error(`No ${WX_SURFACE_PARAMS[paramKey].label.toLowerCase()} values in this area at this time.`);
           if (wg) g.windGrid = wg;
@@ -14975,101 +14976,6 @@
       p.catch(() => wxSurfGridCache.delete(key));
     }
     return wxSurfGridCache.get(key);
-  }
-  // Open-Meteo: `parts` x WX_SURF_OM_POINTS points on a regular lat/lon grid (rows closer together in
-  // latitude by cos(lat), so the cells are about square on the map), one POST request per part (the
-  // coordinate lists are too long for a URL) for the whole UTC day - it costs the same as one hour,
-  // so stepping through the day's hours needs no more requests. Land points of the marine API come
-  // back null. Open-Meteo allows 600 points a minute: a part refused for that (429) is asked again
-  // after the wait it gives (the window says so); a longer wait (the hourly allowance) is an error
-  // the window retries itself.
-  const wxSurfOmDays = new Map(); // key -> promise of { nx, ny, lat, lon, times: Map(ms -> index), list }
-  const wxSurfSleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const WX_SURF_OM_CELL = { era5_ocean: 0.5 }; // marine grid cells (degrees) where not 0.25
-  function wxSurfOmDay(spec, day, bb, parts, extra = []) {
-    const vars = [spec.v].concat(spec.dir ? [spec.dir] : [], extra);
-    const key = [spec.host, spec.model, vars.join(","), day, bb.s, bb.n, bb.w, bb.e, parts].join("|");
-    if (!wxSurfOmDays.has(key)) {
-      if (wxSurfOmDays.size > 30) wxSurfOmDays.delete(wxSurfOmDays.keys().next().value);
-      const p = (async () => {
-        const total = WX_SURF_OM_POINTS * parts;
-        const cosc = Math.cos(((bb.s + bb.n) / 2) * Math.PI / 180);
-        const d0 = Math.sqrt(((bb.e - bb.w) * (bb.n - bb.s)) / Math.max(0.35, cosc) / total);
-        let nx, ny, dlat, dlon;
-        for (let k = 0; ; k++) {
-          dlon = Math.round(d0 * (0.9 + 0.02 * k) * 1000) / 1000 || 0.001;
-          dlat = dlon * Math.max(0.35, cosc);
-          nx = Math.ceil((bb.e - bb.w) / dlon) + 1; ny = Math.ceil((bb.n - bb.s) / dlat) + 1;
-          if (nx * ny <= total) break;
-        }
-        const n = nx * ny, lat = new Float64Array(n), lon = new Float64Array(n);
-        for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { lat[j * nx + i] = Math.min(89.9, bb.s + j * dlat); lon[j * nx + i] = Math.min(180, bb.w + i * dlon); }
-        const list = [], np = Math.ceil(n / WX_SURF_OM_POINTS);
-        for (let part = 0; part < np; part++) {
-          const a = part * WX_SURF_OM_POINTS, b = Math.min(n, a + WX_SURF_OM_POINTS);
-          const q = new URLSearchParams({ latitude: Array.from(lat.subarray(a, b), (x) => x.toFixed(3)).join(","), longitude: Array.from(lon.subarray(a, b), (x) => x.toFixed(3)).join(","),
-            hourly: vars.join(","), start_date: day, end_date: day, timezone: "GMT", wind_speed_unit: "ms",
-            // (The marine API's default, "sea", would move a land point to the nearest sea cell - values
-            // spread onto land; "nearest" leaves land points empty.)
-            cell_selection: "nearest" });
-          if (spec.model) q.set("models", spec.model);
-          let snapped = false;
-          for (;;) {
-            if (np > 1 && wxSurfProgress) wxSurfProgress(`Loading part ${part + 1} of ${np}…`);
-            const res = await fetchWithTimeout(`https://${spec.host}`, 90000, { method: "POST", body: q });
-            const body = await res.json().catch(() => null);
-            if (res.status === 429) {
-              const wait = Math.max(5, Number(res.headers.get("retry-after")) || 60);
-              if (wait <= 75) { // the per-minute limit: wait and ask again
-                for (let t = wait; t > 0; t--) { if (wxSurfProgress) wxSurfProgress(`Part ${part + 1} of ${np}: waiting ${t} s for Open-Meteo's per-minute limit (600 points)…`); await wxSurfSleep(1000); }
-                continue;
-              }
-              throw Object.assign(new Error(`Open-Meteo's free allowance (600 points a minute, 5000 an hour) is used up for now - trying again in about ${wait} s…`), { retryAfter: wait });
-            }
-            // ERA5's wave model refuses the whole request when any point is on land ("nearest"); asked
-            // again with "sea", its land points come back moved to a sea cell - those (an answer from
-            // another cell than the point's own) are dropped, so nothing reaches onto land.
-            if (body && body.error && /No data is available/i.test(body.reason || "") && spec.host === WX_SURF_MARINE && !snapped) {
-              snapped = true; q.set("cell_selection", "sea");
-              continue;
-            }
-            if (!res.ok || !body || body.error) throw new Error(`Open-Meteo: ${(body && body.reason) || `HTTP ${res.status}`}`);
-            const half = (WX_SURF_OM_CELL[spec.model] || 0.25) / 2 + 0.01;
-            (Array.isArray(body) ? body : [body]).forEach((r, k) => {
-              if (snapped && r && (Math.abs(r.latitude - lat[a + k]) > half || Math.abs(r.longitude - lon[a + k]) > half)) r = null;
-              list.push(r);
-            });
-            break;
-          }
-        }
-        const first = list.find((r) => r && r.hourly), t = (first && first.hourly.time) || [];
-        return { nx, ny, lat, lon, list, times: new Map(t.map((x, k) => [Date.parse(x + ":00Z"), k])) };
-      })();
-      wxSurfOmDays.set(key, p);
-      p.catch(() => wxSurfOmDays.delete(key));
-    }
-    return wxSurfOmDays.get(key);
-  }
-  // wind: another parameter's spec of the same model, read in the same request -> g.windGrid.
-  async function wxSurfOpenMeteo(spec, ms, bb, parts, wind = null) {
-    const extra = wind ? [wind.v].concat(wind.dir ? [wind.dir] : []) : [];
-    const d = await wxSurfOmDay(spec, new Date(ms).toISOString().slice(0, 10), bb, parts, extra), k = d.times.get(ms);
-    if (k === undefined) throw new Error("Open-Meteo has no data for this hour.");
-    const n = d.nx * d.ny;
-    const column = (sp) => {
-      const val = new Float32Array(n).fill(NaN), dir = sp.dir ? new Float32Array(n).fill(NaN) : null;
-      d.list.forEach((r, i) => {
-        const h = r && r.hourly;
-        if (!h || i >= n) return;
-        const x = h[sp.v] && h[sp.v][k];
-        if (Number.isFinite(x)) val[i] = x * sp.scale;
-        if (dir) { const dd = h[sp.dir] && h[sp.dir][k]; if (Number.isFinite(dd)) dir[i] = dd; }
-      });
-      return { nx: d.nx, ny: d.ny, lat: d.lat, lon: d.lon, val, dir, time: ms };
-    };
-    const g = column(spec);
-    if (wind) g.windGrid = column(wind);
-    return g;
   }
   // A curvilinear model grid read with OPeNDAP: index ranges of the bbox (from edge points through
   // toIdx(lat, lon) -> [fi, fj] fractional), a stride for at most WX_SURF_GRID_NODES nodes per side.
@@ -15344,8 +15250,9 @@
     }
     return out;
   }
-  // GFS on AWS: runs at 00, 06, 12, 18 UTC (published about 4 hours later), hourly files to 120 h;
-  // each hour from the newest run at or before it whose file is there.
+  // GFS on AWS: runs at 00, 06, 12, 18 UTC (published about 4 hours later), hourly files to 120 h,
+  // then 3-hourly to 384 h; each hour from the newest run at or before it (and not after now - a
+  // forecast hour) whose file is there.
   const GFS_AWS = "https://noaa-gfs-bdp-pds.s3.amazonaws.com";
   const wxSurfGfsIdxCache = new Map(); // file url -> { at, p: promise of [{ desc, a, b }] or null }
   function wxSurfGfsUrl(run, fh, file) {
@@ -15376,10 +15283,11 @@
   }
   async function wxSurfGfs(spec, ms, bb, f = 1) {
     const H = 3600e3, minLead = spec.acc ? 1 : 0;
-    let run = Math.floor((ms - minLead * H) / (6 * H)) * 6 * H, idx = null, fh = 0, url = "";
+    let run = Math.floor(Math.min(ms - minLead * H, Date.now()) / (6 * H)) * 6 * H, idx = null, fh = 0, url = "";
     for (let k = 0; k < 4 && !idx; k++, run -= 6 * H) {
       fh = Math.round((ms - run) / H);
-      if (fh > 120) break;
+      if (fh > 384) break;
+      if (fh > 120 && fh % 3) throw new Error("GFS has this far ahead only every 3 hours.");
       url = wxSurfGfsUrl(run, fh, spec.file);
       idx = await wxSurfGfsIdx(url);
       if (idx) break;
@@ -15389,12 +15297,14 @@
     let field, f2 = null, fd = null;
     if (spec.acc) {
       field = await wxSurfGfsField(url, idx, is(spec.rec, `:0-${fh} hour acc`));
-      if (fh > 1) {
-        const u0 = wxSurfGfsUrl(run, fh - 1, spec.file), i0 = await wxSurfGfsIdx(u0);
+      // (Beyond 120 h the files are 3 hours apart: the amount over them, per hour.)
+      const gap = fh > 120 ? 3 : 1;
+      if (fh > gap) {
+        const u0 = wxSurfGfsUrl(run, fh - gap, spec.file), i0 = await wxSurfGfsIdx(u0);
         if (!i0) throw new Error("GFS: the hour before isn't there.");
-        const prev = await wxSurfGfsField(u0, i0, is(spec.rec, `:0-${fh - 1} hour acc`));
-        field.val = field.val.map((x, i) => Math.max(0, x - prev.val[i]));
-      }
+        const prev = await wxSurfGfsField(u0, i0, is(spec.rec, `:0-${fh - gap} hour acc`));
+        field.val = field.val.map((x, i) => Math.max(0, x - prev.val[i]) / gap);
+      } else if (gap > 1) field.val = field.val.map((x) => x / gap);
     } else {
       [field, f2, fd] = await Promise.all([wxSurfGfsField(url, idx, is(spec.rec)), spec.v2 ? wxSurfGfsField(url, idx, is(spec.v2)) : null, spec.dirRec ? wxSurfGfsField(url, idx, is(spec.dirRec)) : null]);
     }
@@ -15448,8 +15358,8 @@
       toCR: (la, lo) => [(lo - +rows[0][3]) / 0.5, (la - +rows[0][2]) / 0.5] };
   }
   // ECMWF open data on Google Cloud (kept from 2025 on; the newest runs about 8 hours after their
-  // time): runs at 00 and 12 UTC, 3-hourly steps; each 3-hourly time from the newest run at or
-  // before it whose file is there.
+  // time): runs at 00 and 12 UTC, 3-hourly steps to 144 h, then 6-hourly to 360 h; each time from
+  // the newest run at or before it (and not after now - a forecast hour) whose file is there.
   const ECMWF_GCS = "https://storage.googleapis.com/ecmwf-open-data";
   const wxSurfEcIdxCache = new Map();
   function wxSurfEcUrl(run, step, stream) {
@@ -15479,22 +15389,25 @@
   }
   async function wxSurfEcmwf(spec, ms, bb, f = 1) {
     const H = 3600e3, minStep = spec.acc ? 3 : 0;
-    let run = Math.floor((ms - minStep * H) / (12 * H)) * 12 * H, idx = null, step = 0, base = "";
+    let run = Math.floor(Math.min(ms - minStep * H, Date.now()) / (12 * H)) * 12 * H, idx = null, step = 0, base = "";
     for (let k = 0; k < 4; k++, run -= 12 * H) {
       step = Math.round((ms - run) / H);
-      if (step > 144) break;
+      if (step > 360) break;
+      if (step > 144 && step % 6) continue; // (an older run may have it on its 3-hourly steps)
       base = wxSurfEcUrl(run, step, spec.stream);
       idx = await wxSurfEcIdx(base);
       if (idx) break;
     }
-    if (!idx) throw new Error("No ECMWF run covers this time (ECMWF's open data: 00 and 12 UTC runs, every 3 hours, from 2025 on; the newest about 8 hours after the run).");
+    if (!idx) throw new Error(ms - Date.now() > 132 * 3600e3 && Math.round(ms / 3600e3) % 6 ? "ECMWF has this far ahead only every 6 hours." : "No ECMWF run covers this time (ECMWF's open data: 00 and 12 UTC runs, every 3 hours, from 2025 on; the newest about 8 hours after the run).");
+    // (Accumulations: the amount since the step before - 6 hours back beyond 144 h - per 3 hours, as the scale expects.)
+    const gap = step > 144 ? 6 : 3;
     const [a, b, c] = await Promise.all([wxSurfEcField(base, idx, spec.p), spec.p2 || spec.v2 || spec.dirP ? wxSurfEcField(base, idx, spec.p2 || spec.v2 || spec.dirP) : null,
-      spec.acc && step > 3 ? (async () => { const b0 = wxSurfEcUrl(run, step - 3, spec.stream), i0 = await wxSurfEcIdx(b0); if (!i0) throw new Error("ECMWF: the step before isn't there."); return wxSurfEcField(b0, i0, spec.p); })() : null]);
+      spec.acc && step > 3 ? (async () => { const b0 = wxSurfEcUrl(run, step - gap, spec.stream), i0 = await wxSurfEcIdx(b0); if (!i0) throw new Error("ECMWF: the step before isn't there."); return wxSurfEcField(b0, i0, spec.p); })() : null]);
     const raw = a.val, two = b && b.val, prev = c && c.val;
     const val = new Float32Array(raw.length), dir = spec.v2 || spec.dirP ? new Float32Array(raw.length) : null;
     for (let q = 0; q < raw.length; q++) {
       let x = raw[q];
-      if (spec.acc) x = Math.max(0, x - (prev ? prev[q] : 0));
+      if (spec.acc) x = (Math.max(0, x - (prev ? prev[q] : 0)) * 3) / gap;
       else if (spec.v2) { dir[q] = (Math.atan2(-x, -two[q]) * 180 / Math.PI + 360) % 360; x = Math.hypot(x, two[q]); }
       else if (spec.dirP) dir[q] = two[q];
       else if (spec.calc === "rh") { // from temperature and dew point (Magnus)
@@ -15553,9 +15466,15 @@
     if (!cinsJsfive) cinsJsfive = import(CINS_JSFIVE_URL).catch(() => { cinsJsfive = null; throw new Error("Couldn't load the NetCDF reader (jsfive) from jsDelivr - check your connection."); });
     const hdf5 = await cinsJsfive, P = wxSurfUkvProj || (wxSurfUkvProj = ukvLaea());
     const H = 3600e3, minLead = spec.acc ? 1 : 0;
-    let run = ms - minLead * H, buf = null;
-    for (let k = 0; k < 10 && !buf; k++, run -= H) buf = await wxSurfUkvFile(run, ms, spec.f);
-    if (!buf) throw new Error("No Met Office UKV run covers this hour (its open data is about 3-4 hours behind and kept for 2 years).");
+    // (Runs every hour to 12 h ahead; those at 00, 06, 09, 12, 18, 21 UTC to 54 h, 03 and 15 UTC to 120 h.)
+    let run = Math.floor(Math.min(ms - minLead * H, Date.now()) / H) * H, buf = null;
+    for (let k = 0, tries = 0; k < 48 && tries < 12 && !buf; k++, run -= H) {
+      const h = new Date(run).getUTCHours(), len = h % 12 === 3 ? 120 : h % 3 === 0 ? 54 : 12;
+      if (Math.round((ms - run) / H) > len) continue;
+      tries++;
+      buf = await wxSurfUkvFile(run, ms, spec.f);
+    }
+    if (!buf) throw new Error(ms > Date.now() ? "No Met Office UKV run reaches this far ahead (up to about 5 days)." : "No Met Office UKV run covers this hour (its open data is about 3-4 hours behind and kept for 2 years).");
     run += H;
     const dbuf = spec.dirF ? await wxSurfUkvFile(run, ms, spec.dirF) : null;
     const raw = wxSurfUkvGrid(hdf5, buf), draw = dbuf ? wxSurfUkvGrid(hdf5, dbuf) : null;
@@ -15741,7 +15660,7 @@
   window.__wxSurface = {
     selection: wxSurfaceSelection,
     latest: (sel) => wxSurfaceLatest(sel.sourceKey, sel.paramKey),
-    grid: (sel, ms, bb, fine, progress) => { wxSurfProgress = progress || null; return wxSurfaceGrid(sel.sourceKey, sel.paramKey, ms, bb, fine); },
+    grid: (sel, ms, bb, fine) => wxSurfaceGrid(sel.sourceKey, sel.paramKey, ms, bb, fine),
     // The window's Parameter menu: this model's parameters; picking one sets the tab's menu too.
     params: () => wxSurfaceParamsFor(document.getElementById("weatherSource").value).map((k) => [k, `${WX_SURFACE_PARAMS[k].label} (${WX_SURFACE_PARAMS[k].unit})`]),
     setParam: (k) => { document.getElementById("weatherSurfaceParam").value = k; },
@@ -15779,7 +15698,8 @@
   // the colours and isolines stop at the coast instead of running across land.
   function wxSurfacePage() {
     var $ = function (id) { return document.getElementById(id); };
-    var api = window.opener && !window.opener.closed && window.opener.__wxSurface;
+    // (The Weather tab's maps, or the Forecast tab's - window.__surfApi names the opener's interface.)
+    var api = window.opener && !window.opener.closed && window.opener[window.__surfApi || "__wxSurface"];
     if (!api) { $("msg").textContent = "The Geocalculator page was closed."; return; }
     var CMAPS = {
       temp: [[0, "#313695"], [0.15, "#4575b4"], [0.3, "#74add1"], [0.42, "#abd9e9"], [0.5, "#e0f3f8"], [0.58, "#fee090"], [0.7, "#fdae61"], [0.85, "#f46d43"], [1, "#a50026"]],
@@ -15903,17 +15823,20 @@
     }
     map.getPane("fill").appendChild(cFill); map.getPane("lines").appendChild(cLines);
 
-    var sel = null, tMs = null, latestMs = null, grid = null, R = null, scale = null, vbuf = null, seq = 0, retryTimer = null;
+    var sel = null, tMs = null, latestMs = null, grid = null, R = null, scale = null, vbuf = null, seq = 0;
     function msg(t, err) { var m = $("msg"); m.textContent = t || ""; m.className = err ? "err" : ""; placeMap(); }
     function timeLabel() {
       $("tlab").textContent = tMs === null ? "—" : new Date(tMs).toISOString().slice(0, 16).replace("T", " ") + " UTC";
       $("next").disabled = tMs === null || latestMs === null || tMs >= latestMs;
+      $("prev").disabled = tMs === null || (sel && sel.minMs != null && tMs <= sel.minMs);
     }
     function snap(ms) { var st = sel.step * 3600e3; return sel.t0 + Math.floor((ms - sel.t0) / st) * st; }
     // (Re)read the selection from the main page; the newest hour; draw.
     async function start() {
       var s = api.selection();
-      if (!s) { msg("Pick a parameter in the Weather tab.", true); return; }
+      if (!s) { msg("Pick a parameter in the tab.", true); return; }
+      // (A forecast map starts at the tab's time, and follows it when that changes there.)
+      var startChanged = s.start != null && (!sel || sel.start !== s.start);
       var sourceChanged = !sel || sel.sourceKey !== s.sourceKey, domainChanged = !sel || sel.domainKey !== s.domainKey;
       var paramChanged = !sel || sel.paramKey !== s.paramKey;
       sel = s;
@@ -15941,19 +15864,22 @@
       $("barbslbl").hidden = sel.paramKey !== "wind_speed" && sel.paramKey !== "mslp";
       $("arrlbl").hidden = !sel.param.arrows || sel.paramKey === "wind_speed";
       placeMap();
-      msg("Finding the newest hour…");
+      $("latest").textContent = sel.latestLabel || "Latest";
+      $("latest").title = sel.nowMs != null ? "Back to the current 3-hour slot" : "The newest hour the model has";
+      msg(sel.start != null ? "Loading…" : "Finding the newest hour…");
       try { latestMs = await api.latest(sel); } catch (e) { msg(e.message || String(e), true); return; }
-      if (sourceChanged || tMs === null || tMs > latestMs) tMs = latestMs;
+      if (startChanged) tMs = s.start;
+      else if (sourceChanged || tMs === null || tMs > latestMs) tMs = s.start != null ? s.start : latestMs;
+      if (tMs > latestMs) tMs = latestMs;
       tMs = snap(tMs);
       timeLabel();
       load();
     }
     async function load() {
       var my = ++seq;
-      clearTimeout(retryTimer);
       msg("Loading…");
       try {
-        var g = await api.grid(sel, tMs, sel.bb, $("resol").value === "fine", function (t) { if (my === seq) msg("Loading… " + t); });
+        var g = await api.grid(sel, tMs, sel.bb, $("resol").value === "fine");
         if (my !== seq) return;
         grid = g;
         $("barbslbl").hidden = !(sel.paramKey === "wind_speed" || g.windGrid);
@@ -15965,7 +15891,6 @@
       } catch (e) {
         if (my !== seq) return;
         msg(e.message || String(e), true);
-        if (e.retryAfter) retryTimer = setTimeout(load, e.retryAfter * 1000 + 1000);
       }
     }
     // The grid refined to about 220 nodes a side.
@@ -16245,8 +16170,7 @@
       lc.restore();
       // The grid nodes the colours and isolines are interpolated from - all of them, also those just
       // outside the domain that its edges are interpolated from: blue dots; rings where the model
-      // has no value (land for the sea parameters), which are not used. (For Open-Meteo the points
-      // asked for, each carrying the value of the model cell nearest to it.)
+      // has no value (land for the sea parameters), which are not used.
       if ($("nodes").checked && grid) {
         var mid = Math.floor(grid.ny / 2) * grid.nx + Math.floor(grid.nx / 2), pa = map.latLngToContainerPoint([grid.lat[mid], grid.lon[mid]]), pb = map.latLngToContainerPoint([grid.lat[mid + 1], grid.lon[mid + 1]]);
         // (Dot size from the node spacing on screen, so a dense grid stays readable.)
@@ -16384,8 +16308,9 @@
     function step(k) {
       if (tMs === null) return;
       var t = tMs + k * sel.step * 3600e3;
-      if (t > latestMs) return;
+      if (t > latestMs || (sel.minMs != null && t < sel.minMs)) return;
       tMs = t; timeLabel(); load();
+      if (api.setTime) { api.setTime(t); sel.start = t; }
     }
     try { $("grid").checked = localStorage.getItem("geocalc_wx_surface_grid") !== "0"; } catch (e) {}
     $("grid").onchange = function () { try { localStorage.setItem("geocalc_wx_surface_grid", this.checked ? "1" : "0"); } catch (e) {} render(); };
@@ -16401,7 +16326,9 @@
     $("resol").onchange = function () { try { localStorage.setItem("geocalc_wx_surface_res", this.value); } catch (e) {} load(); };
     $("prev").onclick = function () { step(-1); };
     $("next").onclick = function () { step(1); };
-    $("latest").onclick = function () { tMs = null; start(); };
+    $("latest").onclick = function () {
+      if (sel && sel.nowMs != null && api.setTime) { api.setTime(sel.nowMs); start(); } else { tMs = null; start(); }
+    };
     document.addEventListener("keydown", function (e) {
       if (e.key === "ArrowLeft") step(-1);
       else if (e.key === "ArrowRight") step(1);
@@ -16410,7 +16337,7 @@
     window.__wxSurfaceRefresh = start;
     start();
   }
-  function wxSurfacePageHtml() {
+  function wxSurfacePageHtml(apiName) {
     return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Surface</title>' +
       '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">' +
       "<style>html,body{margin:0;height:100%;font-family:-apple-system,Segoe UI,Roboto,sans-serif}" +
@@ -16435,9 +16362,9 @@
       "#legend{position:absolute;left:10px;bottom:22px;z-index:800;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}" +
       "</style></head><body>" +
       '<div id="bar"><span class="grp"><select id="src" title="Source (model)"></select><select id="par" title="Parameter"></select><select id="dom" title="Domain (the area read and drawn)"></select></span>' +
-      '<span class="grp"><button id="prev" type="button" title="An hour earlier (Left arrow)">&#9664;</button><span id="tlab">—</span>' +
-      '<button id="next" type="button" title="An hour later (Right arrow)">&#9654;</button><button id="latest" type="button">Latest</button></span>' +
-      '<span class="grp"><label class="cb" title="Fine: three times the Open-Meteo points (three requests, up to ~2 min the first time for each day) and twice the nodes a side from the model grids">Resolution <select id="resol"><option value="normal">Normal</option><option value="fine">Fine</option></select></label>' +
+      '<span class="grp"><button id="prev" type="button" title="Earlier (Left arrow)">&#9664;</button><span id="tlab">—</span>' +
+      '<button id="next" type="button" title="Later (Right arrow)">&#9654;</button><button id="latest" type="button">Latest</button></span>' +
+      '<span class="grp"><label class="cb" title="Fine: twice the grid nodes a side read from the model">Resolution <select id="resol"><option value="normal">Normal</option><option value="fine">Fine</option></select></label>' +
       '<label class="cb" id="barbslbl" title="Wind barbs: staff towards where the wind comes from; pennant 50 kn, feather 10 kn, half feather 5 kn" hidden><input id="barbs" type="checkbox" checked>Wind barbs</label>' +
       '<label class="cb" id="arrlbl" title="Direction arrows: waves towards where they go, currents towards where they flow" hidden><input id="arrows" type="checkbox" checked>Arrows</label>' +
       '<label class="cb" title="Latitude/longitude lines"><input id="grid" type="checkbox" checked>Lat/lon grid</label>' +
@@ -16447,6 +16374,7 @@
       '<span id="res"></span><span id="ttl" hidden></span><span id="msg"></span><span id="hov"></span></div>' +
       '<div id="map"></div><canvas id="legend" hidden></canvas><div id="credit"></div>' +
       '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"><\/script>' +
+      (apiName ? '<script>window.__surfApi = "' + apiName + '";<\/script>' : "") +
       "<script>(" + wxSurfacePage.toString() + ")();<\/script></body></html>";
   }
 
@@ -24119,6 +24047,14 @@
   }
 
   function stepForecast(dir) {
+    if (forecastSurfaceMode()) {
+      const r = fcSurfRange(), t = (fcSurfT !== null ? fcSurfT : r.now) + dir * FORECAST_STEP_H * 3600e3;
+      if (t < r.first || t > r.last) { forecastError(dir > 0 ? "That's the end of this model's maps." : "That's the start of today."); return; }
+      forecastError("");
+      showForecastSurfaceAt(t);
+      refreshForecastSurfaceWin();
+      return;
+    }
     if (!forecastData || forecastShownT === null) return;
     const step = FORECAST_STEP_H * 3600e3;
     // (From an off-slot hour, the first step lands on the slot.)
@@ -24176,8 +24112,134 @@
     win.focus();
   }
 
+  // --- Forecast tab, Mode: Surface: a map of one parameter of the selected model at a forecast
+  // hour, in the Weather tab's Surface window (its interface here is window.__fcSurface). The
+  // models are read straight from their producers' open data, as for the Weather tab's maps:
+  // src - that source's entry in WX_SURFACE_SOURCES; hours - how far ahead of now the maps go (the
+  // newest run's range less its publication delay).
+  const FC_SURFACE = {
+    ecmwf: { src: "ecmwfan", hours: 348, label: "ECMWF IFS + WAM 0.25°" },
+    gfs: { src: "gfs", hours: 378, label: "NOAA GFS 0.25° + WW3 waves" },
+    ukmo: { src: "ukmolatest", hours: 114, label: "Met Office UKV 2 km + AMM15 sea" },
+  };
+  let fcSurfT = null; // the hour shown (ms)
+  let fcSurfWin = null;
+  function forecastSurfaceMode() { return document.getElementById("forecastMode").value === "surface"; }
+  // The maps' range: from the start of today to the model's reach, 3-hourly.
+  function fcSurfRange() {
+    const st = FORECAST_STEP_H * 3600e3, m = FC_SURFACE[document.getElementById("forecastModel").value] || FC_SURFACE.ecmwf;
+    const first = Math.floor(Date.now() / 864e5) * 864e5, last = Math.floor((Date.now() + m.hours * 3600e3) / st) * st;
+    return { first, last, now: Math.min(last, Math.ceil(Date.now() / st) * st) };
+  }
+  function fcSurfParams() {
+    const m = FC_SURFACE[document.getElementById("forecastModel").value];
+    return m ? wxSurfaceParamsFor(m.src) : [];
+  }
+  function populateForecastSurfaceParams() {
+    const sel = document.getElementById("forecastSurfaceParam"), keep = sel.value || "mslp";
+    const keys = fcSurfParams();
+    sel.innerHTML = "";
+    keys.forEach((k) => sel.add(new Option(WX_SURFACE_PARAMS[k].label, k)));
+    if (keys.includes(keep)) sel.value = keep;
+  }
+  // The date and that day's 3-hourly buttons for the map's hour.
+  function showForecastSurfaceAt(t) {
+    const r = fcSurfRange();
+    fcSurfT = Math.min(Math.max(t, r.first), r.last);
+    const dt = new Date(fcSurfT), dayStart = Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());
+    const date = document.getElementById("forecastDate");
+    date.min = new Date(r.first).toISOString().slice(0, 10);
+    date.max = new Date(r.last).toISOString().slice(0, 10);
+    date.value = new Date(dayStart).toISOString().slice(0, 10);
+    const box = document.getElementById("forecastTimes");
+    box.textContent = "";
+    for (let h = 0; h < 24; h += FORECAST_STEP_H) {
+      const bt = dayStart + h * 3600e3;
+      if (bt < r.first || bt > r.last) continue;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = `${String(h).padStart(2, "0")}:00`;
+      b.classList.toggle("active", bt === fcSurfT);
+      b.addEventListener("click", () => { showForecastSurfaceAt(bt); refreshForecastSurfaceWin(); });
+      box.appendChild(b);
+    }
+  }
+  function fcSurfaceSelection() {
+    const modelKey = document.getElementById("forecastModel").value, m = FC_SURFACE[modelKey];
+    const paramKey = document.getElementById("forecastSurfaceParam").value;
+    if (!m || !WX_SURFACE_SOURCES[m.src].params[paramKey]) return null;
+    const domainKey = document.getElementById("forecastSurfaceDomain").value, dm = WX_SURFACE_DOMAINS[domainKey] || WX_SURFACE_DOMAINS.neu;
+    const r = fcSurfRange();
+    if (fcSurfT === null) showForecastSurfaceAt(r.now);
+    return { sourceKey: m.src, paramKey, source: `${FORECAST_MODELS[modelKey].label} forecast`, credit: WX_SURFACE_SOURCES[m.src].credit, param: WX_SURFACE_PARAMS[paramKey],
+      domainKey, domain: dm.label, bb: { s: dm.s, n: dm.n, w: dm.w, e: dm.e }, step: FORECAST_STEP_H, t0: 0,
+      start: fcSurfT, minMs: r.first, nowMs: r.now, latestLabel: "Now" };
+  }
+  window.__fcSurface = {
+    selection: fcSurfaceSelection,
+    latest: async () => fcSurfRange().last,
+    grid: (sel, ms, bb, fine) => wxSurfaceGrid(sel.sourceKey, sel.paramKey, ms, bb, fine),
+    params: () => fcSurfParams().map((k) => [k, `${WX_SURFACE_PARAMS[k].label} (${WX_SURFACE_PARAMS[k].unit})`]),
+    setParam: (k) => { document.getElementById("forecastSurfaceParam").value = k; },
+    sources: () => Object.entries(FC_SURFACE).map(([, m]) => [m.src, m.label]),
+    setSource: (src) => {
+      const key = Object.keys(FC_SURFACE).find((k) => FC_SURFACE[k].src === src);
+      if (!key) return;
+      const el = document.getElementById("forecastModel");
+      el.value = key;
+      el.dispatchEvent(new Event("change"));
+    },
+    domains: () => [...document.getElementById("forecastSurfaceDomain").options].map((o) => [o.value, o.text]),
+    setDomain: (k) => { const el = document.getElementById("forecastSurfaceDomain"); el.value = k; el.dispatchEvent(new Event("change")); },
+    locations: () => savedLocations.filter((l) => ["1", "2", "3"].includes(String(l.group))).map((l) => ({ name: l.name, lat: l.lat, lon: l.lon, group: String(l.group) })),
+    // (The window stepped: the tab shows the same hour.)
+    setTime: (t) => showForecastSurfaceAt(t),
+  };
+  function openForecastSurface() {
+    if (!fcSurfaceSelection()) { forecastError(FC_SURFACE[document.getElementById("forecastModel").value] ? "Pick a parameter first." : "Maps aren't available for this source."); return; }
+    forecastError("");
+    if (fcSurfWin && !fcSurfWin.closed && fcSurfWin.__wxSurfaceRefresh) { fcSurfWin.__wxSurfaceRefresh(); fcSurfWin.focus(); return; }
+    const w = screen.availWidth || 1400, h = screen.availHeight || 900, l = screen.availLeft || 0, t = screen.availTop || 0;
+    const win = window.open("", "geocalcFcSurface", `width=${w},height=${h},left=${l},top=${t}`);
+    if (!win) { forecastError("The Surface window was blocked. Please allow pop-ups and try again."); return; }
+    try { win.moveTo(l, t); win.resizeTo(w, h); } catch {}
+    fcSurfWin = win;
+    win.document.open();
+    win.document.write(wxSurfacePageHtml("__fcSurface"));
+    win.document.close();
+    win.focus();
+  }
+  function refreshForecastSurfaceWin() {
+    if (fcSurfWin && !fcSurfWin.closed && fcSurfWin.__wxSurfaceRefresh) fcSurfWin.__wxSurfaceRefresh();
+  }
+  // Mode: Point - the forecast for the coordinates; Surface - the coordinates give way to the
+  // Domain and Parameter menus, the readout goes, and the button opens the map. (ICON has no maps:
+  // its open data comes on its own triangular grid, without CORS.)
+  function syncForecastMode() {
+    const surface = forecastSurfaceMode(), panel = document.querySelector('[data-tab-panel="forecast"]');
+    panel.querySelectorAll(".fc-point").forEach((el) => { el.hidden = surface; });
+    panel.querySelectorAll(".fc-surface").forEach((el) => { el.hidden = !surface; });
+    panel.querySelector(".readout").hidden = surface;
+    document.getElementById("forecastPlaceTitle").textContent = surface ? "Domain" : "Coordinates";
+    const model = document.getElementById("forecastModel");
+    [...model.options].forEach((o) => { o.disabled = surface && !FC_SURFACE[o.value]; });
+    if (surface && !FC_SURFACE[model.value]) model.value = "ecmwf";
+    const btn = document.getElementById("calculateForecastBtn");
+    btn.textContent = surface ? "Show surface" : "Get forecast";
+    forecastError("");
+    if (surface) {
+      populateForecastSurfaceParams();
+      showForecastSurfaceAt(fcSurfT !== null ? fcSurfT : forecastShownT !== null ? forecastShownT : fcSurfRange().now);
+      refreshForecastSurfaceWin();
+    } else if (forecastData) showForecastAt(forecastShownT);
+    else { document.getElementById("forecastTimes").textContent = ""; }
+  }
+
   function initForecastTab() {
-    document.getElementById("calculateForecastBtn").addEventListener("click", () => loadForecast(true));
+    document.getElementById("forecastMode").addEventListener("change", syncForecastMode);
+    document.getElementById("forecastSurfaceParam").addEventListener("change", refreshForecastSurfaceWin);
+    document.getElementById("forecastSurfaceDomain").addEventListener("change", refreshForecastSurfaceWin);
+    document.getElementById("calculateForecastBtn").addEventListener("click", () => (forecastSurfaceMode() ? openForecastSurface() : loadForecast(true)));
     document.getElementById("forecastSeriesBtn").addEventListener("click", () => openSavedSeries(forecastError));
     window.addEventListener("message", (e) => {
       if (!forecastSeriesWin || e.source !== forecastSeriesWin || !e.data || e.data.type !== "geocalc-multi-add") return;
@@ -24196,8 +24258,19 @@
     document.getElementById("forecastPrev").addEventListener("click", () => stepForecast(-1));
     document.getElementById("forecastNext").addEventListener("click", () => stepForecast(1));
     // A new source reloads the forecast (when there is one to replace).
-    document.getElementById("forecastModel").addEventListener("change", () => { if (forecastData) loadForecast(true); });
+    document.getElementById("forecastModel").addEventListener("change", () => {
+      if (forecastSurfaceMode()) { populateForecastSurfaceParams(); showForecastSurfaceAt(fcSurfT); refreshForecastSurfaceWin(); return; }
+      if (forecastData) loadForecast(true);
+    });
     document.getElementById("forecastDate").addEventListener("change", (e) => {
+      if (forecastSurfaceMode() && e.target.value) {
+        const [y, mo, da] = e.target.value.split("-").map(Number), r = fcSurfRange();
+        const t = Date.UTC(y, mo - 1, da, fcSurfT !== null ? new Date(fcSurfT).getUTCHours() : 12);
+        forecastError(t < r.first || t > r.last ? "Outside this model's maps - showing the nearest hour they have." : "");
+        showForecastSurfaceAt(t);
+        refreshForecastSurfaceWin();
+        return;
+      }
       if (!forecastData || !e.target.value) return;
       const [y, mo, da] = e.target.value.split("-").map(Number);
       const hour = forecastShownT !== null ? new Date(forecastShownT).getUTCHours() : 12;
