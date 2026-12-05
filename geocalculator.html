@@ -2928,7 +2928,7 @@
         <dt>ERA5 (ECMWF reanalysis)</dt>
         <dd>ECMWF&rsquo;s ERA5 global reanalysis (about 25&nbsp;km grid, hourly), via Open-Meteo&rsquo;s historical archive (no key; CC BY 4.0): air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), snow depth and the weather code &ndash; and at sea ERA5-Ocean&rsquo;s waves (significant wave height, mean period, direction). ERA5 runs about 5&ndash;6 days behind today, so the readout shows the newest hour it has (its age is shown); the first weeks are the preliminary ERA5T, replaced by final ERA5 two to three months later. Values are for the grid cell nearest the point, not a measurement. Chart periods reach back up to a year (ERA5 itself goes back to 1940). No visibility, cloud base or pressure tendency; the DLP saver is for measurements only.</dd>
         <dt>ECMWF IFS hist. analysis</dt>
-        <dd>ECMWF&rsquo;s operational IFS analysis on its 9&nbsp;km grid, hourly, via Open-Meteo&rsquo;s historical archive (no key; CC BY 4.0; model <code>ecmwf_ifs_analysis_long_window</code>): air temperature, dew point, humidity, sea-level pressure and wind speed and direction (10&nbsp;m). The analysis has no precipitation, gust, snow depth, visibility or weather code, so those come from the archive of IFS HRES&rsquo;s shortest-range forecast hours for the same hours (<code>ecmwf_ifs</code>). At sea also ECMWF WAM 0.25&deg; waves: significant wave height, peak and mean period, direction. About 2 days behind today, so the readout shows the newest analysed hour (its age is shown) and never forecast hours. Much finer than ERA5 (about 25&nbsp;km) and closer to today. The chart&rsquo;s Period menu reaches back 2, 3 or 5 years as well (one request of a few MB, several seconds; markers off): the analysis itself starts around the start of 2023, so hours before that are IFS HRES&rsquo;s shortest-range forecast hours for all values, and waves before March 2024 (where ECMWF&rsquo;s WAM archive starts) come from Météo-France&rsquo;s MFWAM (1/12&deg;, built on the same WAM wave model; height, mean period and direction, no peak period), available back to late 2021. Values are for the grid cell nearest the point, not a measurement.</dd>
+        <dd>ECMWF&rsquo;s operational IFS analysis on its 9&nbsp;km grid, hourly, via Open-Meteo&rsquo;s historical archive (no key; CC BY 4.0; model <code>ecmwf_ifs_analysis_long_window</code>): air temperature, dew point, humidity, sea-level pressure and wind speed and direction (10&nbsp;m). The analysis has no precipitation, gust, snow depth, visibility or weather code, so those come from the archive of IFS HRES&rsquo;s shortest-range forecast hours for the same hours (<code>ecmwf_ifs</code>). At sea also ECMWF WAM 0.25&deg; waves: significant wave height, peak and mean period, direction. About 2 days behind today, so the readout shows the newest analysed hour (its age is shown) and never forecast hours. Much finer than ERA5 (about 25&nbsp;km) and closer to today. The chart&rsquo;s Period menu reaches back 2, 3 or 5 years as well (one request of a few MB, several seconds; markers off): the analysis itself starts around the start of 2023, so hours before that are IFS HRES&rsquo;s shortest-range forecast hours for all values, and waves before March 2024 (where ECMWF&rsquo;s WAM archive starts) come from Météo-France&rsquo;s MFWAM (1/12&deg;, built on the same WAM wave model; height, mean period and direction, no peak period), available back to late 2021. Values are for the grid cell nearest the point, not a measurement. Surface maps (Mode: Surface) don&rsquo;t use Open-Meteo: they come straight from ECMWF&rsquo;s open data (IFS and WAM, 0.25&deg;; its copy on Google Cloud, kept from 2025 on): the 00 and 12&nbsp;UTC runs (published about 8 hours later), every 3 hours &ndash; each time from the newest run at or before it, so the analysis at 00 and 12&nbsp;UTC and the first forecast hours between. Precipitation is the 3 hours&rsquo; total as mm an hour; snow depth comes from its water equivalent and density; humidity from temperature and dew point. No visibility or cloud base in the open data.</dd>
         <dt>NORA3 (MET Norway hindcast)</dt>
         <dd>MET Norway&rsquo;s NORA3 atmospheric hindcast &ndash; the HARMONIE-AROME model on a 3&nbsp;km grid over Scandinavia, the North Sea, the Norwegian and Barents Seas and the north-east Atlantic (outside that area it has no data), hourly &ndash; read from MET Norway&rsquo;s THREDDS server (open, CC BY 4.0): air temperature, relative humidity (and the dew point from them, Magnus formula), sea-level pressure, precipitation and wind speed and direction at 10&nbsp;m. It&rsquo;s published in whole months, some weeks after each month ends, so the newest hour is usually 3&ndash;7 weeks old (its age is shown); the readout shows the last 10 days of the newest month published, the chart periods up to 30 days (MET Norway&rsquo;s server is too slow for longer ones here &ndash; the Meteo tab&rsquo;s NORA3 model covers whole years). Much finer than ERA5 near coasts and over the North Sea. No gust, weather, snow, visibility or cloud base; NORA3&rsquo;s wave hindcast runs about a year behind, so no waves here.</dd>
         <dt>Met Office UKV + AMM15 sea</dt>
@@ -14805,6 +14805,24 @@
     wave_hs: { kind: "ww3e", v: "Thgt", dirV: "Tdir" },
     wave_tp: { kind: "ww3e", v: "Tper" },
   };
+  // ECMWF's open data (IFS and its wave model WAM, 0.25°), read straight from its copy on Google
+  // Cloud (GRIB2, one field per byte range from each file's .index): p, ECMWF's parameter name;
+  // stream "wave": the wave files; v2: the second wind component; calc: humidity from temperature
+  // and dew point, or snow depth from its water equivalent and density; acc: accumulated from the run
+  // start (the 3 hours' amount from the step before, as mm an hour).
+  const WX_SURF_ECMWF = {
+    temperature: { kind: "ecmwf", p: "2t", offset: -273.15 },
+    dew_point: { kind: "ecmwf", p: "2d", offset: -273.15 },
+    humidity: { kind: "ecmwf", p: "2t", p2: "2d", calc: "rh" },
+    mslp: { kind: "ecmwf", p: "msl", scale: 0.01 },
+    precip: { kind: "ecmwf", p: "tp", acc: true, scale: 1000 / 3 },
+    snow: { kind: "ecmwf", p: "sd", p2: "rsn", calc: "snow" },
+    wind_speed: { kind: "ecmwf", p: "10u", v2: "10v" },
+    wind_gust: { kind: "ecmwf", p: "10fg" },
+    wave_hs: { kind: "ecmwf", stream: "wave", p: "swh", dirP: "mwd" },
+    wave_tp: { kind: "ecmwf", stream: "wave", p: "pp1d" },
+    wave_tm: { kind: "ecmwf", stream: "wave", p: "mwp" },
+  };
   const WX_SURF_ATM_ALL = ["temperature", "dew_point", "humidity", "mslp", "precip", "snow", "wind_speed", "wind_gust", "visibility", "cloud_base"];
   // Per model source: its parameters (in the readout's order) and where each comes from - the same
   // models as the source's point readout. latest: how its newest hour is found ("now" - the current
@@ -14813,12 +14831,7 @@
     era5: { latest: { kind: "probe", host: WX_SURF_ARCHIVE, model: "era5" }, params: {
       ...wxSurfOm(WX_SURF_ARCHIVE, "era5", ["temperature", "dew_point", "humidity", "mslp", "precip", "snow", "wind_speed", "wind_gust"], WX_SURF_OM_ATM),
       ...wxSurfOm(WX_SURF_MARINE, "era5_ocean", ["wave_hs", "wave_tm"], WX_SURF_OM_SEA) } },
-    ecmwfan: { latest: { kind: "probe", host: WX_SURF_ARCHIVE, model: "ecmwf_ifs_analysis_long_window" }, params: {
-      ...wxSurfOm(WX_SURF_ARCHIVE, "ecmwf_ifs_analysis_long_window", ["temperature", "dew_point", "humidity", "mslp"], WX_SURF_OM_ATM),
-      ...wxSurfOm(WX_SURF_ARCHIVE, "ecmwf_ifs", ["precip", "snow"], WX_SURF_OM_ATM),
-      ...wxSurfOm(WX_SURF_ARCHIVE, "ecmwf_ifs_analysis_long_window", ["wind_speed"], WX_SURF_OM_ATM),
-      ...wxSurfOm(WX_SURF_ARCHIVE, "ecmwf_ifs", ["wind_gust", "visibility"], WX_SURF_OM_ATM),
-      ...wxSurfOm(WX_SURF_MARINE, "ecmwf_wam025", ["wave_hs", "wave_tp", "wave_tm"], WX_SURF_OM_SEA) } },
+    ecmwfan: { latest: { kind: "now" }, credit: "ECMWF IFS + WAM 0.25° open data (CC BY 4.0, Google Cloud copy)", params: WX_SURF_ECMWF },
     omlatest: { latest: { kind: "now" }, params: {
       ...wxSurfOm(WX_SURF_FORECAST, "best_match", WX_SURF_ATM_ALL, WX_SURF_OM_ATM),
       ...wxSurfOm(WX_SURF_MARINE, null, ["wave_hs", "wave_tp", "wave_tm", "sea_temp"], WX_SURF_OM_SEA) } },
@@ -14863,10 +14876,10 @@
   async function wxSurfaceLatest(sourceKey, paramKey) {
     const src = WX_SURFACE_SOURCES[sourceKey], spec = src.params[paramKey], L = src.latest;
     const hourNow = Math.floor(Date.now() / 3600e3) * 3600e3;
-    const step = spec.kind === "arco" ? WX_SURF_ARCO[spec.ds].step : 1;
+    const step = wxSurfStep(spec);
     if (L.kind === "now") {
       if (step === 1) return hourNow;
-      const t0 = WX_SURF_ARCO[spec.ds].t0;
+      const t0 = spec.kind === "arco" ? WX_SURF_ARCO[spec.ds].t0 : 0;
       return t0 + Math.floor((hourNow - t0) / (step * 3600e3)) * step * 3600e3;
     }
     const key = sourceKey + "|" + (L.kind === "probe" && spec.host === WX_SURF_MARINE ? "sea" : "atm");
@@ -14908,7 +14921,7 @@
     const key = [sourceKey, paramKey, ms, bb.s, bb.n, bb.w, bb.e, f].join("|");
     if (!wxSurfGridCache.has(key)) {
       if (wxSurfGridCache.size > 40) wxSurfGridCache.delete(wxSurfGridCache.keys().next().value);
-      const one = (sp, extra) => (sp.kind === "om" ? wxSurfOpenMeteo(sp, ms, bb, fine ? 3 : 1, extra) : sp.kind === "nora3" ? wxSurfNora3(sp, ms, bb, f) : sp.kind === "ww3" ? wxSurfWw3(sp, ms, bb, f) : sp.kind === "meps" ? wxSurfMeps(sp, ms, bb, f) : sp.kind === "gfs" ? wxSurfGfs(sp, ms, bb, f) : sp.kind === "ww3e" ? wxSurfWw3Erddap(sp, ms, bb) : wxSurfArco(sp, ms, bb, f));
+      const one = (sp, extra) => (sp.kind === "om" ? wxSurfOpenMeteo(sp, ms, bb, fine ? 3 : 1, extra) : sp.kind === "nora3" ? wxSurfNora3(sp, ms, bb, f) : sp.kind === "ww3" ? wxSurfWw3(sp, ms, bb, f) : sp.kind === "meps" ? wxSurfMeps(sp, ms, bb, f) : sp.kind === "gfs" ? wxSurfGfs(sp, ms, bb, f) : sp.kind === "ecmwf" ? wxSurfEcmwf(sp, ms, bb, f) : sp.kind === "ww3e" ? wxSurfWw3Erddap(sp, ms, bb) : wxSurfArco(sp, ms, bb, f));
       const p = Promise.all([one(spec, sameOm ? wind : null), wind && !sameOm ? one(wind).catch(() => null) : null])
         .then(([g, wg]) => {
           if (!Array.prototype.some.call(g.val, Number.isFinite)) throw new Error(`No ${WX_SURFACE_PARAMS[paramKey].label.toLowerCase()} values in this area at this time.`);
@@ -15159,7 +15172,7 @@
     if (String.fromCharCode(u8[0], u8[1], u8[2], u8[3]) !== "GRIB" || u8[7] !== 2) throw new Error("Not a GRIB2 message.");
     const sm32 = (o) => { const v = dv.getUint32(o); return v >= 0x80000000 ? -(v - 0x80000000) : v; };
     const sm16 = (o) => { const v = dv.getUint16(o); return v >= 0x8000 ? -(v - 0x8000) : v; };
-    let p = 16, g = null, s5 = -1, bitmap = null, d7 = -1;
+    let p = 16, g = null, s5 = -1, bitmap = null, d7 = -1, d7e = -1;
     while (p + 5 <= u8.length && !(u8[p] === 55 && u8[p + 1] === 55 && u8[p + 2] === 55 && u8[p + 3] === 55)) {
       const L = dv.getUint32(p), sec = u8[p + 4];
       if (sec === 3) {
@@ -15167,7 +15180,7 @@
         g = { ni: dv.getUint32(p + 30), nj: dv.getUint32(p + 34), la1: sm32(p + 46) / 1e6, lo1: sm32(p + 50) / 1e6, di: dv.getUint32(p + 63) / 1e6, dj: dv.getUint32(p + 67) / 1e6, scan: u8[p + 71] };
       } else if (sec === 5) s5 = p;
       else if (sec === 6) { if (u8[p + 5] === 0) bitmap = u8.subarray(p + 6, p + L); else if (u8[p + 5] !== 255) throw new Error("GRIB2 bitmap type not supported."); }
-      else if (sec === 7) d7 = p + 5;
+      else if (sec === 7) { d7 = p + 5; d7e = p + L; }
       p += L;
     }
     if (!g || s5 < 0 || d7 < 0) throw new Error("Incomplete GRIB2 message.");
@@ -15177,6 +15190,7 @@
     const align = () => { pos = Math.ceil(pos / 8) * 8; };
     const X = new Float64Array(n);
     if (tmpl === 0) { for (let k = 0; k < n; k++) X[k] = nb ? rd(nb) : 0; }
+    else if (tmpl === 42) { if (nb) X.set(aecDecode(u8, d7, d7e, n, nb, u8[s5 + 21], u8[s5 + 22], dv.getUint16(s5 + 23))); }
     else if (tmpl === 2 || tmpl === 3) {
       const mvm = u8[s5 + 22], NG = dv.getUint32(s5 + 31), refW = u8[s5 + 35], bW = u8[s5 + 36], refL = dv.getUint32(s5 + 37), incL = u8[s5 + 41], lastL = dv.getUint32(s5 + 42), bL = u8[s5 + 46];
       let order = 0, ival1 = 0, ival2 = 0, minsd = 0;
@@ -15220,6 +15234,72 @@
     else for (let i = 0; i < N; i++) val[i] = (R + X[i] * two) / ten;
     g.val = val;
     return g;
+  }
+  // CCSDS 121.0-B (AEC, as libaec decodes it) for GRIB2 template 5.42, as ECMWF packs its open
+  // data: unsigned samples, n of them, bps bits each; flags 8: preprocessed (each RSI starts with a
+  // reference sample, then mapped differences), 16: restricted, 32: each RSI byte-padded.
+  function aecDecode(u8, start, end, n, bps, flags, bs, rsi) {
+    const out = new Float64Array(n);
+    let pos = start * 8;
+    const endBit = end * 8;
+    const bit = () => (u8[pos >> 3] >> (7 - (pos++ & 7))) & 1;
+    const rd = (k) => { let v = 0; while (k > 0) { const off = pos & 7, t = Math.min(8 - off, k); v = v * (1 << t) + ((u8[pos >> 3] >> (8 - off - t)) & ((1 << t) - 1)); pos += t; k -= t; } return v; };
+    const fs = () => { let c = 0; while (!bit()) { c++; if (pos > endBit) throw new Error("CCSDS stream overrun."); } return c; };
+    const pp = (flags & 8) !== 0, restricted = (flags & 16) !== 0, padRsi = (flags & 32) !== 0;
+    const idLen = bps > 16 ? 5 : bps > 8 ? 4 : restricted && bps <= 4 ? (bps <= 2 ? 1 : 2) : 3, idMax = (1 << idLen) - 1;
+    const xmax = Math.pow(2, bps) - 1, med = Math.floor(xmax / 2) + 1;
+    // The SE code table: m -> [sum, first m of that sum].
+    const seSum = [], seMs = [];
+    for (let i = 0, k = 0; i < 13; i++) { const ms = k; for (let j = 0; j <= i; j++, k++) { seSum[k] = i; seMs[k] = ms; } }
+    let k = 0, last = 0;
+    // Samples come out preprocessed (mapped differences after each RSI's reference); undo as they go.
+    let rsiStart = 0, first = true;
+    const put = (d) => {
+      if (k >= n) return;
+      if (!pp) { out[k++] = d; return; }
+      if (first) { last = d; first = false; out[k++] = d; return; }
+      const half = (d >> 1) + (d & 1), mask = last >= med ? xmax : 0, th = mask ? xmax - last : last;
+      if (half <= th) last = d & 1 ? last - half : last + (d >> 1);
+      else last = mask ? xmax - d : d;
+      out[k++] = last;
+    };
+    while (k < n) {
+      rsiStart = k; first = true;
+      for (let b = 0; b < rsi && k < n; b++) {
+        const ref = pp && b === 0 ? 1 : 0;
+        const id = rd(idLen);
+        if (id === 0) {
+          const se = bit();
+          if (ref) put(rd(bps));
+          if (se) {
+            let i = ref;
+            while (i < bs) {
+              const m = fs();
+              if (m >= seSum.length) throw new Error("CCSDS: bad SE code.");
+              const d1 = m - seMs[m];
+              if ((i & 1) === 0) { put(seSum[m] - d1); i++; }
+              put(d1); i++;
+            }
+          } else {
+            let zb = fs() + 1;
+            if (zb === 5) zb = Math.min(rsi - b, 64 - (b % 64));
+            else if (zb > 5) zb--;
+            for (let i = 0; i < zb * bs - ref; i++) put(0);
+            b += zb - 1;
+          }
+        } else if (id === idMax) {
+          for (let i = 0; i < bs; i++) put(rd(bps));
+        } else {
+          const kk = id - 1, cnt = bs - ref;
+          if (ref) put(rd(bps));
+          const hi = new Array(cnt);
+          for (let i = 0; i < cnt; i++) hi[i] = fs();
+          for (let i = 0; i < cnt; i++) put(hi[i] * Math.pow(2, kk) + (kk ? rd(kk) : 0));
+        }
+      }
+      if (padRsi) pos = Math.ceil(pos / 8) * 8;
+    }
+    return out;
   }
   // GFS on AWS: runs at 00, 06, 12, 18 UTC (published about 4 hours later), hourly files to 120 h;
   // each hour from the newest run at or before it whose file is there.
@@ -15275,12 +15355,25 @@
     } else {
       [field, f2, fd] = await Promise.all([wxSurfGfsField(url, idx, is(spec.rec)), spec.v2 ? wxSurfGfsField(url, idx, is(spec.v2)) : null, spec.dirRec ? wxSurfGfsField(url, idx, is(spec.dirRec)) : null]);
     }
-    // The domain's nodes (two more on each side for its edges), every st-th of the 0.25° grid.
+    // Speed and direction from the wind components; the scale and offset.
+    const N0 = field.val.length, dirAll = f2 || fd ? new Float32Array(N0) : null;
+    for (let q = 0; q < N0; q++) {
+      let x = field.val[q];
+      if (f2) { const v = f2.val[q]; dirAll[q] = (Math.atan2(-x, -v) * 180 / Math.PI + 360) % 360; x = Math.hypot(x, v); }
+      else if (fd) dirAll[q] = fd.val[q];
+      x = x * (spec.scale || 1) + (spec.offset || 0);
+      field.val[q] = Number.isFinite(x) && !(spec.max && x > spec.max) ? x : NaN;
+    }
+    return wxSurfLatLonSub(field, dirAll, bb, f, ms);
+  }
+  // The domain's nodes of a decoded regular lat/lon GRIB2 field (two more on each side for its
+  // edges), every st-th of its grid: { nx, ny, lat, lon, val, dir }, south row first.
+  function wxSurfLatLonSub(field, dirAll, bb, f, ms) {
     const d = field.di, span = Math.max(bb.n - bb.s, bb.e - bb.w) / d, st = Math.max(1, Math.ceil(span / (f * WX_SURF_GRID_NODES)));
     const k0 = Math.floor(bb.s / d / st) * st - 2 * st, k1 = Math.ceil(bb.n / d / st) * st + 2 * st;
     const m0 = Math.floor(bb.w / d / st) * st - 2 * st, m1 = Math.ceil(bb.e / d / st) * st + 2 * st;
     const nx = (m1 - m0) / st + 1, ny = (k1 - k0) / st + 1, N = nx * ny;
-    const lat = new Float64Array(N), lon = new Float64Array(N), val = new Float32Array(N), dir = spec.v2 || spec.dirRec ? new Float32Array(N) : null;
+    const lat = new Float64Array(N), lon = new Float64Array(N), val = new Float32Array(N), dir = dirAll ? new Float32Array(N) : null;
     const north = (field.scan & 0x40) !== 0;
     for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) {
       const o = r * nx + c, la = (k0 + r * st) * d, lo = (m0 + c * st) * d;
@@ -15288,11 +15381,8 @@
       const j = Math.round(north ? (la - field.la1) / field.dj : (field.la1 - la) / field.dj), i = Math.round((((lo - field.lo1) % 360) + 360) % 360 / d);
       if (j < 0 || j >= field.nj || i < 0 || i >= field.ni) { val[o] = NaN; if (dir) dir[o] = NaN; continue; }
       const q = j * field.ni + i;
-      let x = field.val[q];
-      if (f2) { const v = f2.val[q]; dir[o] = (Math.atan2(-x, -v) * 180 / Math.PI + 360) % 360; x = Math.hypot(x, v); }
-      else if (fd) dir[o] = fd.val[q];
-      x = x * (spec.scale || 1) + (spec.offset || 0);
-      val[o] = Number.isFinite(x) && !(spec.max && x > spec.max) ? x : NaN;
+      val[o] = field.val[q];
+      if (dir) dir[o] = dirAll[q];
     }
     return { nx, ny, lat, lon, val, dir, time: ms };
   }
@@ -15311,6 +15401,66 @@
     const num = (x) => (x === "NaN" || x === "" ? NaN : +x);
     return { nx, ny: lats.length, lat: Float64Array.from(rows, (r) => +r[2]), lon: Float64Array.from(rows, (r) => +r[3]),
       val: Float32Array.from(rows, (r) => num(r[4])), dir: drows ? Float32Array.from(drows, (r) => num(r[4])) : null, time: ms };
+  }
+  // ECMWF open data on Google Cloud (kept from 2025 on; the newest runs about 8 hours after their
+  // time): runs at 00 and 12 UTC, 3-hourly steps; each 3-hourly time from the newest run at or
+  // before it whose file is there.
+  const ECMWF_GCS = "https://storage.googleapis.com/ecmwf-open-data";
+  const wxSurfEcIdxCache = new Map();
+  function wxSurfEcUrl(run, step, stream) {
+    const d = new Date(run), ymd = d.toISOString().slice(0, 10).replace(/-/g, ""), hh = String(d.getUTCHours()).padStart(2, "0");
+    const st = stream === "wave" ? "wave" : "oper";
+    return `${ECMWF_GCS}/${ymd}/${hh}z/ifs/0p25/${st}/${ymd}${hh}0000-${step}h-${st}-fc`;
+  }
+  function wxSurfEcIdx(base) {
+    const hit = wxSurfEcIdxCache.get(base);
+    if (hit && (hit.ok || Date.now() - hit.at < 5 * 60e3)) return hit.p;
+    const e = { at: Date.now(), ok: false };
+    e.p = fetchWithTimeout(base + ".index", 30000).then((res) => (res.ok ? res.text() : null)).then((t) => {
+      if (!t) return null;
+      const L = t.trim().split("\n").map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+      e.ok = true;
+      return L;
+    }).catch(() => null);
+    wxSurfEcIdxCache.set(base, e);
+    return e.p;
+  }
+  async function wxSurfEcField(base, idx, param) {
+    const r = idx.find((x) => x.param === param && (!x.levtype || x.levtype === "sfc"));
+    if (!r) throw new Error(`ECMWF: ${param} isn't in this run's file.`);
+    const res = await fetchWithTimeout(base + ".grib2", 90000, { headers: { Range: `bytes=${r._offset}-${r._offset + r._length - 1}` } });
+    if (!res.ok) throw new Error(`ECMWF's open data didn't answer (HTTP ${res.status}).`);
+    return grib2Decode(await res.arrayBuffer());
+  }
+  async function wxSurfEcmwf(spec, ms, bb, f = 1) {
+    const H = 3600e3, minStep = spec.acc ? 3 : 0;
+    let run = Math.floor((ms - minStep * H) / (12 * H)) * 12 * H, idx = null, step = 0, base = "";
+    for (let k = 0; k < 4; k++, run -= 12 * H) {
+      step = Math.round((ms - run) / H);
+      if (step > 144) break;
+      base = wxSurfEcUrl(run, step, spec.stream);
+      idx = await wxSurfEcIdx(base);
+      if (idx) break;
+    }
+    if (!idx) throw new Error("No ECMWF run covers this time (ECMWF's open data: 00 and 12 UTC runs, every 3 hours, from 2025 on; the newest about 8 hours after the run).");
+    const [a, b, c] = await Promise.all([wxSurfEcField(base, idx, spec.p), spec.p2 || spec.v2 || spec.dirP ? wxSurfEcField(base, idx, spec.p2 || spec.v2 || spec.dirP) : null,
+      spec.acc && step > 3 ? (async () => { const b0 = wxSurfEcUrl(run, step - 3, spec.stream), i0 = await wxSurfEcIdx(b0); if (!i0) throw new Error("ECMWF: the step before isn't there."); return wxSurfEcField(b0, i0, spec.p); })() : null]);
+    const raw = a.val, two = b && b.val, prev = c && c.val;
+    const val = new Float32Array(raw.length), dir = spec.v2 || spec.dirP ? new Float32Array(raw.length) : null;
+    for (let q = 0; q < raw.length; q++) {
+      let x = raw[q];
+      if (spec.acc) x = Math.max(0, x - (prev ? prev[q] : 0));
+      else if (spec.v2) { dir[q] = (Math.atan2(-x, -two[q]) * 180 / Math.PI + 360) % 360; x = Math.hypot(x, two[q]); }
+      else if (spec.dirP) dir[q] = two[q];
+      else if (spec.calc === "rh") { // from temperature and dew point (Magnus)
+        const t = x - 273.15, td = two[q] - 273.15;
+        x = 100 * Math.exp((17.625 * td) / (243.04 + td) - (17.625 * t) / (243.04 + t));
+        val[q] = Math.min(100, x); continue;
+      } else if (spec.calc === "snow") { x = two[q] > 0 ? (x * 1000 / two[q]) * 100 : 0; val[q] = x; continue; }
+      val[q] = x * (spec.scale || 1) + (spec.offset || 0);
+    }
+    a.val = val;
+    return wxSurfLatLonSub(a, dir, bb, f, ms);
   }
   // Copernicus Marine ARCO time-chunked store of a dataset: URL from its STAC entry, then each
   // variable's .zarray/.zattrs (chunk shape, dtype, fill, scale/offset). Cached per page load.
@@ -15406,8 +15556,10 @@
     const spec = WX_SURFACE_SOURCES[sourceKey].params[paramKey];
     return { sourceKey, paramKey, source: src.label, credit: WX_SURFACE_SOURCES[sourceKey].credit || src.credit, param: WX_SURFACE_PARAMS[paramKey],
       domainKey, domain: dm.label, bb: { s: dm.s, n: dm.n, w: dm.w, e: dm.e },
-      step: spec.kind === "arco" ? WX_SURF_ARCO[spec.ds].step : 1, t0: spec.kind === "arco" ? WX_SURF_ARCO[spec.ds].t0 : 0 };
+      step: wxSurfStep(spec), t0: spec.kind === "arco" ? WX_SURF_ARCO[spec.ds].t0 : 0 };
   }
+  // Hours between a parameter's maps: Copernicus Marine's waves 3, ECMWF's open data 3, else 1.
+  function wxSurfStep(spec) { return spec.kind === "arco" ? WX_SURF_ARCO[spec.ds].step : spec.kind === "ecmwf" ? 3 : 1; }
   window.__wxSurface = {
     selection: wxSurfaceSelection,
     latest: (sel) => wxSurfaceLatest(sel.sourceKey, sel.paramKey),
@@ -15415,6 +15567,9 @@
     // The window's Parameter menu: this model's parameters; picking one sets the tab's menu too.
     params: () => wxSurfaceParamsFor(document.getElementById("weatherSource").value).map((k) => [k, `${WX_SURFACE_PARAMS[k].label} (${WX_SURFACE_PARAMS[k].unit})`]),
     setParam: (k) => { document.getElementById("weatherSurfaceParam").value = k; },
+    // The window's Source menu: the models with maps; picking one is as picking it in the tab.
+    sources: () => [...document.getElementById("weatherSource").options].filter((o) => WX_SURFACE_SOURCES[o.value]).map((o) => [o.value, o.text]),
+    setSource: (k) => { const el = document.getElementById("weatherSource"); el.value = k; el.dispatchEvent(new Event("change")); },
   };
   function openWeatherSurface() {
     if (!wxSurfaceSelection()) { showWeatherError("Pick a parameter first."); return; }
@@ -15557,7 +15712,11 @@
       // The map fits the domain (it can still be zoomed and moved; the data stay the domain's).
       if (domainChanged) { R = null; vbuf = null; userMoved = false; fitDomain(); }
       document.title = sel.param.label + " · " + sel.source + " · " + sel.domain;
-      $("ttl").textContent = sel.source + " · " + sel.domain;
+      $("ttl").textContent = sel.domain;
+      var ss = $("src");
+      ss.innerHTML = "";
+      api.sources().forEach(function (kv) { ss.add(new Option(kv[1], kv[0])); });
+      ss.value = sel.sourceKey;
       var ps = $("par");
       ps.innerHTML = "";
       api.params().forEach(function (kv) { ps.add(new Option(kv[1], kv[0])); });
@@ -15860,7 +16019,7 @@
       arrows.forEach(function (o) {
         var ang = Math.atan2(o[2], o[3]) + toward * Math.PI / 180, dx = Math.sin(ang), dy = -Math.cos(ang), Lh = 9 * dpr;
         var x1 = o[0] - dx * Lh, y1 = o[1] - dy * Lh, x2 = o[0] + dx * Lh, y2 = o[1] + dy * Lh, hw = 4 * dpr;
-        [["#1b1f24", 1.4 * dpr]].forEach(function (st) {
+        [["#1b1f24", 1 * dpr]].forEach(function (st) {
           lc.strokeStyle = st[0]; lc.lineWidth = st[1];
           lc.beginPath(); lc.moveTo(x1, y1); lc.lineTo(x2, y2);
           lc.moveTo(x2 - dx * hw * 1.4 - dy * hw, y2 - dy * hw * 1.4 + dx * hw); lc.lineTo(x2, y2); lc.lineTo(x2 - dx * hw * 1.4 + dy * hw, y2 - dy * hw * 1.4 - dx * hw);
@@ -16020,6 +16179,7 @@
     try { $("arrows").checked = localStorage.getItem("geocalc_wx_surface_arrows") !== "0"; } catch (e) {}
     $("arrows").onchange = function () { try { localStorage.setItem("geocalc_wx_surface_arrows", this.checked ? "1" : "0"); } catch (e) {} render(); };
     $("par").onchange = function () { api.setParam(this.value); start(); };
+    $("src").onchange = function () { api.setSource(this.value); }; // (the tab redraws the window)
     try { $("resol").value = localStorage.getItem("geocalc_wx_surface_res") === "fine" ? "fine" : "normal"; } catch (e) {}
     $("resol").onchange = function () { try { localStorage.setItem("geocalc_wx_surface_res", this.value); } catch (e) {} load(); };
     $("prev").onclick = function () { step(-1); };
@@ -16048,14 +16208,14 @@
       "#credit{position:absolute;right:0;bottom:16px;z-index:800;font-size:10px;color:#333;background:rgba(255,255,255,.75);padding:1px 6px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
       "#res{color:#9aa0a6}" +
       ".cb[hidden]{display:none}.cb{display:inline-flex;align-items:center;gap:4px;font-weight:600;cursor:pointer;user-select:none}.cb input{margin:0;width:11px;height:11px;cursor:pointer}" +
-      "#par{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:4px;padding:0 2px;font:inherit;font-size:10px;font-weight:600;cursor:pointer}" +
+      "#src,#par{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:4px;padding:0 2px;font:inherit;font-size:10px;font-weight:600;cursor:pointer}" +
       "#resol{background:#2b3138;color:#e8eaed;border:1px solid #454d56;border-radius:4px;padding:0 2px;font:inherit;cursor:pointer}" +
       ".pick .leaflet-popup-content{margin:8px 12px;font:12px/1.45 Segoe UI,Roboto,sans-serif}.pk b{font-size:14px}.pkp{color:#5a6a70;font-size:11px}" +
       "#map{cursor:crosshair}.leaflet-grab{cursor:crosshair}" +
       "#map{position:absolute;inset:36px 0 0 0;background:#e8eef0}" +
       "#legend{position:absolute;left:10px;bottom:22px;z-index:800;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}" +
       "</style></head><body>" +
-      '<div id="bar"><select id="par" title="Parameter"></select><span id="ttl"></span>' +
+      '<div id="bar"><select id="src" title="Source (model)"></select><select id="par" title="Parameter"></select><span id="ttl"></span>' +
       '<span class="grp"><button id="prev" type="button" title="An hour earlier (Left arrow)">&#9664;</button><span id="tlab">—</span>' +
       '<button id="next" type="button" title="An hour later (Right arrow)">&#9654;</button><button id="latest" type="button">Latest</button></span>' +
       '<label class="cb" title="Fine: three times the Open-Meteo points (three requests, up to ~2 min the first time for each day) and twice the nodes a side from the model grids">Resolution <select id="resol"><option value="normal">Normal</option><option value="fine">Fine</option></select></label>' +
