@@ -2567,7 +2567,7 @@
         <dt>Date &amp; time</dt>
         <dd>Times are UTC, every 3 hours from the start of today to the end of the model's forecast; Previous / Next step 3 hours, across days. Precipitation is the total of the hour before the time shown; wind gust is the hour's highest gust; wind and wave directions are where they come <em>from</em>. Present weather is the model's WMO weather code as text.</dd>
         <dt>Mode</dt>
-        <dd><b>Point</b> (the menu at the bottom right): the forecast for the coordinates, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the coordinates give way to a <b>Domain</b> menu (Northern Europe, the North Sea, West of Shetland or the North Atlantic) and a <b>Parameter</b> menu (the model&rsquo;s parameters: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, currents), and <b>Show surface</b> opens the map in its own window for the date and time picked (the same window as the Weather tab&rsquo;s Surface maps: colours, isolines, wind barbs, wave and current arrows, saved locations; &#9664; / &#9654; or the arrow keys step 3 hours, <b>Now</b> goes back to the current 3-hour slot; the tab&rsquo;s date and time follow it, and changing them, the source, parameter or domain here redraws it). The models are read straight from their producers&rsquo; open data, not from Open-Meteo: <b>ECMWF</b> &ndash; IFS and WAM 0.25&deg; open data, 3-hourly to 6 days ahead and 6-hourly to 15 days (from the newest 00 or 12 UTC run, published about 8 hours after it); <b>NOAA GFS</b> &ndash; GFS 0.25&deg; from NOAA&rsquo;s copy on AWS, hourly to 5 days and 3-hourly to 16 days, waves from NOAA&rsquo;s WW3 0.5&deg; (about 6 days ahead); <b>Met Office</b> &ndash; the UKV 2&nbsp;km model (the British Isles and the seas around; the 03 and 15 UTC runs reach 5 days ahead, the others 2 days or 12 hours), the sea from the AMM15 1.5&nbsp;km shelf-seas model (Copernicus Marine). <b>DWD ICON</b> &ndash; ICON-EU (about 6.5&nbsp;km; 29.5&ndash;70.5&deg;&nbsp;N, 23.5&deg;&nbsp;W&ndash;62.5&deg;&nbsp;E, 5 days ahead), beyond its area or its 5 days the global ICON (about 13&nbsp;km, 7 days), from DWD&rsquo;s open data through the page&rsquo;s small proxy (DWD sends no CORS headers); hourly to 78&nbsp;h, then 3-hourly; ICON&rsquo;s own triangular grid, each map point taking the nearest cell&rsquo;s value; no visibility, and cloud base (its ceiling) from ICON-EU only; waves from DWD&rsquo;s wave models &ndash; EWAM (0.1&deg;&nbsp;&times;&nbsp;0.05&deg;, 30&ndash;66&deg;&nbsp;N, 10.5&deg;&nbsp;W&ndash;42&deg;&nbsp;E, hourly to 78&nbsp;h), beyond it GWAM (0.25&deg;, 3-hourly to 7 days): wave height and direction, and the mean period (T<sub>m&minus;1,0</sub>, the energy period); no peak period. Precipitation is per hour: where the model&rsquo;s steps are 3 or 6 hours apart, the hourly average over the step.</dd>
+        <dd><b>Point</b> (the menu at the bottom right): the forecast for the coordinates, as above. <b>Surface</b>: a map of one parameter over an area &ndash; the coordinates give way to a <b>Domain</b> menu (Northern Europe, the North Sea, West of Shetland or the North Atlantic) and a <b>Parameter</b> menu (the model&rsquo;s parameters: air temperature, dew point, humidity, pressure, precipitation, snow depth, wind speed and gust, visibility, cloud base, wave height and periods, sea temperature, currents), and <b>Show surface</b> opens the map in its own window for the date and time picked (the same window as the Weather tab&rsquo;s Surface maps: colours, isolines, wind barbs, wave and current arrows, saved locations; &#9664; / &#9654; or the arrow keys step 3 hours, <b>Now</b> goes back to the current 3-hour slot; the tab&rsquo;s date and time follow it, and changing them, the source, parameter or domain here redraws it). The models are read straight from their producers&rsquo; open data, not from Open-Meteo: <b>ECMWF</b> &ndash; IFS and WAM 0.25&deg; open data, 3-hourly to 6 days ahead and 6-hourly to 15 days (from the newest 00 or 12 UTC run, published about 8 hours after it); <b>NOAA GFS</b> &ndash; GFS 0.25&deg; from NOAA&rsquo;s copy on AWS, hourly to 5 days and 3-hourly to 16 days, waves from NOAA&rsquo;s WW3 0.5&deg; (about 6 days ahead); <b>Met Office</b> &ndash; the UKV 2&nbsp;km model (the British Isles and the seas around; the 03 and 15 UTC runs reach 5 days ahead, the others 2 days or 12 hours), the sea from the AMM15 1.5&nbsp;km shelf-seas model (Copernicus Marine). <b>DWD ICON</b> &ndash; ICON-EU (about 6.5&nbsp;km; 29.5&ndash;70.5&deg;&nbsp;N, 23.5&deg;&nbsp;W&ndash;62.5&deg;&nbsp;E, 5 days ahead), beyond its area or its 5 days the global ICON (about 13&nbsp;km, 7 days), from DWD&rsquo;s open data through the page&rsquo;s small proxy (DWD sends no CORS headers); hourly to 78&nbsp;h, then 3-hourly; ICON&rsquo;s own triangular grid, each map point taking the nearest cell&rsquo;s value; no visibility, and cloud base (its ceiling) from ICON-EU only; waves from DWD&rsquo;s wave models &ndash; EWAM (0.1&deg;&nbsp;&times;&nbsp;0.05&deg;, 30&ndash;66&deg;&nbsp;N, 10.5&deg;&nbsp;W&ndash;42&deg;&nbsp;E, hourly to 78&nbsp;h), beyond it GWAM (0.25&deg;, 3-hourly to 7 days): wave height and direction, the peak period (DWD gives it for the wind sea and the swell apart: the map shows that of the higher of the two, i.e. the one with more energy &ndash; where they are about equal the sea really has two peaks) and the mean period (T<sub>m&minus;1,0</sub>, the energy period). Precipitation is per hour: where the model&rsquo;s steps are 3 or 6 hours apart, the hourly average over the step.</dd>
         <dt>Series</dt>
         <dd>Opens every parameter's whole forecast (hourly) on one chart, one y-axis per unit; the Period menu in its top-left corner shows the first 1, 2, 3, 5 or 7 days, or the model's whole range (Max). Temperature, pressure, wind speed and wave height are shown at first; tick the others in the legend. Drag across the chart to zoom; export as PNG or CSV.</dd>
       </dl>
@@ -2742,6 +2742,7 @@
           <select class="field-input dd-input" id="satSource">
             <option value="eum" selected>EUMETSAT Meteosat (2020&ndash;now)</option>
             <option value="metno">MET Norway polar (2 days)</option>
+            <option value="hires">Sentinel-3 &amp; VIIRS, daily (250&ndash;750 m)</option>
             <option value="radar">Met Office rain radar (UK, 2 years)</option>
           </select>
         </div>
@@ -2762,6 +2763,9 @@
           <input type="number" class="field-input" id="satLon" min="-180" max="180" step="0.01" value="5.32" title="Longitude, decimal degrees (east +)" />
           <label class="axis-label" for="satSize">Size</label>
           <select class="field-input dd-input" id="satSize">
+            <option value="50">50 km</option>
+            <option value="100">100 km</option>
+            <option value="200">200 km</option>
             <option value="500">500 km</option>
             <option value="1000" selected>1000 km</option>
             <option value="2000">2000 km</option>
@@ -2830,6 +2834,10 @@
       <dl class="tides-help-body">
         <dt>Sources</dt>
         <dd><b>EUMETSAT &ndash; Meteosat</b>: images from the European geostationary weather satellites, read from EUMETSAT's EUMETView map service (view.eumetsat.int, no key; &copy; EUMETSAT). <b>MTG</b> (Meteosat Third Generation, Meteosat-12 at 0&deg;) gives a new full-disk image every 10 minutes, from September 2024 (some products later); <b>MSG</b> (Meteosat Second Generation) every 15 minutes, from September 2020. New images appear about 20&ndash;25 minutes after their time. Meteosat sees Northern Europe at a low angle, so towards the Arctic (beyond about 70&deg;N) clouds look smeared and positions shift slightly; north of about 78&deg;N there is little to see. <b>Metop ASCAT ocean winds</b> come from the same EUMETView service: wind vectors measured by the scatterometers on the polar-orbiting satellites Metop-B and Metop-C, from May 2022, about 10 hours behind real time. <b>MET Norway &ndash; polar passes</b>: images from the polar-orbiting satellites Metop and NOAA (AVHRR instrument, about 1 km detail), received and cut to Nordic areas by the Norwegian Meteorological Institute (api.met.no, CC BY 4.0), with coastlines drawn in. Each pass shows the strip the satellite saw &ndash; the rest of the area is blank. About a dozen passes a day, kept for 2 days. Much sharper than Meteosat in the far north. <b>Met Office rain radar</b>: the UK and Irish weather radar network's composite of rain rate (rain, drizzle, snow and hail falling), 1&nbsp;km cells, a picture every 15 minutes, from the Met Office's open data on Amazon Web Services (no key; British Crown copyright, the Met Office, CC BY-SA 4.0), about 20 minutes after its time and kept for 2 years. The files are HDF5, read in the browser with NIST's jsfive library (loaded from jsDelivr when first needed) and redrawn here in the tab's map projection; each picture is 130&ndash;360&nbsp;kB.</dd>
+        <dt>Sentinel-3 &amp; VIIRS (daily)</dt>
+        <dd>Sharper pictures from polar-orbiting satellites, one image a day, each put together from that day's passes; the time steps by whole days (UTC) and the image is drawn in the tab's map projection with the same overlays. <b>Sentinel-3 OLCI true colour</b>: the Ocean and Land Colour Instrument of Copernicus Sentinel-3A and -3B, <b>300&nbsp;m</b> pixels, strips about 1270&nbsp;km wide, daylight passes mostly 09&ndash;12 UTC over Europe; from EUMETSAT's EUMETView (&copy; EUMETSAT, Copernicus), from February 2020. <b>VIIRS</b> (on the US weather satellites NOAA-20 and NOAA-21), from NASA's GIBS, the imagery behind NASA Worldview (gibs.earthdata.nasa.gov, no key): <b>true colour</b> at <b>250&nbsp;m</b> (NOAA-20 from 2018, NOAA-21 from 2023; strips about 3000&nbsp;km wide around 11&ndash;13 UTC over Europe, NOAA-21 about 50 minutes apart from NOAA-20, so its strips fall elsewhere), the <b>Day/Night Band</b> at <b>750&nbsp;m</b> (visible light at night: city lights, ships, fires, aurora, and cloud and snow lit by the moon; from March 2024), and <b>infrared band I5 at night</b> at <b>375&nbsp;m</b> (11.5&nbsp;&micro;m, pale pink warm, purple/blue cold high cloud; works in the polar night). GIBS serves them only on a latitude/longitude grid, so the app asks for the area's lat/lon box at about the image's own pixel size and redraws it in the tab's projection. Daylight products are black where no daylight pass came &ndash; in midwinter north of about 58&ndash;60&deg;N &ndash; and where the strips left gaps. What you see depends on the area: the instruments' full detail shows in a small &ldquo;Around a point&rdquo; box or full screen (a 1000&nbsp;px image of the North Sea is about 1.2&nbsp;km a pixel). A day's image fills in during the day, so before about 15 UTC <b>Latest</b> shows yesterday's (Next goes on to today's). DWD's and ICON's lines are picked for the usual pass time (10 UTC for OLCI, 12 UTC for VIIRS true colour, 02 UTC for the night products). Play animates up to 30 days.</dd>
+        <dt>Sentinel-2 (10 m)</dt>
+        <dd>In the same source, <b>Sentinel-2 true colour</b>: the Copernicus Sentinel-2A, -2B and -2C satellites' 10&nbsp;m pictures (fields, towns, harbours, ships' wakes, sea ice, fog banks along a coast), from mid-2015. Each place is seen only every 2&ndash;5 days (more often where orbits overlap in the north), around 10&ndash;12 UTC over Europe, and only land, coastal waters to about 20&nbsp;km out and closed seas such as the Baltic are imaged &ndash; not the open sea. So <b>Previous / Next</b> jump to the day before or after on which a scene touches the area (up to 90 days back), and <b>Latest</b> to the newest such day; many of them are cloudy. The scenes come from Element84's Earth Search catalogue of the Sentinel-2 archive on Amazon Web Services (no key): each is a 110&nbsp;km tile in its UTM zone, stored as a Cloud-Optimised GeoTIFF with reduced copies at 20, 40, 80 and 160&nbsp;m, read in the browser with the geotiff.js library (loaded from jsDelivr when first needed). Only the part under the area is read, at the copy nearest the image's own pixel size, and redrawn in the tab's projection; a 200&nbsp;km box takes a few seconds. Pick <b>Around a point</b> with a small size (50&ndash;200&nbsp;km) and open it full screen to see the real detail &ndash; a 50&nbsp;km box full screen gets close to the full 10&nbsp;m. Larger areas take too many tiles (the North Sea about 200) and are refused. Contains modified Copernicus Sentinel data.</dd>
         <dt>Products</dt>
         <dd><b>GeoColour</b>: natural-looking colour by day; at night the infrared image, with low cloud and fog in blue and city lights from a fixed background. The best all-round view. <b>True colour</b>: as the eye sees it (daylight only). <b>Infrared 10.5 / 10.8 &micro;m</b>: cloud-top temperature, day and night &ndash; the whiter, the colder and higher the cloud. <b>Visible 0.6 &micro;m</b>: reflected sunlight (daylight only; the winter Arctic stays dark). <b>Infrared + lightning</b>: MTG's Lightning Imager's flash area of the last minutes over the infrared image. <b>Cloud type / cloud phase</b>: colours separate low, medium and high cloud and ice from water clouds (daylight). <b>Fog / low cloud</b>: low stratus and fog stand out (at night they show bluish-white). <b>Snow</b>: snow and ice in red against cloud (daylight). <b>Airmass</b>: air masses and jet streams &ndash; red/orange is dry, descending stratospheric air (behind cold fronts, near deepening lows), green is warm moist tropical air, blue/violet cold polar air, white thick high cloud. <b>Water vapour 6.2 &micro;m</b>: moisture in the middle and upper troposphere &ndash; dark is dry. <b>Natural colour</b>: daylight RGB where ice cloud and snow look cyan, water cloud white. <b>Convection</b>: strong updrafts show yellow. <b>Day microphysics</b>: cloud particle sizes (daylight). <b>ASCAT ocean winds</b>: the wind 10&nbsp;m above the sea in 12.5&nbsp;km cells, as arrows pointing where the wind blows to, coloured by speed (the scale under the image, m/s; from about 24&nbsp;m/s, orange to red, gale to storm force). Each Metop sees two strips about 550&nbsp;km wide on either side of its track, with a gap beneath it; all passes of both satellites in the 12 hours up to the chosen time are drawn, the newest on top, over the infrared image at that time. Over Northern Europe the passes come mostly between about 08 and 12 UTC and between 18 and 22 UTC, so the morning or evening passes are always included. Over land and sea ice there are no winds. The time steps by one orbit (about 100 minutes). Radar: <b>rain rate</b> in mm/h, coloured by the key in the image's bottom-left corner (light blue under 0.5, blue to 2, green 2&ndash;4, yellow 4&ndash;8, orange 8&ndash;16, red 16&ndash;32, magenta above 32 &ndash; heavy showers and thunderstorms); the radars reach about 250&nbsp;km, and beyond that the map is shaded. Radar sees rain in the air, not at the ground, so light drizzle far from a radar or under the beam can be missed, and hills, sea clutter or snow melting aloft can show where little reaches the ground. On the map or over the MTG infrared image at the same time. MET Norway: <b>colour composite</b> (AVHRR channels 1, 2 and 4: daylight colour, infrared at night), <b>infrared</b> (channel 4, 10.8 &micro;m) and <b>near-infrared</b> (channel 2, daylight only).</dd>
         <dt>Area</dt>
@@ -14898,8 +14906,10 @@
     wind_speed: wxSurfIconSpec("U_10M", { v2: "V_10M" }),
     wind_gust: wxSurfIconSpec("VMAX_10M"),
     cloud_base: wxSurfIconSpec("CEILING", { min: 0, max: 15000 }, ["icon-eu"]),
-    // Waves: DWD's EWAM, beyond its area or 78 h GWAM (mean period: Tm-1,0).
+    // Waves: DWD's EWAM, beyond its area or 78 h GWAM (mean period: Tm-1,0; peak period: that of the
+    // wind sea or the swell, whichever is higher).
     wave_hs: { kind: "blend", parts: ["ewam", "gwam"].map((model) => ({ kind: "dwdwave", model, v: "swh", dirV: "mwd" })) },
+    wave_tp: { kind: "blend", parts: ["ewam", "gwam"].map((model) => ({ kind: "dwdwave", model, v: "ppww", calc: "tp" })) },
     wave_tm: { kind: "blend", parts: ["ewam", "gwam"].map((model) => ({ kind: "dwdwave", model, v: "tm10" })) },
   };
   const WX_SURF_ATM_ALL = ["temperature", "dew_point", "humidity", "mslp", "precip", "snow", "wind_speed", "wind_gust", "visibility", "cloud_base"];
@@ -15667,6 +15677,19 @@
     if (!field) throw new Error(`No ${spec.model.toUpperCase()} run covers this time (DWD keeps about two days of runs).`);
     run += 12 * H;
     const dirF = spec.dirV ? await wxSurfDwdWaveField(spec.model, spec.dirV, run, step) : null;
+    if (spec.calc === "tp") {
+      // Peak period: DWD gives it for the wind sea (v, ppww) and the swell (ppts) apart - the sea's
+      // peak is that of the one with more energy (the greater significant height, shww vs shts).
+      const [sw, hw, hs] = await Promise.all(["ppts", "shww", "shts"].map((v) => wxSurfDwdWaveField(spec.model, v, run, step)));
+      if (!sw || !hw || !hs) throw new Error(`DWD's ${spec.model.toUpperCase()}: a wave field of this step is missing.`);
+      const tw = field.val;
+      field.val = tw.map((t, q) => {
+        const a = hw.val[q], b = hs.val[q];
+        if (!(a === a)) return b === b ? sw.val[q] : NaN;
+        if (!(b === b)) return t;
+        return a >= b ? t : sw.val[q];
+      });
+    }
     return wxSurfLatLonSub(field, dirF ? dirF.val : null, bb, f, ms);
   }
   // DWD's ICON (open data, through the page's proxy - DWD sends no CORS headers): ICON-EU 6.5 km
@@ -24661,6 +24684,40 @@
     { key: "ascat", group: "Metop – ocean winds", label: "ASCAT ocean winds (passes of 12 h)", layers: ["eps:m03_ascat_wind", "eps:m01_ascat_wind"], step: 100, ascat: true,
       info: "Wind 10 m above the sea, measured by the ASCAT scatterometers of Metop-B and Metop-C (12.5 km cells, arrows point where the wind blows to, coloured by speed in m/s). Each satellite sees two strips about 550 km wide; every pass of the 12 hours up to the time is drawn, the newest on top, over the infrared image at the time. Over Northern Europe passes come mostly between about 08 and 12 UTC and 18 and 22 UTC. About 10 hours behind real time." },
   ];
+  // The high-resolution polar orbiters, one image a day (daily: the time steps by whole UTC days;
+  // passH: the passes' usual UTC hour over Europe - DWD's / ICON's lines are picked for it).
+  // Sentinel-3A/B OLCI from EUMETView: a daily layer whose image for a TIME holds that day's passes
+  // up to it (empty early in the morning), so a day is asked for at 23:59 - or its newest time -
+  // and the per-satellite layers would show only the pass nearest the TIME. VIIRS from NASA GIBS
+  // (Worldview's imagery: WMS, CORS-open, no key; checked 2026-12-05): a daily mosaic per layer
+  // (TIME=YYYY-MM-DD), only in EPSG:4326 (asked for the area's lat/lon box, reprojected here);
+  // since: its first day (Suomi NPP's layers end on 2026-11-02, so left out).
+  const SAT_GIBS_WMS = "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi";
+  const SAT_HIRES_PRODUCTS = [
+    { key: "s3_olci", group: "Sentinel-3 OLCI – daily, 300 m", label: "True colour (the day's passes)", sensor: "Sentinel-3",
+      layers: ["copernicus:daily_sentinel3ab_olci_l1_rgb_fulres"], step: 1440, daily: true, passH: 10,
+      info: "Colour as the eye would see it, from the OLCI cameras of Copernicus Sentinel-3A and -3B (300 m pixels, a strip about 1270 km wide per pass): all of the day's daylight passes, mostly between about 09 and 12 UTC over Europe. Areas no pass covered that day stay black, and so does everything in darkness - in midwinter north of about 58°N. The day's image fills during the day; a day's image is complete about 3 hours after its last pass." },
+    { key: "viirs_n20_true", group: "NASA VIIRS – daily (GIBS)", label: "NOAA-20 true colour (250 m)", sensor: "VIIRS",
+      gibs: "VIIRS_NOAA20_CorrectedReflectance_TrueColor", since: Date.UTC(2018, 0, 5), layers: [], step: 1440, daily: true, passH: 12,
+      info: "Colour as the eye would see it, from the VIIRS instrument of the NOAA-20 satellite (250 m pixels, strips about 3000 km wide): the day's daylight passes, around 11-13 UTC over Europe, put together by NASA's GIBS (the imagery of NASA Worldview). Black: no daylight pass that day - in midwinter north of about 60°N. Usually complete 3-4 hours after the passes." },
+    { key: "viirs_n21_true", group: "NASA VIIRS – daily (GIBS)", label: "NOAA-21 true colour (250 m)", sensor: "VIIRS",
+      gibs: "VIIRS_NOAA21_CorrectedReflectance_TrueColor", since: Date.UTC(2023, 1, 10), layers: [], step: 1440, daily: true, passH: 12,
+      info: "As NOAA-20's true colour, from NOAA-21's VIIRS, about 50 minutes apart from NOAA-20 in the same orbit - so its strips fall elsewhere, filling gaps and showing how the cloud moved." },
+    { key: "viirs_n20_dnb", group: "NASA VIIRS – daily (GIBS)", label: "NOAA-20 Day/Night Band (750 m, night)", sensor: "VIIRS",
+      gibs: "VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance", since: Date.UTC(2024, 2, 25), layers: [], step: 1440, daily: true, passH: 2,
+      info: "Visible light at night from NOAA-20's VIIRS Day/Night Band (750 m): city lights, ships, gas flares, fires, aurora - and cloud and snow lit by the moon, so it shows most around full moon. The night's passes, around 01-03 UTC over Europe." },
+    { key: "viirs_n20_i5", group: "NASA VIIRS – daily (GIBS)", label: "NOAA-20 infrared 11.5 µm, night (375 m)", sensor: "VIIRS",
+      gibs: "VIIRS_NOAA20_Brightness_Temp_BandI5_Night", since: Date.UTC(2018, 0, 5), layers: [], step: 1440, daily: true, passH: 2,
+      info: "Temperature of the cloud tops, sea and ground from NOAA-20's VIIRS band I5 (375 m - about 5 times finer than Meteosat's infrared over the north), the night's passes, around 01-03 UTC over Europe: pale pink is warm (the sea, low cloud), purple and blue colder, higher cloud. Works in the polar night." },
+    { key: "s2_true", group: "Sentinel-2 – 10 m, every 2–5 days", label: "True colour (10 m, land & coasts)", sensor: "Sentinel-2",
+      s2: true, since: Date.UTC(2015, 6, 1), layers: [], step: 1440, daily: true, passH: 11,
+      info: "Colour as the eye would see it from Copernicus Sentinel-2A, -2B and -2C (10 m pixels: fields, towns, ships' wakes, sea ice), in 110 km tiles. Each place is seen only every 2-5 days, around 10-12 UTC over Europe, and only land, coastal waters (to about 20 km out) and closed seas such as the Baltic are imaged - not the open ocean. Dark in winter in the far north." },
+  ];
+  // Sentinel-2: Element84's Earth Search STAC catalogue of the L2A scenes on AWS (no key, CORS),
+  // each scene's true colour a Cloud-Optimised GeoTIFF (TCI.tif: 10980 px in its UTM zone, deflate,
+  // overviews at 20/40/80/160 m; S3 CORS-open with Range) read with geotiff.js from jsDelivr.
+  const SAT_S2_STAC = "https://earth-search.aws.element84.com/v1/search";
+  const SAT_GEOTIFF_URL = "https://cdn.jsdelivr.net/npm/geotiff@2.1.3/+esm";
   // Preset areas: centre and size (km) in the LAEA plane.
   const SAT_AREAS = [
     { key: "neu", label: "Northern Europe", lat: 62, lon: 12, w: 3200, h: 2700 },
@@ -24710,18 +24767,57 @@
     return [4321000 + B * D * Math.cos(b) * Math.sin(dl), 3210000 + (B / D) * (Math.cos(b0) * Math.sin(b) - Math.sin(b0) * Math.cos(b) * Math.cos(dl))];
   }
 
+  // ETRS89-LAEA inverse -> [lat, lon].
+  function satLaeaInv(E, N) {
+    const a = 6378137, e2 = 0.0066943800229, e = Math.sqrt(e2), rad = Math.PI / 180;
+    const q = (phi) => { const s = Math.sin(phi); return (1 - e2) * (s / (1 - e2 * s * s) - (1 / (2 * e)) * Math.log((1 - e * s) / (1 + e * s))); };
+    const qP = q(Math.PI / 2), phi0 = 52 * rad, b0 = Math.asin(q(phi0) / qP), Rq = a * Math.sqrt(qP / 2);
+    const D = (a * Math.cos(phi0)) / Math.sqrt(1 - e2 * Math.sin(phi0) ** 2) / (Rq * Math.cos(b0));
+    const x = E - 4321000, y = N - 3210000, rho = Math.hypot(x / D, D * y);
+    if (rho < 1e-9) return [52, 10];
+    const C = 2 * Math.asin(Math.min(1, rho / (2 * Rq)));
+    const bp = Math.asin(Math.cos(C) * Math.sin(b0) + (D * y * Math.sin(C) * Math.cos(b0)) / rho);
+    const lam = 10 * rad + Math.atan2(x * Math.sin(C), D * rho * Math.cos(b0) * Math.cos(C) - D * D * y * Math.sin(b0) * Math.sin(C));
+    const phi = bp + (e2 / 3 + (31 * e2 ** 2) / 180 + (517 * e2 ** 3) / 5040) * Math.sin(2 * bp) + ((23 * e2 ** 2) / 360 + (251 * e2 ** 3) / 3780) * Math.sin(4 * bp) + ((761 * e2 ** 3) / 45360) * Math.sin(6 * bp);
+    return [phi / rad, lam / rad];
+  }
+  // An LAEA box's lat/lon box [west, south, east, north] (its edges traced; the pole if inside).
+  function satLlBox(bb) {
+    let la0 = 90, la1 = -90, lo0 = 180, lo1 = -180;
+    for (let k = 0; k <= 32; k++) {
+      const fx = bb[0] + (k / 32) * (bb[2] - bb[0]), fy = bb[1] + (k / 32) * (bb[3] - bb[1]);
+      for (const [E, N] of [[fx, bb[1]], [fx, bb[3]], [bb[0], fy], [bb[2], fy]]) {
+        const [la, lo] = satLaeaInv(E, N);
+        la0 = Math.min(la0, la); la1 = Math.max(la1, la); lo0 = Math.min(lo0, lo); lo1 = Math.max(lo1, lo);
+      }
+    }
+    const [pe, pn] = satLaea(90, 0);
+    if (pe > bb[0] && pe < bb[2] && pn > bb[1] && pn < bb[3]) { la1 = 90; lo0 = -180; lo1 = 180; }
+    return [lo0, la0, lo1, la1].map((v) => Math.round(v * 1e4) / 1e4);
+  }
+  // A Sentinel-2 search of the area: the scenes of one day, or (sort) the first one in a period.
+  const satS2Search = (ll, from, to, extra = "") =>
+    `${SAT_S2_STAC}?collections=sentinel-2-l2a&bbox=${ll.join(",")}&datetime=${new Date(from).toISOString().slice(0, 19)}Z/${new Date(to).toISOString().slice(0, 19)}Z${extra}`;
+
   const satSource = () => document.getElementById("satSource").value;
   const satProduct = () => {
     const key = document.getElementById("satProduct").value;
-    return [...SAT_PRODUCTS, ...SAT_RADAR_PRODUCTS].find((p) => p.key === key) || (satSource() === "radar" ? SAT_RADAR_PRODUCTS[0] : SAT_PRODUCTS[0]);
+    const src = satSource();
+    return [...SAT_PRODUCTS, ...SAT_RADAR_PRODUCTS, ...SAT_HIRES_PRODUCTS].find((p) => p.key === key) ||
+      (src === "radar" ? SAT_RADAR_PRODUCTS[0] : src === "hires" ? SAT_HIRES_PRODUCTS[0] : SAT_PRODUCTS[0]);
   };
   const satAreas = () => (satSource() === "radar" ? SAT_RADAR_AREAS : SAT_AREAS);
   const satFmt = (t) => new Date(t).toISOString().slice(0, 16).replace("T", " ");
-  const satSensor = (product) => (product.radar ? "Met Office radar" : product.ascat ? "Metop" : product.layers[0].startsWith("mtg") ? "MTG" : "MSG");
-  const satLongLabel = (t) => {
+  const satSensor = (product) => product.sensor || (product.radar ? "Met Office radar" : product.ascat ? "Metop" : product.layers[0].startsWith("mtg") ? "MTG" : "MSG");
+  const satDayLabel = (t) => new Date(t).toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+  const satLongLabel = (t, product) => {
+    if (product && product.daily) return satDayLabel(t);
     const d = new Date(t);
-    return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")} UTC ${d.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" })}`;
+    return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")} UTC ${satDayLabel(t)}`;
   };
+  // The time DWD's / ICON's lines are picked for: a daily image's usual pass time.
+  const satLineT = (product, t) => (product && product.daily ? t + product.passH * 3600e3 : t);
+  const satCredit = (product) => (product.s2 ? "Contains modified Copernicus Sentinel data · Earth Search / AWS" : product.gibs ? "NASA GIBS / Worldview" : product.sensor === "Sentinel-3" ? "© EUMETSAT · Copernicus Sentinel-3" : "© EUMETSAT · EUMETView");
 
   function satBusy(on) {
     sat.busy = Math.max(0, sat.busy + (on ? 1 : -1));
@@ -24790,6 +24886,23 @@
       const bg = product.ir ? satGetMap(["mtg_fd:ir105_hrfi"], t, width, box) : satGetMap(["osmgray:dark"], null, width, box);
       return [bg, { radar: satRadarUrl(t), lib: CINS_JSFIVE_URL, bbox: box.bbox.map((v) => Math.round(v)), w: width, h: Math.round(width / box.aspect) }, ...tail];
     }
+    if (product.s2) {
+      const day = Math.floor(t / 864e5) * 864e5;
+      const url = satS2Search(satLlBox(box.bbox), day, day + 86399000, "&limit=150");
+      return [{ s2: url, lib: SAT_GEOTIFF_URL, bbox: box.bbox.map((v) => Math.round(v)), w: width, h: Math.round(width / box.aspect) }, ...tail];
+    }
+    // (GIBS: the lat/lon image's box and size are worked out where it's drawn.)
+    if (product.gibs) {
+      const url = `${SAT_GIBS_WMS}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${product.gibs}&STYLES=&SRS=EPSG:4326&FORMAT=image/jpeg&TIME=${new Date(t).toISOString().slice(0, 10)}`;
+      return [{ gibs: url, bbox: box.bbox.map((v) => Math.round(v)), w: width, h: Math.round(width / box.aspect) }, ...tail];
+    }
+    if (product.daily) {
+      // (The day's passes: the day at 23:59, or the layer's newest time today.)
+      const caps = satCaps.get(product.layers[0]);
+      t = Math.min(t + 86340000, caps ? caps.end : t + 86340000);
+      // (Black where no pass came, as GIBS's - EUMETView's own no-data is white, like cloud.)
+      return [satGetMap([...product.layers, ...overlays], t, width, box) + "&BGCOLOR=0x000000", ...tail.slice(overlays.length ? 1 : 0)];
+    }
     if (!product.ascat) return [satGetMap([...product.layers, ...overlays], t, width, box), ...tail.slice(overlays.length ? 1 : 0)];
     const parts = [satGetMap([t >= SAT_MTG_START ? "mtg_fd:ir105_hrfi" : "msg_fes:ir108"], t, width, box)];
     for (let k = Math.floor(SAT_ASCAT_WINDOW_MS / SAT_ASCAT_ORBIT_MS); k >= 0; k--) {
@@ -24802,6 +24915,7 @@
   function satStamp(product, t, ov = {}) {
     const fronts = (ov.dwd ? ` · DWD ${satFmt(ov.dwd.t).slice(11, 13)} UTC` : "") + (ov.icon ? ` · ICON ${satFmt(ov.icon.t).slice(11, 13)} UTC` : "");
     if (product && product.ascat) return `passes ${satFmt(t - SAT_ASCAT_WINDOW_MS)} – ${satFmt(t).slice(11)} UTC${fronts}`;
+    if (product && product.daily) return `${satFmt(t).slice(0, 10)} · the day's passes${fronts}`;
     return `${satFmt(t)} UTC${fronts}`;
   }
 
@@ -25017,6 +25131,167 @@
         }
         ctx.putImageData(img, 0, 0);
         return c;
+      });
+    }
+    // NASA GIBS (lat/lon images only): the area's lat/lon box (its edges traced, the pole added if
+    // inside), asked for at about the image's own pixel size, then each image pixel takes its
+    // nearest lat/lon pixel (the lookup kept per area and size).
+    function gibsLayer(part) {
+      var bb = part.bbox, la0 = 90, la1 = -90, lo0 = 180, lo1 = -180, n = 32, k, ll;
+      for (k = 0; k <= n; k++) {
+        var fx = bb[0] + (k / n) * (bb[2] - bb[0]), fy = bb[1] + (k / n) * (bb[3] - bb[1]);
+        [[fx, bb[1]], [fx, bb[3]], [bb[0], fy], [bb[2], fy]].forEach(function (p) {
+          ll = laeaInv(p[0], p[1]);
+          if (ll[0] < la0) la0 = ll[0];
+          if (ll[0] > la1) la1 = ll[0];
+          if (ll[1] < lo0) lo0 = ll[1];
+          if (ll[1] > lo1) lo1 = ll[1];
+        });
+      }
+      var pole = laeaFwd(90, 0);
+      if (pole[0] > bb[0] && pole[0] < bb[2] && pole[1] > bb[1] && pole[1] < bb[3]) { la1 = 90; lo0 = -180; lo1 = 180; }
+      var mLat = (la1 - la0) * 0.01, mLon = (lo1 - lo0) * 0.01;
+      la0 = Math.max(-90, la0 - mLat); la1 = Math.min(90, la1 + mLat); lo0 = Math.max(-180, lo0 - mLon); lo1 = Math.min(180, lo1 + mLon);
+      var dLat = (bb[2] - bb[0]) / part.w / 111320, dLon = dLat / Math.max(0.1, Math.cos(((la0 + la1) / 2) * Math.PI / 180));
+      var sw = Math.ceil((lo1 - lo0) / dLon), sh = Math.ceil((la1 - la0) / dLat), f = Math.min(1, 4096 / Math.max(sw, sh));
+      sw = Math.max(16, Math.round(sw * f)); sh = Math.max(16, Math.round(sh * f));
+      var url = part.gibs + "&BBOX=" + [lo0, la0, lo1, la1].map(function (v) { return v.toFixed(4); }).join(",") + "&WIDTH=" + sw + "&HEIGHT=" + sh;
+      return load(url, "NASA GIBS").then(function (b) { return createImageBitmap(b); }).then(function (bmp) {
+        var sc = document.createElement("canvas");
+        sc.width = sw; sc.height = sh;
+        var sx = sc.getContext("2d", { willReadFrequently: true });
+        sx.drawImage(bmp, 0, 0, sw, sh);
+        if (bmp.close) bmp.close();
+        var src = sx.getImageData(0, 0, sw, sh).data;
+        var idxCache = W.__satGibsIdx || (W.__satGibsIdx = new Map()), key = bb.join(",") + "|" + part.w + "x" + part.h + "|" + sw + "x" + sh;
+        var idx = idxCache.get(key);
+        if (!idx) {
+          idx = new Int32Array(part.w * part.h);
+          var dx = (bb[2] - bb[0]) / part.w, dy = (bb[3] - bb[1]) / part.h;
+          for (var j = 0; j < part.h; j++) {
+            for (var i = 0; i < part.w; i++) {
+              var g = laeaInv(bb[0] + (i + 0.5) * dx, bb[3] - (j + 0.5) * dy);
+              var col = Math.floor(((g[1] - lo0) / (lo1 - lo0)) * sw), row = Math.floor(((la1 - g[0]) / (la1 - la0)) * sh);
+              idx[j * part.w + i] = col >= 0 && col < sw && row >= 0 && row < sh ? row * sw + col : -1;
+            }
+          }
+          idxCache.set(key, idx);
+          if (idxCache.size > 4) idxCache.delete(idxCache.keys().next().value);
+        }
+        var c = document.createElement("canvas");
+        c.width = part.w; c.height = part.h;
+        var ctx = c.getContext("2d"), img = ctx.createImageData(part.w, part.h), px = img.data;
+        for (var p = 0; p < idx.length; p++) {
+          var q = idx[p] * 4, o = p * 4;
+          if (q < 0) { px[o + 3] = 255; continue; }
+          px[o] = src[q]; px[o + 1] = src[q + 1]; px[o + 2] = src[q + 2]; px[o + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+        return c;
+      });
+    }
+    // UTM (WGS84) forward for a zone -> [x, y] m (Snyder's series; ample within a 6° zone).
+    function utm(lat, lon, zone, south) {
+      var a = 6378137, f = 1 / 298.257223563, e2 = f * (2 - f), ep2 = e2 / (1 - e2), k0 = 0.9996, rad = Math.PI / 180;
+      var e4 = e2 * e2, e6 = e4 * e2, phi = lat * rad, s = Math.sin(phi), c = Math.cos(phi), tn = Math.tan(phi);
+      var N = a / Math.sqrt(1 - e2 * s * s), T = tn * tn, C = ep2 * c * c, A = c * (lon - (zone * 6 - 183)) * rad;
+      var M = a * ((1 - e2 / 4 - 3 * e4 / 64 - 5 * e6 / 256) * phi - (3 * e2 / 8 + 3 * e4 / 32 + 45 * e6 / 1024) * Math.sin(2 * phi) + (15 * e4 / 256 + 45 * e6 / 1024) * Math.sin(4 * phi) - (35 * e6 / 3072) * Math.sin(6 * phi));
+      var A2 = A * A;
+      var x = 500000 + k0 * N * (A + (1 - T + C) * A2 * A / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A2 * A2 * A / 120);
+      var y = k0 * (M + N * tn * (A2 / 2 + (5 - T + 9 * C + 4 * C * C) * A2 * A2 / 24 + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A2 * A2 * A2 / 720));
+      return [x, south ? y + 10000000 : y];
+    }
+    // Sentinel-2: the day's scenes over the area from Earth Search, then each scene's true-colour
+    // COG at the overview nearest the image's pixel size (10, 20, 40, 80 or 160 m), just the window
+    // under the area, sampled per image pixel through its UTM zone; black (0) is no data, and the
+    // newer scene of a tile wins. 4 scenes at a time.
+    function s2Layer(part) {
+      var src = "Sentinel-2 (Earth Search)", bb = part.bbox, Wp = part.w, Hp = part.h;
+      var dx = (bb[2] - bb[0]) / Wp, dy = (bb[3] - bb[1]) / Hp;
+      var lib = W.__satGeotiff || (W.__satGeotiff = import(part.lib).catch(function () {
+        W.__satGeotiff = null;
+        throw new Error("The GeoTIFF reader (geotiff.js) couldn't be loaded from jsDelivr - check your connection.");
+      }));
+      return load(part.s2, src).then(function (b) { return b.text(); }).then(function (txt) {
+        var d;
+        try { d = JSON.parse(txt); } catch (e) { throw new Error("Earth Search's answer couldn't be read."); }
+        var feats = (d.features || []).filter(function (f) { return f.assets && f.assets.visual && f.properties && f.properties["proj:epsg"] && f.bbox; });
+        var matched = (d.context && d.context.matched) || d.numberMatched || feats.length;
+        if (!feats.length) throw new Error("Sentinel-2 has no picture of this area on this day – each place is seen only every 2–5 days, and the open sea not at all. Previous / Next jump to the days it passed.");
+        if (matched > feats.length) throw new Error("This area takes " + matched + " Sentinel-2 tiles – too many to read; pick a smaller area (Around a point, up to about 800 km).");
+        // (One per tile and pass - a reprocessed scene replaces its first version.)
+        var by = {};
+        feats.forEach(function (f) { var k = f.id.replace(/_\d+_L2A$/, ""); if (!by[k] || (f.properties["s2:sequence"] || "") > (by[k].properties["s2:sequence"] || "")) by[k] = f; });
+        feats = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.properties.datetime < b.properties.datetime ? -1 : 1; });
+        return lib.then(function (G) {
+          var c = document.createElement("canvas");
+          c.width = Wp; c.height = Hp;
+          var ctx = c.getContext("2d"), img = ctx.createImageData(Wp, Hp), px = img.data, drawn = 0, failed = 0, next = 0;
+          for (var p = 3; p < px.length; p += 4) px[p] = 255;
+          var L = dx <= 10 ? 0 : Math.floor(Math.log(dx / 10) / Math.LN2);
+          function one(f) {
+            var P = f.properties, epsg = P["proj:epsg"], zone = epsg % 100, south = epsg >= 32700;
+            var A = f.assets.visual, tr = A["proj:transform"], shp = A["proj:shape"];
+            if (!tr || !shp) return Promise.resolve();
+            // The scene's footprint in image pixels (from its lat/lon box).
+            var fb = f.bbox, i0 = Wp, i1 = -1, j0 = Hp, j1 = -1;
+            for (var k = 0; k <= 8; k++) {
+              var lo = fb[0] + (k / 8) * (fb[2] - fb[0]), la = fb[1] + (k / 8) * (fb[3] - fb[1]);
+              [[fb[1], lo], [fb[3], lo], [la, fb[0]], [la, fb[2]]].forEach(function (q) {
+                var en = laeaFwd(q[0], q[1]), i = (en[0] - bb[0]) / dx, j = (bb[3] - en[1]) / dy;
+                if (i < i0) i0 = i; if (i > i1) i1 = i; if (j < j0) j0 = j; if (j > j1) j1 = j;
+              });
+            }
+            i0 = Math.max(0, Math.floor(i0) - 2); i1 = Math.min(Wp - 1, Math.ceil(i1) + 2);
+            j0 = Math.max(0, Math.floor(j0) - 2); j1 = Math.min(Hp - 1, Math.ceil(j1) + 2);
+            if (i0 > i1 || j0 > j1) return Promise.resolve();
+            return G.fromUrl(A.href).then(function (tif) {
+              return tif.getImageCount().then(function (n) { return tif.getImage(Math.min(L, n - 1)); });
+            }).then(function (im) {
+              var ow = im.getWidth(), oh = im.getHeight(), rx = (tr[0] * shp[1]) / ow, ry = (-tr[4] * shp[0]) / oh;
+              var nW = i1 - i0 + 1, nH = j1 - j0 + 1, cols = new Float32Array(nW * nH), rows = new Float32Array(nW * nH);
+              var c0 = ow, c1 = -1, r0 = oh, r1 = -1;
+              for (var j = 0; j < nH; j++) {
+                for (var i = 0; i < nW; i++) {
+                  var g = laeaInv(bb[0] + (i0 + i + 0.5) * dx, bb[3] - (j0 + j + 0.5) * dy), u = utm(g[0], g[1], zone, south);
+                  var col = (u[0] - tr[2]) / rx, row = (tr[5] - u[1]) / ry, q = j * nW + i;
+                  cols[q] = col; rows[q] = row;
+                  if (col >= 0 && col < ow && row >= 0 && row < oh) {
+                    if (col < c0) c0 = col; if (col > c1) c1 = col; if (row < r0) r0 = row; if (row > r1) r1 = row;
+                  }
+                }
+              }
+              if (c1 < 0) return;
+              var wx = Math.floor(c0), wy = Math.floor(r0), ww = Math.min(ow, Math.floor(c1) + 1) - wx, wh = Math.min(oh, Math.floor(r1) + 1) - wy;
+              return im.readRasters({ window: [wx, wy, wx + ww, wy + wh], interleave: true }).then(function (r) { return function () {
+                for (var j = 0; j < nH; j++) {
+                  for (var i = 0; i < nW; i++) {
+                    var q = j * nW + i, ci = Math.floor(cols[q]) - wx, ri = Math.floor(rows[q]) - wy;
+                    if (ci < 0 || ci >= ww || ri < 0 || ri >= wh) continue;
+                    var s = (ri * ww + ci) * 3, R = r[s], Gr = r[s + 1], B = r[s + 2];
+                    if (!(R || Gr || B)) continue;
+                    var o = ((j0 + j) * Wp + i0 + i) * 4;
+                    px[o] = R; px[o + 1] = Gr; px[o + 2] = B;
+                    drawn++;
+                  }
+                }
+              }; });
+            }).catch(function () { failed++; });
+          }
+          // (Each scene gives a painter; they're run in date order once all have loaded.)
+          var painters = [];
+          function worker() {
+            if (next >= feats.length) return Promise.resolve();
+            var k = next++;
+            return one(feats[k]).then(function (pt) { painters[k] = pt; return worker(); });
+          }
+          return Promise.all([worker(), worker(), worker(), worker()]).then(function () {
+            painters.forEach(function (pt) { if (pt) pt(); });
+            if (!drawn) throw new Error(failed ? "The Sentinel-2 images couldn't be read. Please try again." : "Sentinel-2's scenes of this day don't reach into this area – Previous / Next jump to the days it passed.");
+            ctx.putImageData(img, 0, 0);
+            return c;
+          });
+        });
       });
     }
     // DWD's surface analysis (Europe, 4389 x 3114 px) -> vectors, in chart pixels: { iso: isobars
@@ -25992,7 +26267,7 @@
     function box(ctx, x, y, w, h) { ctx.fillStyle = "rgba(0,0,0,0.62)"; ctx.fillRect(x, y, w, h); }
     return Promise.all(parts.map(function (u, k) {
       // (The DWD lines are an extra: a chart that fails is left out.)
-      if (typeof u !== "string") return u.dwd ? dwdLayer(u, opts.scale).catch(function () { return null; }) : u.icon ? iconLayer(u, opts.scale).catch(function () { return null; }) : radarLayer(u);
+      if (typeof u !== "string") return u.dwd ? dwdLayer(u, opts.scale).catch(function () { return null; }) : u.icon ? iconLayer(u, opts.scale).catch(function () { return null; }) : u.gibs ? gibsLayer(u) : u.s2 ? s2Layer(u) : radarLayer(u);
       return cached(u).then(function (b) { return createImageBitmap(b); }).catch(function (e) { if (k === 0) throw e; return null; });
     })).then(function (layers) {
       var c = document.createElement("canvas");
@@ -26034,10 +26309,26 @@
 
   // The time range of a product: EUMETView layers from their capabilities, the radar from its
   // bucket (the newest file of today or yesterday; the archive keeps 2 years).
-  function satTimes(product, fresh = false) {
-    return product.radar ? satRadarTimes(fresh) : satLayerTimes(product, fresh);
+  // Daily products: whole UTC days, { start, end (its newest day), latest (the day shown first:
+  // yesterday until 15 UTC, as a day's passes take that long to come in), step } - from GIBS's
+  // fixed first days, or the EUMETView layer's own range.
+  async function satTimes(product, fresh = false) {
+    if (product.radar) return satRadarTimes(fresh);
+    if (!product.daily) return satLayerTimes(product, fresh);
+    const key = satTimesKey(product), hit = satCaps.get(key);
+    if (hit && !fresh && Date.now() - hit.at < SAT_CAPS_MS) return hit;
+    const day = (x) => Math.floor(x / 864e5) * 864e5;
+    let start = product.since, end = day(Date.now());
+    if (!product.gibs && !product.s2) {
+      const c = await satLayerTimes(product, fresh);
+      start = day(c.start);
+      end = day(c.end);
+    }
+    const times = { at: Date.now(), start, end, latest: Math.max(start, Math.min(end, day(Date.now() - 15 * 3600e3))), step: 864e5 };
+    satCaps.set(key, times);
+    return times;
   }
-  const satTimesKey = (product) => (product.radar ? "radar" : product.layers[0]);
+  const satTimesKey = (product) => (product.radar ? "radar" : product.daily ? `daily:${product.key}` : product.layers[0]);
   async function satRadarTimes(fresh = false) {
     const hit = satCaps.get("radar");
     if (hit && !fresh && Date.now() - hit.at < SAT_CAPS_MS) return hit;
@@ -26114,6 +26405,7 @@
   function satEumCaption(product, t, box) {
     if (product.ascat) return `Metop ASCAT ocean winds · passes ${satFmt(t - SAT_ASCAT_WINDOW_MS)}–${satFmt(t).slice(11)} UTC · ${box.label}`;
     if (product.radar) return `Met Office radar ${product.label.toLowerCase()} · ${satFmt(t)} UTC · ${box.label}`;
+    if (product.daily) return `${satSensor(product)} ${product.label} · ${satDayLabel(t)} · ${box.label}`;
     return `${satSensor(product)} ${product.label} · ${satFmt(t)} UTC · ${box.label}`;
   }
 
@@ -26128,21 +26420,30 @@
       const times = await satTimes(product, fresh);
       if (seq !== sat.seq) return;
       let note = "";
-      if (t == null || t > times.end) t = times.end;
+      if (t == null) t = times.latest != null ? times.latest : times.end;
+      if (t > times.end) t = times.end;
       if (t < times.start) {
         t = times.start;
         note = product.radar ? `The radar archive keeps 2 years – showing its first image (${satFmt(times.start)} UTC).` : `This product starts on ${satFmt(times.start)} UTC – showing its first image.`;
       }
       t = times.start + Math.floor((t - times.start) / times.step) * times.step;
       sat.t = t;
+      sat.daily = !!product.daily;
       satSyncTimeInputs(t);
-      const picker = await satLinePickers(), ov = picker.pick(t);
+      const picker = await satLinePickers(), ov = picker.pick(satLineT(product, t));
       if (seq !== sat.seq) return;
-      const url = URL.createObjectURL(await satComposeParts(satFrameParts(product, t, SAT_IMG_WIDTH, box, ov), "EUMETView", { stamp: satStamp(product, t, ov), rain: product.radar }));
+      const url = URL.createObjectURL(await satComposeParts(satFrameParts(product, t, SAT_IMG_WIDTH, box, ov), product.gibs ? "NASA GIBS" : "EUMETView", { stamp: satStamp(product, t, ov), rain: product.radar }));
       if (seq !== sat.seq) { URL.revokeObjectURL(url); return; }
       note = [note, picker.note(ov)].filter(Boolean).join(" ");
+      if (product.daily && t === times.end && Date.now() - t < 15 * 3600e3) note = [`Today's image fills in as the passes come in (${product.passH >= 6 ? "complete by mid-afternoon UTC" : "the night's passes by about 06 UTC"}).`, note].filter(Boolean).join(" ");
       const method = product.radar
         ? `Met Office UK composite rain rate (1 km, CC BY-SA, from the AWS open-data archive)${product.ir ? " over © EUMETSAT MTG infrared" : ""} · a picture every 15 min, newest ${satFmt(times.end)} UTC`
+        : product.s2
+        ? `Copernicus Sentinel-2 L2A true colour (10 m tiles; read at ${["10", "20", "40", "80", "160"][Math.max(0, Math.min(4, Math.floor(Math.log2(Math.max(10, (box.bbox[2] - box.bbox[0]) / SAT_IMG_WIDTH) / 10))))]} m for this area) from Element84's Earth Search catalogue of the AWS open data, reprojected here from UTM · every 2–5 days · Previous / Next jump to the days it passed`
+        : product.gibs
+        ? `NASA GIBS (the imagery of NASA Worldview) · ${product.gibs} · one image a day from the day's passes, reprojected here from lat/lon · from ${satFmt(times.start).slice(0, 10)}`
+        : product.daily
+        ? `© EUMETSAT · Copernicus Sentinel-3A/B OLCI via EUMETView ${product.layers[0]} · one image a day from the day's passes · from ${satFmt(times.start).slice(0, 10)}`
         : product.ascat
         ? `© EUMETSAT · EUMETView Metop-B and -C ASCAT 12.5 km coastal winds over ${t >= SAT_MTG_START ? "MTG" : "MSG"} infrared · a pass every ~100 min, newest ${satFmt(times.end)} UTC`
         : `© EUMETSAT · EUMETView ${product.layers.join(" + ")} · an image every ${times.step / 60000} min, newest ${satFmt(times.end)} UTC`;
@@ -26246,7 +26547,7 @@
     const caption = document.getElementById("satCaption").textContent, source = satSource(), grid = source !== "metno";
     let box = null;
     if (grid) { try { box = satBox(); } catch { return; } }
-    const credit = source === "radar" ? "Met Office, CC BY-SA" + (satProduct().ir ? " · © EUMETSAT" : "") : source === "eum" ? "© EUMETSAT" : "MET Norway, CC BY 4.0";
+    const credit = source === "radar" ? "Met Office, CC BY-SA" + (satProduct().ir ? " · © EUMETSAT" : "") : source === "eum" ? "© EUMETSAT" : source === "hires" ? satCredit(satProduct()) : "MET Norway, CC BY 4.0";
     // (Opened before the image loads, so the pop-up isn't blocked as not user-initiated.)
     const w = screen.availWidth || 1280, h = screen.availHeight || 800;
     // (reuse: the window itself, redrawn - a click event otherwise.)
@@ -26285,8 +26586,8 @@
         const W = w, H = h - 30;
         // (In the screen's own pixels: on a high-density screen a CSS-pixel image would be blurred.)
         const width = Math.min(3000, Math.round((W / H > box.aspect ? H * box.aspect : W) * (window.devicePixelRatio || 1)));
-        const ov = (await satLinePickers()).pick(sat.t);
-        blob = await satComposeParts(satFrameParts(product, sat.t, width, box, ov), "EUMETView", { stamp: satStamp(product, sat.t, ov), rain: product.radar });
+        const ov = (await satLinePickers()).pick(satLineT(product, sat.t));
+        blob = await satComposeParts(satFrameParts(product, sat.t, width, box, ov), product.gibs ? "NASA GIBS" : "EUMETView", { stamp: satStamp(product, sat.t, ov), rain: product.radar });
       } else {
         const pass = (sat.metno || []).find((x) => x.uri === sat.fullSrc);
         blob = await satComposeParts([sat.fullSrc], "MET Norway", { stamp: pass ? satStamp(null, pass.time) : "" });
@@ -26295,7 +26596,7 @@
       if (win.closed || gen !== satFullGen) return;
       // (A data URL, not a blob URL: it outlives this page's later revokes.)
       const dataUrl = await new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(blob); });
-      const prefix = !grid ? "METNorway" : product.radar ? `MetOffice_${product.key}` : `EUMETSAT_${product.key}`;
+      const prefix = !grid ? "METNorway" : product.radar ? `MetOffice_${product.key}` : product.gibs ? `NASA_${product.key}` : `EUMETSAT_${product.key}`;
       page(`<div id="v"><img class="main" src="${dataUrl}" alt="${escapeXml(caption)}"${shotT != null ? ` data-t="${shotT}"` : ""}></div>` +
         (grid && product.ascat ? `<img class="leg" src="${escapeXml(SAT_ASCAT_LEGEND)}" alt="Wind speed, m/s">` : "") +
         `<script>(${popupImageViewer.toString()})(${JSON.stringify({ box: "#v", sel: "#v img.main", cur: "#v img.main", prefix })});<\/script>`);
@@ -26325,11 +26626,13 @@
     win.document.close();
     satError("");
     satBusy(true);
-    let frames, title, credit = "", name, info, legend = null, periods, rain = false, scale = 1;
+    let frames, title, credit = "", name, info, legend = null, periods, rain = false, scale = 1, who = eum ? "EUMETView" : "MET Norway";
     try {
       if (eum) {
         const product = satProduct(), times = await satTimes(product);
-        const end = sat.t == null ? times.end : Math.min(sat.t, times.end);
+        const end = sat.t == null ? (times.latest != null ? times.latest : times.end) : Math.min(sat.t, times.end);
+        // (Daily images: up to 30 days back.)
+        const spanH = product.daily ? 720 : SAT_ANIM_SPAN_H;
         // (The image size that fills the window's stage.)
         // (Capped at 1100 px: EUMETView takes about twice as long for 1400 px.)
         const width = Math.max(400, Math.min(1100, Math.round(Math.min(w, (h - 40) * box.aspect))));
@@ -26337,19 +26640,20 @@
         scale = Math.round(Math.min(2, Math.max(1, (Math.min(w, (h - 40) * box.aspect) * (window.devicePixelRatio || 1)) / width)) * 100) / 100;
         const picker = await satLinePickers();
         frames = [];
-        for (let k = Math.floor((SAT_ANIM_SPAN_H * 3600000) / times.step); k >= 0; k--) {
+        for (let k = Math.floor((spanH * 3600000) / times.step); k >= 0; k--) {
           const t = end - k * times.step;
-          const ov = picker.pick(t);
-          if (t >= times.start) frames.push({ t, label: satLongLabel(t), stamp: satStamp(product, t, ov), parts: satFrameParts(product, t, width, box, ov) });
+          const ov = picker.pick(satLineT(product, t));
+          if (t >= times.start) frames.push({ t, label: satLongLabel(t, product), stamp: satStamp(product, t, ov), parts: satFrameParts(product, t, width, box, ov) });
         }
         credit += picker.creditShort;
         title = product.ascat ? `Metop ASCAT ocean winds · ${box.label}` : product.radar ? `Met Office radar ${product.label.toLowerCase()} · ${box.label}` : `${satSensor(product)} ${product.label} · ${box.label}`;
-        credit = (product.radar ? `Met Office, CC BY-SA${product.ir ? " · © EUMETSAT" : ""}` : "© EUMETSAT · EUMETView") + credit;
-        name = product.radar ? `MetOffice_${product.key}` : `EUMETSAT_${product.key}`;
+        credit = (product.radar ? `Met Office, CC BY-SA${product.ir ? " · © EUMETSAT" : ""}` : satCredit(product)) + credit;
+        name = product.radar ? `MetOffice_${product.key}` : product.gibs ? `NASA_${product.key}` : `EUMETSAT_${product.key}`;
+        who = product.gibs ? "NASA GIBS" : "EUMETView";
         rain = !!product.radar;
         info = product.info + (product.ascat ? " Each frame shows the passes of the 12 hours up to its time, so frames ~100 min apart share most of their passes." : "");
         if (product.ascat) legend = SAT_ASCAT_LEGEND;
-        periods = product.ascat ? [12, 24, 48] : [3, 6, 12, 24, 48];
+        periods = product.daily ? [72, 168, 336, 720] : product.ascat ? [12, 24, 48] : [3, 6, 12, 24, 48];
       } else {
         const passes = await satFillPasses();
         const shown = passes[Math.max(0, document.getElementById("satPass").selectedIndex)];
@@ -26387,13 +26691,13 @@
     win.document.open();
     win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeXml(title)} \u2013 animation</title><style>` +
       "html,body{margin:0;height:100%;background:#1b1f24;color:#e8eaed;font:13px -apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}" +
-      ".bar{height:40px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#111417;white-space:nowrap}" +
-      ".bar b{font-size:14px;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.bar button,.bar select{font:600 12px inherit;padding:4px 10px;border:1px solid #555;border-radius:4px;background:#2a2f36;color:#e8eaed;cursor:pointer}" +
-      "#t{flex:1 1 auto;min-width:80px}#lab{min-width:230px;font-weight:600}#msg{opacity:.7}.bar .cr{opacity:.6;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}" +
-      ".bar label{font-size:12px;opacity:.85}" +
-      "#stage{position:relative;height:calc(100% - 40px);background:#1b1f24}#stage img.f{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}#stage img.f.on{visibility:visible}" +
+      ".bar{height:30px;display:flex;align-items:center;gap:6px;padding:0 8px;background:#111417;white-space:nowrap;font-size:11px}" +
+      ".bar b{font-size:11.5px;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.bar button,.bar select{font-family:inherit;font-size:10.5px;font-weight:600;padding:2px 6px;border:1px solid #555;border-radius:4px;background:#2a2f36;color:#e8eaed;cursor:pointer}" +
+      "#t{flex:1 1 auto;min-width:60px;max-width:220px;height:12px}#lab{min-width:180px;font-weight:600}#msg{opacity:.7}.bar .cr{opacity:.6;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}" +
+      ".bar label{font-size:10.5px;opacity:.85}" +
+      "#stage{position:relative;height:calc(100% - 30px);background:#1b1f24}#stage img.f{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}#stage img.f.on{visibility:visible}" +
       "#legend{position:absolute;right:10px;bottom:10px;width:320px;background:#fff;border-radius:4px;z-index:2}" +
-      "#help{position:absolute;top:50px;right:12px;width:min(520px,calc(100% - 24px));max-height:calc(100% - 70px);overflow:auto;background:#22272e;border:1px solid #555;border-radius:6px;padding:4px 16px 10px;z-index:3;box-shadow:0 6px 24px rgba(0,0,0,.5);line-height:1.45}" +
+      "#help{position:absolute;top:38px;right:12px;width:min(520px,calc(100% - 24px));max-height:calc(100% - 58px);overflow:auto;background:#22272e;border:1px solid #555;border-radius:6px;padding:4px 16px 10px;z-index:3;box-shadow:0 6px 24px rgba(0,0,0,.5);line-height:1.45}" +
       "#help h3{font-size:14px;margin:12px 0 4px}#help p{margin:4px 0}#help .cr{opacity:.6}#help[hidden]{display:none}" +
       `</style></head><body><div class="bar"><b>${escapeXml(title)}</b>` +
       '<button id="prev" title="Previous frame (left arrow)">&#9664;</button><button id="play" title="Play / pause (space)">Pause</button><button id="next" title="Next frame (right arrow)">&#9654;</button>' +
@@ -26405,7 +26709,7 @@
       '<button onclick="window.close()">Close</button></div>' +
       `<div id="stage">${legend ? `<img id="legend" src="${escapeXml(legend)}" alt="Wind speed, m/s">` : ""}</div><div id="help" hidden>${help}</div>` +
       `<script>var satComposeParts = ${satComposeParts.toString()};\n(${popupImageViewer.toString()})(${JSON.stringify({ box: "#stage", sel: "#stage img.f", cur: "#stage img.f.on", prefix: name })});\n(${satAnimationPage.toString()})(${JSON.stringify(frames).replace(/</g, "\\u003c")}, ` +
-      `${JSON.stringify({ name, encoder: GIFENC_URL, periods, period, rain, scale, who: eum ? "EUMETView" : "MET Norway" }).replace(/</g, "\\u003c")});<\/script></body></html>`);
+      `${JSON.stringify({ name, encoder: GIFENC_URL, periods, period, rain, scale, who }).replace(/</g, "\\u003c")});<\/script></body></html>`);
     win.document.close();
     win.focus();
   }
@@ -26420,7 +26724,7 @@
     var per = document.getElementById("per"), help = document.getElementById("help");
     var MAX_FRAMES = 72, CONCURRENCY = 6; // (satComposeParts itself keeps to 6 requests at a time)
     var i = 0, playing = true, timer = null, FRAMES = [], imgs = [], blobs = [], state = [], gen = 0, stepText = "";
-    OPTS.periods.forEach(function (h) { var o = document.createElement("option"); o.value = h; o.textContent = h + " h"; per.appendChild(o); });
+    OPTS.periods.forEach(function (h) { var o = document.createElement("option"); o.value = h; o.textContent = h >= 72 && h % 24 === 0 ? h / 24 + " days" : h + " h"; per.appendChild(o); });
     per.value = OPTS.period;
     function minutes(ms) { var m = Math.round(ms / 60000); return m % 60 ? m + " min" : m / 60 + " h"; }
     // The period's frames, thinned from the newest back to at most MAX_FRAMES, loaded afresh.
@@ -26564,7 +26868,7 @@
 
   // Fills the Product and Area menus for the picked source and shows its fields.
   function satFillMenus() {
-    const source = satSource(), eum = source === "eum", metno = source === "metno";
+    const source = satSource(), eum = source === "eum" || source === "hires", metno = source === "metno";
     const product = document.getElementById("satProduct"), area = document.getElementById("satArea");
     product.textContent = "";
     area.textContent = "";
@@ -26573,7 +26877,7 @@
       SAT_RADAR_AREAS.forEach((a) => area.add(new Option(a.label, a.key)));
     } else if (eum) {
       const groups = {};
-      SAT_PRODUCTS.forEach((p) => {
+      (source === "hires" ? SAT_HIRES_PRODUCTS : SAT_PRODUCTS).forEach((p) => {
         if (!groups[p.group]) { groups[p.group] = document.createElement("optgroup"); groups[p.group].label = p.group; product.appendChild(groups[p.group]); }
         groups[p.group].appendChild(new Option(p.label, p.key));
       });
@@ -26599,8 +26903,33 @@
     else satShowMetno();
   }
 
+  // Sentinel-2: shows the nearest day before (DIR -1) or after (1) the day of FROM on which a scene
+  // touches the area (up to 90 days back).
+  async function satS2Jump(dir, from) {
+    let box;
+    try { box = satBox(); } catch (e) { satError(e.message); return; }
+    const ll = satLlBox(box.bbox), day = Math.floor(from / 864e5) * 864e5;
+    if (dir > 0 && day + 864e5 > Date.now()) { satError("No later Sentinel-2 picture of this area yet."); return; }
+    const url = dir < 0 ? satS2Search(ll, day - 90 * 864e5, day - 1000, "&limit=1&sortby=-properties.datetime") : satS2Search(ll, day + 864e5, Date.now(), "&limit=1&sortby=properties.datetime");
+    satError("");
+    satBusy(true);
+    try {
+      let res;
+      try { res = await fetchWithTimeout(url, 30000); } catch { throw new Error("Earth Search (Sentinel-2's catalogue) couldn't be reached. Please try again."); }
+      if (!res.ok) throw new Error(`Earth Search answered ${res.status}. Please try again later.`);
+      const f = ((await res.json()).features || [])[0];
+      if (!f) { satError(dir < 0 ? "No Sentinel-2 picture of this area in the 90 days before." : "No later Sentinel-2 picture of this area yet."); return; }
+      satShowEum(Date.parse(f.properties.datetime));
+    } catch (e) {
+      satError(e.message);
+    } finally {
+      satBusy(false);
+    }
+  }
+
   function satStep(dir) {
     if (satSource() === "metno") { satShowMetno({ step: dir }); return; }
+    if (satProduct().s2 && sat.t != null) { satS2Jump(dir, sat.t); return; }
     if (sat.t == null) { satShowEum(null, { fresh: true }); return; }
     const times = satCaps.get(satTimesKey(satProduct()));
     const stepMs = times ? times.step : satProduct().step * 60000;
@@ -26610,7 +26939,7 @@
       // Maybe a newer image has come in since.
       satTimes(satProduct(), true).then((fresh) => {
         const product = satProduct();
-        if (t > fresh.end) satError(product.ascat ? "No later pass yet – ASCAT winds appear about 10 hours after the pass." : product.radar ? "No later radar picture yet – they appear about 20 minutes after their time." : "No later image yet – new ones appear about 20–25 minutes after their time.");
+        if (t > fresh.end) satError(product.ascat ? "No later pass yet – ASCAT winds appear about 10 hours after the pass." : product.radar ? "No later radar picture yet – they appear about 20 minutes after their time." : product.daily ? "No later image yet – today's is the newest." : "No later image yet – new ones appear about 20–25 minutes after their time.");
         else satShowEum(t);
       }).catch((e) => satError(e.message));
       return;
@@ -26623,7 +26952,8 @@
     document.getElementById("satDate").max = new Date().toISOString().slice(0, 10);
     document.getElementById("satSource").addEventListener("change", () => {
       satFillMenus();
-      if (satSource() !== "metno") satShowEum(sat.t);
+      // (From a daily image - its time is midnight - the others start at their newest.)
+      if (satSource() !== "metno") satShowEum(sat.daily ? null : sat.t);
       else satShowMetno({ fresh: true });
     });
     document.getElementById("satProduct").addEventListener("change", satReload);
@@ -26641,7 +26971,8 @@
     document.getElementById("satPrev").addEventListener("click", () => satStep(-1));
     document.getElementById("satNext").addEventListener("click", () => satStep(1));
     document.getElementById("satLatest").addEventListener("click", () => {
-      if (satSource() !== "metno") satShowEum(null, { fresh: true });
+      if (satSource() !== "metno" && satProduct().s2) satS2Jump(-1, Date.now() + 864e5);
+      else if (satSource() !== "metno") satShowEum(null, { fresh: true });
       else satShowMetno({ fresh: true });
     });
     document.getElementById("satPlay").addEventListener("click", satOpenAnimation);
