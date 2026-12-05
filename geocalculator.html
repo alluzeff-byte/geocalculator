@@ -2848,7 +2848,7 @@
         <dt>ICON isobars</dt>
         <dd>With this box ticked (EUMETSAT and radar images), the sea-level pressure isobars (every 5&nbsp;hPa, labelled) of DWD's global ICON weather model are drawn over the image in <span style="color:#e6c200">yellow</span>, for the full hour nearest the image's time. The app fetches the model's pressure itself for the image's area (on its 0.25&deg; grid, from DWD's map server, maps.dwd.de; about 50&ndash;200&nbsp;kB) and traces the isobars from it, so they are drawn like DWD's: smooth lines with their values in small gaps along them (tiny rings from ripples over mountains are left out). They come from the newest model run (00, 06, 12 or 18 UTC) not later than that hour &ndash; its analysis or a forecast up to 5 hours ahead &ndash; and the run and the hour are added to the corner stamp (&ldquo;ICON 09 UTC&rdquo;) and the credit line. Unlike DWD's fronts &amp; isobars these are the raw model field, not a forecaster's analysis: no fronts, hourly rather than every 6 hours, close to the analysis over sea and flat land but jagged over mountains (Norway, the Alps) and up to a few hPa apart elsewhere &ndash; so best used on their own rather than together with DWD's. DWD's server keeps only its last 6 runs, so they're available for about the last 1.5 days. &copy; DWD.</dd>
         <dt>Time</dt>
-        <dd>Every image carries its time (UTC) in its bottom-right corner &ndash; also full screen, in the animation and in saved GIFs; for ASCAT the span of the passes drawn. Pick a date and time (UTC): the image at or before it is shown (times snap to the product's 10- or 15-minute steps, ASCAT's to its ~100-minute orbits). Previous / Next step one image (for MET Norway, one pass); Latest jumps to the newest. Click the image to open it full screen in a larger size in its own window (Esc closes it). Its bar has the same overlay boxes (coastlines &amp; borders, lat/lon grid, DWD fronts &amp; isobars, ICON isobars): ticking one there ticks it in the tab too and redraws the image. There, and in the animation window, the mouse wheel zooms in and out about the pointer (drag to move, double-click or 0 to reset), and a right-click on the image offers <b>Copy image</b> (as PNG, to paste elsewhere) and <b>Save image</b> (a file named after the product and time, e.g. EUMETSAT_mtg_geocolour_20261204_0940.jpg); Shift+right-click opens the browser's own menu.</dd>
+        <dd>Every image carries its time (UTC) in its bottom-right corner &ndash; also full screen, in the animation and in saved GIFs; for ASCAT the span of the passes drawn. Pick a date and time (UTC): the image at or before it is shown (times snap to the product's 10- or 15-minute steps, ASCAT's to its ~100-minute orbits). Previous / Next step one image (for MET Norway, one pass); Latest jumps to the newest. Click the image to open it full screen in a larger size in its own window (Esc closes it). <b>Double-click</b> it for the <b>detail window</b>: the image is only a preview there, and as you zoom in with the mouse wheel and drag, the part in view is loaded again at the screen's own pixel size, down to the instrument's finest pixel (its <i>native</i> resolution, shown in the bar with the current scale): VIIRS true colour 250&nbsp;m, VIIRS infrared I5 375&nbsp;m, the Day/Night Band 750&nbsp;m, Sentinel-2 10&nbsp;m, MTG 0.5&ndash;1&nbsp;km and MSG 3&nbsp;km beneath the satellite (Meteosat's pixels grow 2&ndash;3 times towards the Arctic), OLCI about 1&nbsp;km as served, radar 1&nbsp;km. The whole area at that resolution would be far too big for one image, so only what is in view is fetched, a moment after you stop; the same time, overlays and lines as the tab's image. Double-click or 0 shows the whole area again; <b>Save view</b> saves the part in view as loaded. Several detail windows can be open at once. MET Norway's images come ready-made, so they open full screen. Its bar has the same overlay boxes (coastlines &amp; borders, lat/lon grid, DWD fronts &amp; isobars, ICON isobars): ticking one there ticks it in the tab too and redraws the image. There, and in the animation window, the mouse wheel zooms in and out about the pointer (drag to move, double-click or 0 to reset), and a right-click on the image offers <b>Copy image</b> (as PNG, to paste elsewhere) and <b>Save image</b> (a file named after the product and time, e.g. EUMETSAT_mtg_geocolour_20261204_0940.jpg); Shift+right-click opens the browser's own menu.</dd>
         <dt>Animation</dt>
         <dd><b>Play</b> opens the animation in a window of its own, as on the Synoptic tab: the images of the chosen period (3 to 48 hours; for ASCAT 12 to 48) up to the image shown in the tab, oldest first, looping with a pause on the newest. In the window: &#9664; / &#9654; (or the arrow keys) step a frame, Pause / Play (or the space bar), a speed menu, a Period menu, a slider to any frame, <b>Help</b> on the product and the controls, and <b>Save</b> to write the animation as a GIF file. Long periods are thinned to at most about 72 frames (e.g. every 40 minutes for 48 hours of MTG images); images missing from the archive are skipped. Each image is about 100&nbsp;kB, so a long animation takes a little while to load. For MET Norway the frames are the passes over the area &ndash; each covers only part of it.</dd>
       </dl>
@@ -26731,6 +26731,170 @@
     }
   }
 
+  // --- The detail window (a double-click on the image): the tab's image as a preview, and the
+  // part in view fetched again - by the tab, from the product, time and lines the window was opened
+  // with - at the screen's own pixel size, down to the instrument's native resolution, a moment
+  // after each zoom or move. The whole area at native resolution would be far too big for one
+  // image (Northern Europe at 250 m: ~13 000 px), so only what's in view is loaded.
+  // The instrument's finest pixel, m (MTG / MSG at the point beneath the satellite - towards the
+  // Arctic Meteosat's pixels grow 2-3 times; EUMETView's OLCI as served).
+  function satNativeRes(product) {
+    if (product.res) return product.res;
+    if (product.radar) return 1000;
+    if (product.ascat) return 5000;
+    if (product.s2) return 10;
+    if (product.gibs) return /TrueColor/.test(product.gibs) ? 250 : /BandI5/.test(product.gibs) ? 375 : 750;
+    if (product.sensor === "Sentinel-3") return 1000;
+    const l = product.layers[0];
+    return l.startsWith("mtg") ? (/vis06_hrfi/.test(l) ? 500 : 1000) : 3000;
+  }
+  const satDetailCtx = new Map(); // window id -> { product, t, ov }
+  let satDetailId = 0;
+  // (Called by the detail window: its part BBOX (LAEA m) WIDTH px wide -> a blob URL.)
+  window.__satDetail = async (id, bbox, width) => {
+    const c = satDetailCtx.get(id);
+    if (!c) throw new Error("This window's image is no longer known to the tab – open it again.");
+    const box = { bbox, aspect: (bbox[2] - bbox[0]) / (bbox[3] - bbox[1]) };
+    const blob = await satComposeParts(satFrameParts(c.product, c.t, width, box, c.ov), c.product.gibs ? "NASA GIBS" : "EUMETView", {});
+    return URL.createObjectURL(blob);
+  };
+  window.__satDetailRevoke = (u) => { try { URL.revokeObjectURL(u); } catch {} };
+  async function satOpenDetail() {
+    if (!sat.shown || sat.t == null) return;
+    if (satSource() === "metno") { satOpenFull(); return; } // (MET Norway's images come ready-made)
+    let box;
+    try { box = satBox(); } catch { return; }
+    const product = satProduct(), caption = document.getElementById("satCaption").textContent;
+    const w = screen.availWidth || 1280, h = screen.availHeight || 800;
+    const win = window.open("", "geocalcSatelliteDetail" + (++satDetailId), `width=${w},height=${h},left=0,top=0`);
+    if (!win) { satError("The detail window was blocked. Please allow pop-ups and try again."); return; }
+    try { win.moveTo(0, 0); win.resizeTo(w, h); } catch {}
+    win.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Loading\u2026</title></head><body style="font:14px sans-serif;background:#1b1f24;color:#e8eaed">Loading\u2026</body></html>');
+    try {
+      const id = satDetailId;
+      const ov = (await satLinePickers()).pick(satLineT(product, sat.t));
+      satDetailCtx.set(id, { product, t: sat.t, ov });
+      const preview = await new Promise((resolve, reject) => {
+        fetch(sat.imgUrl).then((r) => r.blob()).then((b) => { const fr = new FileReader(); fr.onload = () => resolve(fr.result); fr.readAsDataURL(b); }).catch(reject);
+      });
+      if (win.closed) return;
+      const credit = satSource() === "radar" ? "Met Office, CC BY-SA" : satSource() === "hires" ? satCredit(product) : "© EUMETSAT";
+      const res = satNativeRes(product);
+      const O = { id, bbox: box.bbox, res, prefix: (product.gibs ? "NASA_" : product.radar ? "MetOffice_" : "EUMETSAT_") + product.key, t: sat.t };
+      win.document.open();
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeXml(caption)} \u2013 detail</title><style>` +
+        "html,body{margin:0;height:100%;background:#1b1f24;color:#e8eaed;font:13px -apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}" +
+        ".bar{height:30px;display:flex;align-items:center;gap:10px;padding:0 10px;background:#111417;white-space:nowrap;font-size:11px}" +
+        ".bar b{font-size:11.5px;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}#msg{font-weight:600;color:#7ff2ff}#busy{opacity:.75}.bar .cr{opacity:.6;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto;text-align:right}" +
+        ".bar button{font-family:inherit;font-size:10.5px;font-weight:600;padding:2px 8px;border:1px solid #555;border-radius:4px;background:#2a2f36;color:#e8eaed;cursor:pointer;flex:none}" +
+        "#st{position:relative;height:calc(100% - 30px);overflow:hidden;cursor:grab;user-select:none;background:#000}#st img{position:absolute;max-width:none;-webkit-user-drag:none;pointer-events:none}#dt{display:none}" +
+        `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b><span id="msg"></span><span id="busy"></span>` +
+        `<span class="cr">${escapeXml(credit)} \u00b7 wheel zooms, drag moves, double-click or 0 shows all \u00b7 Esc closes</span>` +
+        '<button id="save" title="Save the part in view, as loaded">Save view</button><button onclick="window.close()">Close</button></div>' +
+        `<div id="st"><img id="pv" alt="" src="${preview}"><img id="dt" alt=""></div>` +
+        `<script>(${satDetailPage.toString()})(${JSON.stringify(O)});<\/script></body></html>`);
+      win.document.close();
+      win.focus();
+      // (Forgotten once the window closes.)
+      const watch = setInterval(() => { if (win.closed) { clearInterval(watch); satDetailCtx.delete(id); } }, 5000);
+    } catch (e) {
+      satError(e.message);
+      try { win.close(); } catch {}
+    }
+  }
+  // The detail window's own script (serialized with toString; ES5). O: { id, bbox (the area,
+  // LAEA m), res (native m), prefix, t }.
+  function satDetailPage(O) {
+    var st = document.getElementById("st"), pv = document.getElementById("pv"), dt = document.getElementById("dt");
+    var msg = document.getElementById("msg"), busy = document.getElementById("busy"), A = O.bbox;
+    var view = null, timer = null, gen = 0, cur = null, drag = null, dpr = window.devicePixelRatio || 1, MAXPX = 3000;
+    function km(m) { return m >= 1000 ? (Math.round(m / 100) / 10) + " km" : Math.round(m) + " m"; }
+    function fit() {
+      var m = Math.max((A[2] - A[0]) / st.clientWidth, (A[3] - A[1]) / st.clientHeight);
+      view = { cx: (A[0] + A[2]) / 2, cy: (A[1] + A[3]) / 2, m: m, m0: m };
+    }
+    function edges() {
+      var W = st.clientWidth, H = st.clientHeight;
+      return [view.cx - (W / 2) * view.m, view.cy - (H / 2) * view.m, view.cx + (W / 2) * view.m, view.cy + (H / 2) * view.m];
+    }
+    function place(img, bb) {
+      var e = edges();
+      img.style.left = (bb[0] - e[0]) / view.m + "px"; img.style.top = (e[3] - bb[3]) / view.m + "px";
+      img.style.width = (bb[2] - bb[0]) / view.m + "px"; img.style.height = (bb[3] - bb[1]) / view.m + "px";
+    }
+    function clampView() {
+      view.m = Math.max(O.res / 4, Math.min(view.m0, view.m));
+      view.cx = Math.max(A[0], Math.min(A[2], view.cx)); view.cy = Math.max(A[1], Math.min(A[3], view.cy));
+    }
+    function draw() {
+      place(pv, A);
+      if (cur) place(dt, cur.bb);
+      var px = view.m / dpr;
+      msg.textContent = "Native " + km(O.res) + " \u00b7 " + (px <= O.res * 1.05 ? "full resolution" + (px < O.res * 0.9 ? " (enlarged " + Math.round((O.res / px) * 10) / 10 + "\u00d7)" : "") : km(px) + " per screen pixel");
+      clearTimeout(timer);
+      timer = setTimeout(load, 350);
+    }
+    function load() {
+      var e = edges(), bb = [Math.max(A[0], e[0]), Math.max(A[1], e[1]), Math.min(A[2], e[2]), Math.min(A[3], e[3])];
+      if (bb[2] - bb[0] < 1 || bb[3] - bb[1] < 1) return;
+      var reqM = Math.max(O.res, view.m / dpr);
+      reqM = Math.max(reqM, (bb[2] - bb[0]) / MAXPX, (bb[3] - bb[1]) / MAXPX);
+      // (Already loaded at least as finely?)
+      if (cur && cur.m <= reqM * 1.05 && cur.bb[0] <= bb[0] + 1 && cur.bb[1] <= bb[1] + 1 && cur.bb[2] >= bb[2] - 1 && cur.bb[3] >= bb[3] - 1) return;
+      var w = Math.max(16, Math.round((bb[2] - bb[0]) / reqM)), g = ++gen, op = window.opener;
+      if (!op || op.closed || !op.__satDetail) { busy.textContent = "The Satellite tab is closed \u2013 no more detail can be loaded."; return; }
+      busy.textContent = "loading\u2026";
+      bb = bb.map(Math.round);
+      op.__satDetail(O.id, bb, w).then(function (url) {
+        if (g !== gen) { op.__satDetailRevoke(url); return; }
+        var im = new Image();
+        im.onload = function () {
+          if (g !== gen) { op.__satDetailRevoke(url); return; }
+          if (cur) op.__satDetailRevoke(cur.url);
+          cur = { url: url, bb: bb, m: (bb[2] - bb[0]) / w };
+          dt.src = url; dt.style.display = "block"; place(dt, bb);
+          busy.textContent = "";
+        };
+        im.onerror = function () { if (g === gen) busy.textContent = "The image couldn't be shown."; };
+        im.src = url;
+      }, function (err) { if (g === gen) busy.textContent = (err && err.message) || "The image couldn't be loaded."; });
+    }
+    st.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      var d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), r = st.getBoundingClientRect();
+      var px = e.clientX - r.left, py = e.clientY - r.top, ed = edges();
+      var wx = ed[0] + px * view.m, wy = ed[3] - py * view.m;
+      view.m *= Math.max(0.5, Math.min(2, Math.pow(1.0018, d)));
+      clampView();
+      view.cx = wx - (px - st.clientWidth / 2) * view.m; view.cy = wy + (py - st.clientHeight / 2) * view.m;
+      clampView(); draw();
+    }, { passive: false });
+    st.addEventListener("mousedown", function (e) { if (e.button !== 0) return; e.preventDefault(); drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy }; st.style.cursor = "grabbing"; });
+    window.addEventListener("mousemove", function (e) {
+      if (!drag) return;
+      view.cx = drag.cx - (e.clientX - drag.x) * view.m; view.cy = drag.cy + (e.clientY - drag.y) * view.m;
+      clampView(); draw();
+    });
+    window.addEventListener("mouseup", function () { if (drag) { drag = null; st.style.cursor = "grab"; } });
+    st.addEventListener("dblclick", function () { fit(); draw(); });
+    window.addEventListener("resize", function () { var m = view.m; fit(); view.m = m; clampView(); draw(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") window.close();
+      else if (e.key === "0") { fit(); draw(); }
+    });
+    document.getElementById("save").addEventListener("click", function () {
+      var u = cur ? cur.url : pv.src;
+      fetch(u).then(function (r) { return r.blob(); }).then(function (b) {
+        var a = document.createElement("a"), d = new Date(O.t).toISOString();
+        a.href = URL.createObjectURL(b);
+        a.download = O.prefix + "_" + d.slice(0, 10).replace(/-/g, "") + "_" + d.slice(11, 16).replace(":", "") + "_detail." + (b.type === "image/png" ? "png" : "jpg");
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+    });
+    window.addEventListener("beforeunload", function () { if (cur && window.opener && window.opener.__satDetailRevoke) window.opener.__satDetailRevoke(cur.url); });
+    fit(); draw();
+  }
+
   // --- The animation window (Play): the images up to the shown one, looping - with a period of 3
   // to 48 hours, play / pause, step, speed, a time slider, Help and Save as GIF, as the Synoptic
   // tab's. Frames: [{ t, label, parts }], oldest first, for the longest period; the window picks
@@ -27099,7 +27263,15 @@
       else satShowMetno({ fresh: true });
     });
     document.getElementById("satPlay").addEventListener("click", satOpenAnimation);
-    document.getElementById("satImg").addEventListener("click", satOpenFull);
+    // (A click opens the full-screen window, a double-click the detail window - the click waits a
+    // moment to see whether a second one follows.)
+    let satClickTimer = null;
+    document.getElementById("satImg").addEventListener("click", (e) => {
+      if (e.detail > 1) return;
+      clearTimeout(satClickTimer);
+      satClickTimer = setTimeout(() => satOpenFull(e), 280);
+    });
+    document.getElementById("satImg").addEventListener("dblclick", () => { clearTimeout(satClickTimer); satOpenDetail(); });
     const help = document.getElementById("satHelpDialog");
     document.getElementById("satHelpBtn").addEventListener("click", () => help.showModal());
     document.getElementById("satHelpCloseBtn").addEventListener("click", () => help.close());
