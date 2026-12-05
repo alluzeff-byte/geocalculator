@@ -26935,6 +26935,15 @@
   function satDetailPage(O) {
     var st = document.getElementById("st"), pv = document.getElementById("pv"), dt = document.getElementById("dt");
     var msg = document.getElementById("msg"), busy = document.getElementById("busy"), A = O.bbox;
+    // The Satellite tab: this window's opener - or, when it was opened from the full-screen window
+    // or another detail window, that one's opener, and so on.
+    function tab() {
+      var w = window.opener;
+      for (var k = 0; w && k < 6; k++) {
+        try { if (!w.closed && w.__satDetail) return w; w = w.opener; } catch (e) { return null; }
+      }
+      return null;
+    }
     var view = null, timer = null, gen = 0, cur = null, drag = null, dpr = window.devicePixelRatio || 1, MAXPX = 3000;
     function km(m) { return m >= 1000 ? (Math.round(m / 100) / 10) + " km" : Math.round(m) + " m"; }
     function fit() {
@@ -26969,7 +26978,7 @@
       reqM = Math.max(reqM, (bb[2] - bb[0]) / MAXPX, (bb[3] - bb[1]) / MAXPX);
       // (Already loaded at least as finely?)
       if (cur && cur.m <= reqM * 1.05 && cur.bb[0] <= bb[0] + 1 && cur.bb[1] <= bb[1] + 1 && cur.bb[2] >= bb[2] - 1 && cur.bb[3] >= bb[3] - 1) return;
-      var w = Math.max(16, Math.round((bb[2] - bb[0]) / reqM)), g = ++gen, op = window.opener;
+      var w = Math.max(16, Math.round((bb[2] - bb[0]) / reqM)), g = ++gen, op = tab();
       if (!op || op.closed || !op.__satDetail) { busy.textContent = "The Satellite tab is closed \u2013 no more detail can be loaded."; return; }
       busy.textContent = "loading\u2026";
       bb = bb.map(Math.round);
@@ -27014,8 +27023,8 @@
       if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return;
       clearTimeout(ctimer);
       ctimer = setTimeout(function () {
-        var op = window.opener;
-        if (!op || op.closed || !op.__satFrameAtDetail) return;
+        var op = tab();
+        if (!op || !op.__satFrameAtDetail) return;
         var hit = op.__satFrameAtDetail(O.id, bb, fx, fy);
         if (!hit) return;
         var d = window.open("", "geocalcSatelliteDetail" + Date.now(), "width=" + (screen.availWidth || 1280) + ",height=" + (screen.availHeight || 800) + ",left=0,top=0");
@@ -27037,7 +27046,7 @@
         document.body.appendChild(a); a.click(); a.remove();
       });
     });
-    window.addEventListener("beforeunload", function () { if (cur && window.opener && window.opener.__satDetailRevoke) window.opener.__satDetailRevoke(cur.url); });
+    window.addEventListener("beforeunload", function () { var op = tab(); if (cur && op) op.__satDetailRevoke(cur.url); });
     fit();
     // (Opened on a spot: full resolution, centred there.)
     if (O.focus) {
