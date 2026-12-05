@@ -2742,7 +2742,7 @@
           <select class="field-input dd-input" id="satSource">
             <option value="eum" selected>EUMETSAT Meteosat (2020&ndash;now)</option>
             <option value="metno">MET Norway polar (2 days)</option>
-            <option value="hires">Sentinel-3 &amp; VIIRS, daily (250&ndash;750 m)</option>
+            <option value="hires">Sentinel-3 &amp; VIIRS, daily (250&nbsp;m&ndash;1&nbsp;km)</option>
             <option value="radar">Met Office rain radar (UK, 2 years)</option>
           </select>
         </div>
@@ -2777,6 +2777,7 @@
           <label class="checkbox-3d-label" for="satGrid"><input type="checkbox" id="satGrid" /> Lat/lon grid</label>
           <label class="checkbox-3d-label" for="satFronts" title="Isobars, highs and lows and fronts from DWD's surface analysis nearest in time (every 6 h, within 3 h; from 31 Oct 2026)"><input type="checkbox" id="satFronts" /> DWD fronts &amp; isobars</label>
           <label class="checkbox-3d-label" for="satIcon" title="Hourly sea-level pressure isobars of DWD's ICON weather model (yellow) – the model, not a forecaster's analysis; last ~1.5 days only"><input type="checkbox" id="satIcon" /> ICON isobars</label>
+          <label class="checkbox-3d-label" for="satFrames" id="satFramesLabel" title="The outline of each image the day's picture is made of (VIIRS 6-minute granules, Sentinel-3 3-minute granules, Sentinel-2 tiles), with its time (UTC) and satellite"><input type="checkbox" id="satFrames" /> Image outlines</label>
         </div>
       </div>
       <div class="point-card">
@@ -2835,7 +2836,7 @@
         <dt>Sources</dt>
         <dd><b>EUMETSAT &ndash; Meteosat</b>: images from the European geostationary weather satellites, read from EUMETSAT's EUMETView map service (view.eumetsat.int, no key; &copy; EUMETSAT). <b>MTG</b> (Meteosat Third Generation, Meteosat-12 at 0&deg;) gives a new full-disk image every 10 minutes, from September 2024 (some products later); <b>MSG</b> (Meteosat Second Generation) every 15 minutes, from September 2020. New images appear about 20&ndash;25 minutes after their time. Meteosat sees Northern Europe at a low angle, so towards the Arctic (beyond about 70&deg;N) clouds look smeared and positions shift slightly; north of about 78&deg;N there is little to see. <b>Metop ASCAT ocean winds</b> come from the same EUMETView service: wind vectors measured by the scatterometers on the polar-orbiting satellites Metop-B and Metop-C, from May 2022, about 10 hours behind real time. <b>MET Norway &ndash; polar passes</b>: images from the polar-orbiting satellites Metop and NOAA (AVHRR instrument, about 1 km detail), received and cut to Nordic areas by the Norwegian Meteorological Institute (api.met.no, CC BY 4.0), with coastlines drawn in. Each pass shows the strip the satellite saw &ndash; the rest of the area is blank. About a dozen passes a day, kept for 2 days. Much sharper than Meteosat in the far north. <b>Met Office rain radar</b>: the UK and Irish weather radar network's composite of rain rate (rain, drizzle, snow and hail falling), 1&nbsp;km cells, a picture every 15 minutes, from the Met Office's open data on Amazon Web Services (no key; British Crown copyright, the Met Office, CC BY-SA 4.0), about 20 minutes after its time and kept for 2 years. The files are HDF5, read in the browser with NIST's jsfive library (loaded from jsDelivr when first needed) and redrawn here in the tab's map projection; each picture is 130&ndash;360&nbsp;kB.</dd>
         <dt>Sentinel-3 &amp; VIIRS (daily)</dt>
-        <dd>Sharper pictures from polar-orbiting satellites, one image a day, each put together from that day's passes; the time steps by whole days (UTC) and the image is drawn in the tab's map projection with the same overlays. <b>Sentinel-3 OLCI true colour</b>: the Ocean and Land Colour Instrument of Copernicus Sentinel-3A and -3B, <b>300&nbsp;m</b> pixels, strips about 1270&nbsp;km wide, daylight passes mostly 09&ndash;12 UTC over Europe; from EUMETSAT's EUMETView (&copy; EUMETSAT, Copernicus), from February 2020. <b>VIIRS</b> (on the US weather satellites NOAA-20 and NOAA-21), from NASA's GIBS, the imagery behind NASA Worldview (gibs.earthdata.nasa.gov, no key): <b>true colour</b> at <b>250&nbsp;m</b> (NOAA-20 from 2018, NOAA-21 from 2023; strips about 3000&nbsp;km wide around 11&ndash;13 UTC over Europe, NOAA-21 about 50 minutes apart from NOAA-20, so its strips fall elsewhere), the <b>Day/Night Band</b> at <b>750&nbsp;m</b> (visible light at night: city lights, ships, fires, aurora, and cloud and snow lit by the moon; from March 2024), and <b>infrared band I5 at night</b> at <b>375&nbsp;m</b> (11.5&nbsp;&micro;m, pale pink warm, purple/blue cold high cloud; works in the polar night). GIBS serves them only on a latitude/longitude grid, so the app asks for the area's lat/lon box at about the image's own pixel size and redraws it in the tab's projection. Daylight products are black where no daylight pass came &ndash; in midwinter north of about 58&ndash;60&deg;N &ndash; and where the strips left gaps. What you see depends on the area: the instruments' full detail shows in a small &ldquo;Around a point&rdquo; box or full screen (a 1000&nbsp;px image of the North Sea is about 1.2&nbsp;km a pixel). A day's image fills in during the day, so before about 15 UTC <b>Latest</b> shows yesterday's (Next goes on to today's). DWD's and ICON's lines are picked for the usual pass time (10 UTC for OLCI, 12 UTC for VIIRS true colour, 02 UTC for the night products). Play animates up to 30 days.</dd>
+        <dd>Sharper pictures from polar-orbiting satellites, one image a day, each put together from that day's passes; the time steps by whole days (UTC) and the image is drawn in the tab's map projection with the same overlays. <b>Sentinel-3 OLCI true colour</b>: the Ocean and Land Colour Instrument of Copernicus Sentinel-3A and -3B. The instrument takes 300&nbsp;m pixels, but EUMETView serves its images at about <b>1&nbsp;km</b> (checked by zooming in: the picture is made of ~1&nbsp;km blocks, in its per-satellite layers too), so VIIRS true colour is the sharper one; strips about 1270&nbsp;km wide, daylight passes mostly 09&ndash;12 UTC over Europe; from EUMETSAT's EUMETView (&copy; EUMETSAT, Copernicus), from February 2020. <b>VIIRS</b> (on the US weather satellites NOAA-20 and NOAA-21), from NASA's GIBS, the imagery behind NASA Worldview (gibs.earthdata.nasa.gov, no key): <b>true colour</b> at <b>250&nbsp;m</b> (NOAA-20 from 2018, NOAA-21 from 2023; strips about 3000&nbsp;km wide around 11&ndash;13 UTC over Europe, NOAA-21 about 50 minutes apart from NOAA-20, so its strips fall elsewhere), the <b>Day/Night Band</b> at <b>750&nbsp;m</b> (visible light at night: city lights, ships, fires, aurora, and cloud and snow lit by the moon; from March 2024), and <b>infrared band I5 at night</b> at <b>375&nbsp;m</b> (11.5&nbsp;&micro;m, pale pink warm, purple/blue cold high cloud; works in the polar night). GIBS serves them only on a latitude/longitude grid, so the app asks for the area's lat/lon box at about the image's own pixel size and redraws it in the tab's projection. Daylight products are black where no daylight pass came &ndash; in midwinter north of about 58&ndash;60&deg;N &ndash; and where the strips left gaps. What you see depends on the area: the instruments' full detail shows in a small &ldquo;Around a point&rdquo; box or full screen (a 1000&nbsp;px image of the North Sea is about 1.2&nbsp;km a pixel). A day's image fills in during the day, so before about 15 UTC <b>Latest</b> shows yesterday's (Next goes on to today's). DWD's and ICON's lines are picked for the usual pass time (10 UTC for OLCI, 12 UTC for VIIRS true colour, 02 UTC for the night products). Play animates up to 30 days. <b>Image outlines</b> (a box shown for this source) draws in cyan the frame of each separate image the day's picture is put together from, labelled with its time (UTC, the start of the image) and satellite: VIIRS's 6-minute granules (about 3000 by 3500&nbsp;km) from NASA's CMR catalogue (daylight granules only where the sun is at least about 9&deg; up somewhere in the image &ndash; lower, GIBS's true colour is black), Sentinel-3's 3-minute OLCI granules from EUMETSAT's Data Store, and Sentinel-2's 110&nbsp;km tiles with their tile name. Where frames overlap (towards the pole the orbits converge), the picture shows only one of them at each place.</dd>
         <dt>Sentinel-2 (10 m)</dt>
         <dd>In the same source, <b>Sentinel-2 true colour</b>: the Copernicus Sentinel-2A, -2B and -2C satellites' 10&nbsp;m pictures (fields, towns, harbours, ships' wakes, sea ice, fog banks along a coast), from mid-2015. Each place is seen only every 2&ndash;5 days (more often where orbits overlap in the north), around 10&ndash;12 UTC over Europe, and only land, coastal waters to about 20&nbsp;km out and closed seas such as the Baltic are imaged &ndash; not the open sea. So <b>Previous / Next</b> jump to the day before or after on which a scene touches the area (up to 90 days back), and <b>Latest</b> to the newest such day; many of them are cloudy. The scenes come from Element84's Earth Search catalogue of the Sentinel-2 archive on Amazon Web Services (no key): each is a 110&nbsp;km tile in its UTM zone, stored as a Cloud-Optimised GeoTIFF with reduced copies at 20, 40, 80 and 160&nbsp;m, read in the browser with the geotiff.js library (loaded from jsDelivr when first needed). Only the part under the area is read, at the copy nearest the image's own pixel size, and redrawn in the tab's projection; a 200&nbsp;km box takes a few seconds. Pick <b>Around a point</b> with a small size (50&ndash;200&nbsp;km) and open it full screen to see the real detail &ndash; a 50&nbsp;km box full screen gets close to the full 10&nbsp;m. Larger areas take too many tiles (the North Sea about 200) and are refused. Contains modified Copernicus Sentinel data.</dd>
         <dt>Products</dt>
@@ -24694,9 +24695,9 @@
   // since: its first day (Suomi NPP's layers end on 2026-11-02, so left out).
   const SAT_GIBS_WMS = "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi";
   const SAT_HIRES_PRODUCTS = [
-    { key: "s3_olci", group: "Sentinel-3 OLCI – daily, 300 m", label: "True colour (the day's passes)", sensor: "Sentinel-3",
+    { key: "s3_olci", group: "Sentinel-3 OLCI – daily, ~1 km", label: "True colour (the day's passes)", sensor: "Sentinel-3",
       layers: ["copernicus:daily_sentinel3ab_olci_l1_rgb_fulres"], step: 1440, daily: true, passH: 10,
-      info: "Colour as the eye would see it, from the OLCI cameras of Copernicus Sentinel-3A and -3B (300 m pixels, a strip about 1270 km wide per pass): all of the day's daylight passes, mostly between about 09 and 12 UTC over Europe. Areas no pass covered that day stay black, and so does everything in darkness - in midwinter north of about 58°N. The day's image fills during the day; a day's image is complete about 3 hours after its last pass." },
+      info: "Colour as the eye would see it, from the OLCI cameras of Copernicus Sentinel-3A and -3B (a strip about 1270 km wide per pass). OLCI takes 300 m pixels, but EUMETView serves this layer at about 1 km - for finer detail use VIIRS true colour (250 m): all of the day's daylight passes, mostly between about 09 and 12 UTC over Europe. Areas no pass covered that day stay black, and so does everything in darkness - in midwinter north of about 58°N. The day's image fills during the day; a day's image is complete about 3 hours after its last pass." },
     { key: "viirs_n20_true", group: "NASA VIIRS – daily (GIBS)", label: "NOAA-20 true colour (250 m)", sensor: "VIIRS",
       gibs: "VIIRS_NOAA20_CorrectedReflectance_TrueColor", since: Date.UTC(2018, 0, 5), layers: [], step: 1440, daily: true, passH: 12,
       info: "Colour as the eye would see it, from the VIIRS instrument of the NOAA-20 satellite (250 m pixels, strips about 3000 km wide): the day's daylight passes, around 11-13 UTC over Europe, put together by NASA's GIBS (the imagery of NASA Worldview). Black: no daylight pass that day - in midwinter north of about 60°N. Usually complete 3-4 hours after the passes." },
@@ -24882,6 +24883,8 @@
     const tail = overlays.length ? [satGetMap(overlays, null, width, box, true)] : [];
     if (ov.icon) tail.push({ icon: satIconGridUrl(ov.icon), bbox: box.bbox.map((v) => Math.round(v)), w: width, h: Math.round(width / box.aspect) });
     if (dwd) tail.push({ dwd: dwd.url, bbox: box.bbox.map((v) => Math.round(v)), w: width, h: Math.round(width / box.aspect) });
+    const frames = satFramesPart(product, t, box);
+    if (frames) tail.push({ ...frames, bbox: box.bbox.map((v) => Math.round(v)), w: width, h: Math.round(width / box.aspect) });
     if (product.radar) {
       const bg = product.ir ? satGetMap(["mtg_fd:ir105_hrfi"], t, width, box) : satGetMap(["osmgray:dark"], null, width, box);
       return [bg, { radar: satRadarUrl(t), lib: CINS_JSFIVE_URL, bbox: box.bbox.map((v) => Math.round(v)), w: width, h: Math.round(width / box.aspect) }, ...tail];
@@ -24909,6 +24912,24 @@
       product.layers.forEach((layer) => parts.push(satGetMap([layer], t - k * SAT_ASCAT_ORBIT_MS, width, box, true)));
     }
     return parts.concat(tail);
+  }
+
+  // "Image outlines" (daily products): the search that lists the images of the day over the area,
+  // with their footprints - NASA's CMR for VIIRS (the 6-minute granules of the satellite's
+  // 750 m L1B product, day or night ones as the layer; CORS-open, no key), EUMETSAT's Data Store
+  // for OLCI (the 3-minute EFR granules up to the image's time; no key for searching, CORS-open)
+  // and Earth Search for Sentinel-2 (the scenes' data outlines). { frames (URL), kind, dn, sat }.
+  function satFramesPart(product, t, box) {
+    if (!product.daily || !document.getElementById("satFrames").checked) return null;
+    const ll = satLlBox(box.bbox), day = Math.floor(t / 864e5) * 864e5, iso = (x) => new Date(x).toISOString().slice(0, 19) + "Z";
+    if (product.s2) return { frames: satS2Search(ll, day, day + 86399000, "&limit=150"), kind: "stac" };
+    if (product.gibs) {
+      const n21 = /NOAA21/.test(product.gibs);
+      return { frames: `https://cmr.earthdata.nasa.gov/search/granules.json?short_name=${n21 ? "VJ202MOD" : "VJ102MOD"}&temporal=${iso(day)},${iso(day + 86399000)}&bounding_box=${ll.join(",")}&page_size=500`,
+        kind: "cmr", dn: product.passH >= 6 ? "DAY" : "NIGHT", sat: n21 ? "NOAA-21" : "NOAA-20" };
+    }
+    const caps = satCaps.get(product.layers[0]), end = Math.min(day + 86340000, caps ? caps.end : day + 86340000);
+    return { frames: `https://api.eumetsat.int/data/search-products/1.0.0/os?pi=EO:EUM:DAT:0409&dtstart=${iso(day)}&dtend=${iso(end)}&bbox=${ll.join(",")}&format=json&c=500`, kind: "eum" };
   }
 
   // The stamp in an image's bottom-right corner (UTC).
@@ -25187,6 +25208,107 @@
           px[o] = src[q]; px[o + 1] = src[q + 1]; px[o + 2] = src[q + 2]; px[o + 3] = 255;
         }
         ctx.putImageData(img, 0, 0);
+        return c;
+      });
+    }
+    // The images' outlines (cyan), each labelled with its time (UTC) and satellite / tile, from a
+    // frames part's search: the edges followed along great circles, drawn at the image's size
+    // times SCALE.
+    function framesLayer(part, scale) {
+      scale = scale || 1;
+      return load(part.frames, "The image list").then(function (b) { return b.text(); }).then(function (txt) {
+        var d = JSON.parse(txt), list = [], seen = {};
+        var hm = function (iso) { return String(iso).slice(11, 16); };
+        var geo = function (g) { return !g ? [] : g.type === "Polygon" ? g.coordinates : g.type === "MultiPolygon" ? [].concat.apply([], g.coordinates) : []; };
+        if (part.kind === "cmr") {
+          ((d.feed && d.feed.entry) || []).forEach(function (e) {
+            var f = e.day_night_flag;
+            if (part.dn && f && f !== part.dn && f !== "BOTH") return;
+            var rings = (e.polygons || []).map(function (pg) {
+              var n = String(pg[0]).trim().split(/\s+/).map(Number), r = [];
+              for (var i = 0; i + 1 < n.length; i += 2) r.push([n[i + 1], n[i]]);
+              return r;
+            });
+            list.push({ rings: rings, label: hm(e.time_start) + " " + part.sat, sunT: part.dn === "DAY" ? Date.parse(e.time_start) + 180000 : null });
+          });
+        } else if (part.kind === "eum") {
+          (d.features || []).forEach(function (f) {
+            var key = String(f.id).slice(0, 47); // (near-real-time and reprocessed copies share it)
+            if (seen[key]) return;
+            seen[key] = 1;
+            list.push({ rings: geo(f.geometry), label: hm(String(f.properties && f.properties.date).split("/")[0]) + " " + String(f.id).slice(0, 3) });
+          });
+        } else {
+          (d.features || []).forEach(function (f) {
+            var key = String(f.id).replace(/_\d+_L2A$/, "");
+            if (seen[key]) return;
+            seen[key] = 1;
+            var P = f.properties || {};
+            list.push({ rings: geo(f.geometry), label: (P["mgrs:utm_zone"] || "") + (P["mgrs:latitude_band"] || "") + (P["mgrs:grid_square"] || "") + " " + hm(P.datetime) });
+          });
+        }
+        var bb = part.bbox, Wc = Math.round(part.w * scale), Hc = Math.round(part.h * scale);
+        var c = document.createElement("canvas");
+        c.width = Wc; c.height = Hc;
+        var ctx = c.getContext("2d"), rad = Math.PI / 180;
+        var toPx = function (lon, lat) { var en = laeaFwd(lat, lon); return [((en[0] - bb[0]) / (bb[2] - bb[0])) * Wc, ((bb[3] - en[1]) / (bb[3] - bb[1])) * Hc]; };
+        var vec = function (p) { var la = p[1] * rad, lo = p[0] * rad; return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]; };
+        ctx.strokeStyle = "rgba(0,229,255,0.95)"; ctx.lineWidth = 1.6 * scale; ctx.lineJoin = "round";
+        // The sun's elevation (degrees; a low-accuracy almanac - ample here).
+        var sunEl = function (lat, lon, ms) {
+          var d = (ms - 946728000000) / 864e5, g = (357.529 + 0.98560028 * d) * rad, q = 280.459 + 0.98564736 * d;
+          var L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad, ob = (23.439 - 0.00000036 * d) * rad;
+          var dec = Math.asin(Math.sin(ob) * Math.sin(L)), ra = Math.atan2(Math.cos(ob) * Math.sin(L), Math.cos(L));
+          var ha = (((18.697374558 + 24.06570982441908 * d) % 24) * 15 + lon) * rad - ra;
+          return Math.asin(Math.sin(lat * rad) * Math.sin(dec) + Math.cos(lat * rad) * Math.cos(dec) * Math.cos(ha)) / rad;
+        };
+        var labels = [];
+        list.forEach(function (it) {
+          // Each ring followed along great circles, as [lon, lat] points.
+          var lines = it.rings.map(function (r) {
+            var out = [];
+            for (var k = 0; k + 1 < r.length; k++) {
+              var a = vec(r[k]), b = vec(r[k + 1]);
+              var dot = Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), om = Math.acos(dot);
+              var steps = Math.max(1, Math.ceil(om / (0.25 * rad)));
+              for (var s = k ? 1 : 0; s <= steps; s++) {
+                var f = s / steps, A = om > 1e-9 ? Math.sin((1 - f) * om) / Math.sin(om) : 1 - f, B = om > 1e-9 ? Math.sin(f * om) / Math.sin(om) : f;
+                var x = A * a[0] + B * b[0], y = A * a[1] + B * b[1], z = A * a[2] + B * b[2];
+                out.push([Math.atan2(y, x) / rad, Math.atan2(z, Math.sqrt(x * x + y * y)) / rad]);
+              }
+            }
+            return out;
+          });
+          // (A daylight granule NASA flags as day whose outline has the sun under 9° wherever it
+          // crosses the image - GIBS's true colour stops at about 10° - the winter north - shows nothing here, so it isn't drawn; with no outline in
+          // the image, the image's centre is tested.)
+          if (it.sunT) {
+            var pts = [];
+            lines.forEach(function (ln) { ln.forEach(function (q) { var px = toPx(q[0], q[1]); if (px[0] >= 0 && px[0] <= Wc && px[1] >= 0 && px[1] <= Hc) pts.push(q); }); });
+            if (!pts.length) { var cc = laeaInv((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2); pts.push([cc[1], cc[0]]); }
+            if (!pts.some(function (q) { return sunEl(q[1], q[0], it.sunT) > 9; })) return;
+          }
+          var sx = 0, sy = 0, sn = 0;
+          ctx.beginPath();
+          lines.forEach(function (ln) {
+            ln.forEach(function (q, k) {
+              var px = toPx(q[0], q[1]);
+              if (k === 0) ctx.moveTo(px[0], px[1]); else ctx.lineTo(px[0], px[1]);
+              if (px[0] >= 0 && px[0] <= Wc && px[1] >= 0 && px[1] <= Hc) { sx += px[0]; sy += px[1]; sn++; }
+            });
+          });
+          ctx.stroke();
+          if (sn) labels.push({ x: sx / sn, y: sy / sn, t: it.label });
+        });
+        var fs = Math.max(11, Math.round(Wc / 95));
+        ctx.font = "600 " + fs + "px -apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        labels.forEach(function (L) {
+          var tw = ctx.measureText(L.t).width + fs * 0.6, th = fs * 1.35;
+          var x = Math.max(tw / 2 + 2, Math.min(Wc - tw / 2 - 2, L.x)), y = Math.max(th / 2 + 2, Math.min(Hc - th / 2 - 2, L.y));
+          ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(x - tw / 2, y - th / 2, tw, th);
+          ctx.fillStyle = "#7ff2ff"; ctx.fillText(L.t, x, y + 0.5);
+        });
         return c;
       });
     }
@@ -26267,7 +26389,7 @@
     function box(ctx, x, y, w, h) { ctx.fillStyle = "rgba(0,0,0,0.62)"; ctx.fillRect(x, y, w, h); }
     return Promise.all(parts.map(function (u, k) {
       // (The DWD lines are an extra: a chart that fails is left out.)
-      if (typeof u !== "string") return u.dwd ? dwdLayer(u, opts.scale).catch(function () { return null; }) : u.icon ? iconLayer(u, opts.scale).catch(function () { return null; }) : u.gibs ? gibsLayer(u) : u.s2 ? s2Layer(u) : radarLayer(u);
+      if (typeof u !== "string") return u.dwd ? dwdLayer(u, opts.scale).catch(function () { return null; }) : u.icon ? iconLayer(u, opts.scale).catch(function () { return null; }) : u.frames ? framesLayer(u, opts.scale).catch(function () { return null; }) : u.gibs ? gibsLayer(u) : u.s2 ? s2Layer(u) : radarLayer(u);
       return cached(u).then(function (b) { return createImageBitmap(b); }).catch(function (e) { if (k === 0) throw e; return null; });
     })).then(function (layers) {
       var c = document.createElement("canvas");
@@ -26302,7 +26424,7 @@
         ctx.fillText("mm/h", x0 + pad + RAIN.length * sw + pad, y0 + pad + sh / 2);
       }
       // (PNG when lines are drawn on it: JPEG blurs thin coloured lines.)
-      var lines = parts.some(function (u) { return typeof u !== "string" && (u.dwd || u.icon); });
+      var lines = parts.some(function (u) { return typeof u !== "string" && (u.dwd || u.icon || u.frames); });
       return new Promise(function (resolve) { if (lines) c.toBlob(resolve, "image/png"); else c.toBlob(resolve, "image/jpeg", 0.9); });
     });
   }
@@ -26532,7 +26654,7 @@
   // afresh at the screen's size, MET Norway's as it is. One window, reused; Esc closes it.
   // The overlay boxes, also in the full-screen window's bar: ticking one there ticks the tab's own
   // (which redraws the tab) and redraws the window's image in place.
-  const SAT_FULL_BOXES = [["satCoast", "Coastlines & borders"], ["satGrid", "Lat/lon grid"], ["satFronts", "DWD fronts & isobars"], ["satIcon", "ICON isobars"]];
+  const SAT_FULL_BOXES = [["satCoast", "Coastlines & borders"], ["satGrid", "Lat/lon grid"], ["satFronts", "DWD fronts & isobars"], ["satIcon", "ICON isobars"], ["satFrames", "Image outlines"]];
   let satFullWin = null, satFullGen = 0;
   window.__satFullToggle = (id, on) => {
     const el = document.getElementById(id);
@@ -26556,7 +26678,7 @@
     if (!win) { satError("The image window was blocked. Please allow pop-ups and try again."); return; }
     satFullWin = win;
     if (win !== reuse) try { win.moveTo(0, 0); win.resizeTo(w, h); } catch {}
-    const boxes = grid ? '<span class="ov">' + SAT_FULL_BOXES.map(([id, label]) =>
+    const boxes = grid ? '<span class="ov">' + SAT_FULL_BOXES.filter(([id]) => id !== "satFrames" || source === "hires").map(([id, label]) =>
       `<label><input type="checkbox" data-id="${id}"${document.getElementById(id).checked ? " checked" : ""}> ${escapeXml(label)}</label>`).join("") + "</span>" : "";
     const page = (body) => {
       win.document.open();
@@ -26887,6 +27009,7 @@
       SAT_METNO_AREAS.forEach(([k, l]) => area.add(new Option(l, k)));
     }
     document.getElementById("satProductLabel").textContent = metno ? "Channel" : "Product";
+    document.getElementById("satFramesLabel").style.display = source === "hires" ? "" : "none";
     // (.sat-eum: the fields of the gridded sources - EUMETSAT and the radar.)
     document.querySelectorAll('[data-tab-panel="satellite"] .sat-eum').forEach((el) => { el.hidden = metno; });
     document.querySelectorAll('[data-tab-panel="satellite"] .sat-metno').forEach((el) => { el.hidden = !metno; });
@@ -26958,7 +27081,7 @@
     });
     document.getElementById("satProduct").addEventListener("change", satReload);
     document.getElementById("satArea").addEventListener("change", () => { satSyncPointRow(); satReload(); });
-    ["satLat", "satLon", "satSize", "satCoast", "satGrid", "satFronts", "satIcon"].forEach((id) => document.getElementById(id).addEventListener("change", satReload));
+    ["satLat", "satLon", "satSize", "satCoast", "satGrid", "satFronts", "satIcon", "satFrames"].forEach((id) => document.getElementById(id).addEventListener("change", satReload));
     const onTime = () => {
       const d = document.getElementById("satDate").value, tm = document.getElementById("satTime").value || "00:00";
       if (!d) return;
