@@ -2848,7 +2848,7 @@
         <dt>ICON isobars</dt>
         <dd>With this box ticked (EUMETSAT and radar images), the sea-level pressure isobars (every 5&nbsp;hPa, labelled) of DWD's global ICON weather model are drawn over the image in <span style="color:#e6c200">yellow</span>, for the full hour nearest the image's time. The app fetches the model's pressure itself for the image's area (on its 0.25&deg; grid, from DWD's map server, maps.dwd.de; about 50&ndash;200&nbsp;kB) and traces the isobars from it, so they are drawn like DWD's: smooth lines with their values in small gaps along them (tiny rings from ripples over mountains are left out). They come from the newest model run (00, 06, 12 or 18 UTC) not later than that hour &ndash; its analysis or a forecast up to 5 hours ahead &ndash; and the run and the hour are added to the corner stamp (&ldquo;ICON 09 UTC&rdquo;) and the credit line. Unlike DWD's fronts &amp; isobars these are the raw model field, not a forecaster's analysis: no fronts, hourly rather than every 6 hours, close to the analysis over sea and flat land but jagged over mountains (Norway, the Alps) and up to a few hPa apart elsewhere &ndash; so best used on their own rather than together with DWD's. DWD's server keeps only its last 6 runs, so they're available for about the last 1.5 days. &copy; DWD.</dd>
         <dt>Time</dt>
-        <dd>Every image carries its time (UTC) in its bottom-right corner &ndash; also full screen, in the animation and in saved GIFs; for ASCAT the span of the passes drawn. Pick a date and time (UTC): the image at or before it is shown (times snap to the product's 10- or 15-minute steps, ASCAT's to its ~100-minute orbits). Previous / Next step one image (for MET Norway, one pass); Latest jumps to the newest. Click the image to open it full screen in a larger size in its own window (Esc closes it). <b>Double-click</b> it for the <b>detail window</b>: the image is only a preview there, and as you zoom in with the mouse wheel and drag, the part in view is loaded again at the screen's own pixel size, down to the instrument's finest pixel (its <i>native</i> resolution, shown in the bar with the current scale): VIIRS true colour 250&nbsp;m, VIIRS infrared I5 375&nbsp;m, the Day/Night Band 750&nbsp;m, Sentinel-2 10&nbsp;m, MTG 0.5&ndash;1&nbsp;km and MSG 3&nbsp;km beneath the satellite (Meteosat's pixels grow 2&ndash;3 times towards the Arctic), OLCI about 1&nbsp;km as served, radar 1&nbsp;km. The whole area at that resolution would be far too big for one image, so only what is in view is fetched, a moment after you stop; the same time, overlays and lines as the tab's image. Double-click or 0 shows the whole area again; <b>Save view</b> saves the part in view as loaded. Several detail windows can be open at once. MET Norway's images come ready-made, so they open full screen. Its bar has the same overlay boxes (coastlines &amp; borders, lat/lon grid, DWD fronts &amp; isobars, ICON isobars): ticking one there ticks it in the tab too and redraws the image. There, and in the animation window, the mouse wheel zooms in and out about the pointer (drag to move, double-click or 0 to reset), and a right-click on the image offers <b>Copy image</b> (as PNG, to paste elsewhere) and <b>Save image</b> (a file named after the product and time, e.g. EUMETSAT_mtg_geocolour_20261204_0940.jpg); Shift+right-click opens the browser's own menu.</dd>
+        <dd>Every image carries its time (UTC) in its bottom-right corner &ndash; also full screen, in the animation and in saved GIFs; for ASCAT the span of the passes drawn. Pick a date and time (UTC): the image at or before it is shown (times snap to the product's 10- or 15-minute steps, ASCAT's to its ~100-minute orbits). Previous / Next step one image (for MET Norway, one pass); Latest jumps to the newest. Click the image to open it full screen in a larger size in its own window (Esc closes it). <b>Double-click</b> a spot on it &ndash; in the tab or in the full-screen window &ndash; for the <b>detail window</b>: it opens at full resolution centred on that spot. The tab's image is only a preview there, and as you zoom in with the mouse wheel and drag, the part in view is loaded again at the screen's own pixel size, down to the instrument's finest pixel (its <i>native</i> resolution, shown in the bar with the current scale): VIIRS true colour 250&nbsp;m, VIIRS infrared I5 375&nbsp;m, the Day/Night Band 750&nbsp;m, Sentinel-2 10&nbsp;m, MTG 0.5&ndash;1&nbsp;km and MSG 3&nbsp;km beneath the satellite (Meteosat's pixels grow 2&ndash;3 times towards the Arctic), OLCI about 1&nbsp;km as served, radar 1&nbsp;km. The whole area at that resolution would be far too big for one image, so only what is in view is fetched, a moment after you stop; the same time, overlays and lines as the tab's image. Double-click or 0 shows the whole area (in the full-screen window, 0 resets its zoom); <b>Save view</b> saves the part in view as loaded. Several detail windows can be open at once. MET Norway's images come ready-made, so they open full screen. Its bar has the same overlay boxes (coastlines &amp; borders, lat/lon grid, DWD fronts &amp; isobars, ICON isobars): ticking one there ticks it in the tab too and redraws the image. There, and in the animation window, the mouse wheel zooms in and out about the pointer (drag to move, double-click or 0 to reset), and a right-click on the image offers <b>Copy image</b> (as PNG, to paste elsewhere) and <b>Save image</b> (a file named after the product and time, e.g. EUMETSAT_mtg_geocolour_20261204_0940.jpg); Shift+right-click opens the browser's own menu.</dd>
         <dt>Animation</dt>
         <dd><b>Play</b> opens the animation in a window of its own, as on the Synoptic tab: the images of the chosen period (3 to 48 hours; for ASCAT 12 to 48) up to the image shown in the tab, oldest first, looping with a pause on the newest. In the window: &#9664; / &#9654; (or the arrow keys) step a frame, Pause / Play (or the space bar), a speed menu, a Period menu, a slider to any frame, <b>Help</b> on the product and the controls, and <b>Save</b> to write the animation as a GIF file. Long periods are thinned to at most about 72 frames (e.g. every 40 minutes for 48 hours of MTG images); images missing from the archive are skipped. Each image is about 100&nbsp;kB, so a long animation takes a little while to load. For MET Norway the frames are the passes over the area &ndash; each covers only part of it.</dd>
       </dl>
@@ -26690,7 +26690,7 @@
         ".bar .ov{opacity:1;display:flex;gap:10px;font-size:11px;flex:none}.bar .ov label{display:flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}.bar .ov input{margin:0;width:12px;height:12px;cursor:pointer}" +
         ".bar>span:last-child{display:flex;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar>span:last-child button{flex:none;font-size:11px;padding:2px 8px}" +
         "#v{height:calc(100% - 30px);position:relative}#v img.main{display:block;width:100%;height:100%;object-fit:contain}.leg{position:fixed;right:10px;bottom:10px;width:320px;background:#fff;border-radius:4px}" +
-        `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b>${boxes}<span>${escapeXml(credit)} · Wheel zooms · right-click copies or saves · Esc closes` +
+        `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b>${boxes}<span>${escapeXml(credit)} · Wheel zooms${grid ? " · double-click opens the original resolution" : ""} · right-click copies or saves · Esc closes` +
         '<button type="button" onclick="window.close()">Close</button></span></div>' + body +
         '<script>document.addEventListener("keydown",function(e){if(e.key==="Escape")window.close();});' +
         // (A box: the tab's own is ticked and the image drawn again - all the boxes wait meanwhile.)
@@ -26721,7 +26721,14 @@
       const prefix = !grid ? "METNorway" : product.radar ? `MetOffice_${product.key}` : product.gibs ? `NASA_${product.key}` : `EUMETSAT_${product.key}`;
       page(`<div id="v"><img class="main" src="${dataUrl}" alt="${escapeXml(caption)}"${shotT != null ? ` data-t="${shotT}"` : ""}></div>` +
         (grid && product.ascat ? `<img class="leg" src="${escapeXml(SAT_ASCAT_LEGEND)}" alt="Wind speed, m/s">` : "") +
-        `<script>(${popupImageViewer.toString()})(${JSON.stringify({ box: "#v", sel: "#v img.main", cur: "#v img.main", prefix })});<\/script>`);
+        `<script>(${popupImageViewer.toString()})(${JSON.stringify({ box: "#v", sel: "#v img.main", cur: "#v img.main", prefix })});<\/script>` +
+        // (A double-click on the image opens the detail window at that spot - instead of resetting
+        // the zoom, which 0 still does. The window is opened here, where the click was.)
+        (grid ? '<script>document.querySelector("#v img.main").addEventListener("dblclick",function(e){e.stopPropagation();var im=e.currentTarget,r=im.getBoundingClientRect(),' +
+          'k=Math.min(r.width/im.naturalWidth,r.height/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,fx=(e.clientX-r.left-(r.width-w)/2)/w,fy=(e.clientY-r.top-(r.height-h)/2)/h;' +
+          'if(fx<0||fx>1||fy<0||fy>1||!window.opener||!window.opener.__satOpenDetailAt)return;' +
+          'var d=window.open("","geocalcSatelliteDetail"+Date.now(),"width="+(screen.availWidth||1280)+",height="+(screen.availHeight||800)+",left=0,top=0");' +
+          'if(d)window.opener.__satOpenDetailAt(fx,fy,d);});<\/script>' : ""));
       win.focus();
     } catch (e) {
       satError(e.message);
@@ -26759,14 +26766,18 @@
     return URL.createObjectURL(blob);
   };
   window.__satDetailRevoke = (u) => { try { URL.revokeObjectURL(u); } catch {} };
-  async function satOpenDetail() {
-    if (!sat.shown || sat.t == null) return;
-    if (satSource() === "metno") { satOpenFull(); return; } // (MET Norway's images come ready-made)
+  // FOCUS: { fx, fy } - the spot double-clicked, as fractions of the image's width and height: the
+  // window opens at full resolution centred there. WIN: a window already opened (by the
+  // full-screen window, whose double-click it is - a pop-up must be opened where the click was).
+  async function satOpenDetail(focus, win) {
+    if (!sat.shown || sat.t == null) { if (win) win.close(); return; }
+    if (satSource() === "metno") { if (win) win.close(); else satOpenFull(); return; } // (MET Norway's images come ready-made)
     let box;
-    try { box = satBox(); } catch { return; }
+    try { box = satBox(); } catch { if (win) win.close(); return; }
     const product = satProduct(), caption = document.getElementById("satCaption").textContent;
     const w = screen.availWidth || 1280, h = screen.availHeight || 800;
-    const win = window.open("", "geocalcSatelliteDetail" + (++satDetailId), `width=${w},height=${h},left=0,top=0`);
+    ++satDetailId;
+    win = win || window.open("", "geocalcSatelliteDetail" + satDetailId, `width=${w},height=${h},left=0,top=0`);
     if (!win) { satError("The detail window was blocked. Please allow pop-ups and try again."); return; }
     try { win.moveTo(0, 0); win.resizeTo(w, h); } catch {}
     win.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Loading\u2026</title></head><body style="font:14px sans-serif;background:#1b1f24;color:#e8eaed">Loading\u2026</body></html>');
@@ -26780,7 +26791,7 @@
       if (win.closed) return;
       const credit = satSource() === "radar" ? "Met Office, CC BY-SA" : satSource() === "hires" ? satCredit(product) : "© EUMETSAT";
       const res = satNativeRes(product);
-      const O = { id, bbox: box.bbox, res, prefix: (product.gibs ? "NASA_" : product.radar ? "MetOffice_" : "EUMETSAT_") + product.key, t: sat.t };
+      const O = { id, bbox: box.bbox, res, focus: focus || null, prefix: (product.gibs ? "NASA_" : product.radar ? "MetOffice_" : "EUMETSAT_") + product.key, t: sat.t };
       win.document.open();
       win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeXml(caption)} \u2013 detail</title><style>` +
         "html,body{margin:0;height:100%;background:#1b1f24;color:#e8eaed;font:13px -apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}" +
@@ -26892,7 +26903,14 @@
       });
     });
     window.addEventListener("beforeunload", function () { if (cur && window.opener && window.opener.__satDetailRevoke) window.opener.__satDetailRevoke(cur.url); });
-    fit(); draw();
+    fit();
+    // (Opened on a spot: full resolution, centred there.)
+    if (O.focus) {
+      view.cx = A[0] + O.focus.fx * (A[2] - A[0]); view.cy = A[3] - O.focus.fy * (A[3] - A[1]);
+      view.m = O.res;
+      clampView();
+    }
+    draw();
   }
 
   // --- The animation window (Play): the images up to the shown one, looping - with a period of 3
@@ -27271,7 +27289,13 @@
       clearTimeout(satClickTimer);
       satClickTimer = setTimeout(() => satOpenFull(e), 280);
     });
-    document.getElementById("satImg").addEventListener("dblclick", () => { clearTimeout(satClickTimer); satOpenDetail(); });
+    document.getElementById("satImg").addEventListener("dblclick", (e) => {
+      clearTimeout(satClickTimer);
+      const im = e.currentTarget;
+      satOpenDetail({ fx: Math.min(1, Math.max(0, e.offsetX / im.clientWidth)), fy: Math.min(1, Math.max(0, e.offsetY / im.clientHeight)) });
+    });
+    // (The full-screen window's double-click: the spot, and the window it has just opened.)
+    window.__satOpenDetailAt = (fx, fy, win) => satOpenDetail({ fx, fy }, win);
     const help = document.getElementById("satHelpDialog");
     document.getElementById("satHelpBtn").addEventListener("click", () => help.showModal());
     document.getElementById("satHelpCloseBtn").addEventListener("click", () => help.close());
