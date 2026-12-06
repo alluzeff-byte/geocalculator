@@ -2566,7 +2566,7 @@
       </div>
       <dl class="tides-help-body">
         <dt>Source</dt>
-        <dd>The latest run of one of four global weather models, for the point, from Open-Meteo's free forecast API (open-meteo.com, no key; data CC BY 4.0, free for non-commercial use): <b>ECMWF IFS</b> &ndash; the European Centre's model at 0.25&deg; (about 25&nbsp;km), 15 days ahead (3-hourly, then 6-hourly beyond 6 days, filled in hourly by Open-Meteo); <b>NOAA GFS</b> &ndash; the US model, 0.25&deg;, 16 days; <b>DWD ICON</b> &ndash; the German weather service's model, with its 2&ndash;7&nbsp;km regional versions over Europe where they cover the point, 7.5 days; <b>Met Office UM</b> &ndash; the UK Met Office's model, 2&nbsp;km over the UK and 10&nbsp;km elsewhere, 7 days. Values are for the model's grid cell nearest the point, not a station.</dd>
+        <dd>The latest run of one of four global weather models, for the point, from Open-Meteo's free forecast API (open-meteo.com, no key; data CC BY 4.0, free for non-commercial use): <b>ECMWF IFS</b> &ndash; the European Centre's model at 0.25&deg; (about 25&nbsp;km), 15 days ahead (3-hourly, then 6-hourly beyond 6 days, filled in hourly by Open-Meteo); <b>NOAA GFS</b> &ndash; the US model, 0.25&deg;, 16 days; <b>DWD ICON</b> &ndash; the German weather service's model, with its 2&ndash;7&nbsp;km regional versions over Europe where they cover the point, 7.5 days; <b>Met Office UM</b> &ndash; the UK Met Office's model, 2&nbsp;km over the UK and 10&nbsp;km elsewhere, 7 days. Values are for the model's grid cell nearest the point, not a station. Snow depth is the model's depth of lying snow (none from the Met Office model through Open-Meteo, so it shows &mdash; there).</dd>
         <dt>Sea state</dt>
         <dd>Waves come from Open-Meteo's marine API, from the wave model matching the source: ECMWF WAM, NOAA GFS-Wave, DWD GWAM, and for the Met Office ECMWF WAM (the Met Office's wave model isn't available there). Shown only at sea. Hs is the significant wave height; the mean period is the model's mean wave period; the peak period comes only from ECMWF WAM; the direction is where the waves come <em>from</em>.</dd>
         <dt>Date &amp; time</dt>
@@ -2636,6 +2636,10 @@
         <div class="climate-stat">
           <span class="climate-stat-label">Visibility</span>
           <div class="value-row"><span class="climate-stat-value" id="forecastVisibilityValue">—</span><span class="climate-stat-unit">km</span></div>
+        </div>
+        <div class="climate-stat">
+          <span class="climate-stat-label">Snow depth</span>
+          <div class="value-row"><span class="climate-stat-value" id="forecastSnowValue">—</span><span class="climate-stat-unit">cm</span></div>
         </div>
         <div class="climate-stat">
           <span class="climate-stat-label">Present weather</span>
@@ -16948,7 +16952,7 @@
       label: "Wave height Hs", unit: "m", csv: "wave_height_hs_m", decimals: 2, includeZero: true, get: (o) => o.wave_hs,
       secondary: { label: "Wave direction", unit: "°", csv: "wave_direction_deg", get: (o) => o.wave_dir },
     },
-    weatherSeaTempValue: { label: "Sea temperature", unit: "°C", csv: "sea_temperature_degC", decimals: 1, get: (o) => o.sea_temp },
+    weatherSeaTempValue: { label: "Sea temperature", unit: "°C", csv: "sea_temperature_degC", decimals: 1, zeroLine: true, get: (o) => o.sea_temp },
     weatherCurrentSpeedValue: { label: "Current speed", unit: "m/s", csv: "current_speed_ms", decimals: 2, includeZero: true, get: (o) => o.current_speed },
     weatherCurrentDirValue: {
       label: "Current speed", unit: "m/s", csv: "current_speed_ms", decimals: 2, includeZero: true, get: (o) => o.current_speed,
@@ -18213,6 +18217,12 @@
         if (lab.length > 42) lab = lab.slice(0, 40) + "…";
         var lx = u.left ? u.x - 7 - u.tw - 14 : u.x + 7 + u.tw + 18, ly = mT + ph / 2;
         out.push('<text x="' + lx + '" y="' + ly + '" transform="rotate(-90 ' + lx + " " + ly + ')" text-anchor="middle" font-size="13" fill="' + u.col + '">' + esc(lab + " [" + u.unit + "]") + "</text>");
+      });
+      // (0 °C - air or sea temperature, dew point - as a dashed line, where the range reaches it.)
+      units.forEach(function (u) {
+        if (u.unit !== "°C" || !(u.min < 0 && u.max > 0)) return;
+        var y = u.yOf(0).toFixed(1);
+        out.push('<line x1="' + mL + '" y1="' + y + '" x2="' + (mL + pw) + '" y2="' + y + '" stroke="' + (dark ? "#e08e85" : "#a5382f") + '" stroke-width="1.6" stroke-dasharray="5 3"/>');
       });
       // The lines (a gap breaks them; a direction wrapping round 0/360 too).
       out.push('<clipPath id="cp"><rect x="' + mL + '" y="' + mT + '" width="' + pw + '" height="' + ph + '"/></clipPath>');
@@ -24227,6 +24237,7 @@
     { key: "wind_direction_10m", label: "Wind direction", unit: "°", decimals: 0, el: "forecastWindDirValue", circular: true },
     { key: "cloud_cover", label: "Cloud cover", unit: "%", decimals: 0, el: "forecastCloudValue" },
     { key: "visibility", label: "Visibility", unit: "km", decimals: 1, el: "forecastVisibilityValue", scale: 0.001 },
+    { key: "snow_depth", label: "Snow depth", unit: "cm", decimals: 0, el: "forecastSnowValue", scale: 100 },
   ];
   const FORECAST_WAVE_VARS = [
     { key: "wave_height", label: "Wave height Hs", unit: "m", decimals: 2, el: "forecastHsValue", shown: true },
