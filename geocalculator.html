@@ -680,8 +680,12 @@
   /* Satellite tab */
   #satSource, #satProduct, #satArea, #satPass { max-width: 100%; }
   .sat-checks { display: flex; flex-wrap: wrap; gap: 14px; }
-  .sat-point-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .sat-point-row input[type="number"] { width: 7.5em; }
+  .sat-point-row { display: flex; gap: 4px; align-items: center; flex-wrap: nowrap; }
+  .sat-point-row .axis-label { flex: none; }
+  .sat-point-row input[type="number"] { width: 56px; min-width: 0; flex: none; padding-left: 5px; padding-right: 3px; -moz-appearance: textfield; }
+  .sat-point-row input[type="number"]::-webkit-inner-spin-button, .sat-point-row input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .sat-point-row select { width: 76px; min-width: 0; flex: none; padding-left: 5px; padding-right: 18px; background-position: right 4px center; }
+  .sat-point-row .axis-label:not(:first-child) { margin-left: 4px; }
   .sat-point-row[hidden], .sat-eum[hidden], .sat-metno[hidden] { display: none; }
   .sat-time-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .sat-time-row input[type="time"] { width: 8em; }
@@ -2760,16 +2764,16 @@
         </div>
         <div class="field-row sat-point-row" id="satPointRow" hidden>
           <label class="axis-label" for="satLat">Lat</label>
-          <input type="number" class="field-input" id="satLat" min="-90" max="90" step="0.01" value="60.39" title="Latitude, decimal degrees (north +)" />
+          <input type="number" class="field-input" id="satLat" min="-90" max="90" step="0.01" value="57.15" title="Latitude, decimal degrees (north +)" />
           <label class="axis-label" for="satLon">Lon</label>
-          <input type="number" class="field-input" id="satLon" min="-180" max="180" step="0.01" value="5.32" title="Longitude, decimal degrees (east +)" />
+          <input type="number" class="field-input" id="satLon" min="-180" max="180" step="0.01" value="-2.09" title="Longitude, decimal degrees (east +)" />
           <label class="axis-label" for="satSize">Size</label>
           <select class="field-input dd-input" id="satSize">
-            <option value="50">50 km</option>
+            <option value="50" selected>50 km</option>
             <option value="100">100 km</option>
             <option value="200">200 km</option>
             <option value="500">500 km</option>
-            <option value="1000" selected>1000 km</option>
+            <option value="1000">1000 km</option>
             <option value="2000">2000 km</option>
             <option value="4000">4000 km</option>
           </select>
