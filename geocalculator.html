@@ -26847,7 +26847,9 @@
           '<script>document.querySelector("#v img.main").addEventListener("dblclick",function(e){clearTimeout(__ct);e.stopPropagation();var p=__spot(e),fx=p[0],fy=p[1],op=window.opener;' +
           'if(fx<0||fx>1||fy<0||fy>1||!op||!op.__satOpenDetailAt)return;var hit=op.__satFrameAtDbl?op.__satFrameAtDbl(fx,fy):null;' +
           'var d=window.open("","geocalcSatelliteDetail"+Date.now(),"width="+(screen.availWidth||1280)+",height="+(screen.availHeight||800)+",left=0,top=0");' +
-          'if(d){if(hit)op.__satOpenFrame(hit,d);else op.__satOpenDetailAt(fx,fy,d);}});<\/script>' : ""));
+          'var vb=document.querySelector("#v").getBoundingClientRect(),q=__spot({clientX:vb.left,clientY:vb.top}),q1=__spot({clientX:vb.right,clientY:vb.bottom}),' +
+          'cl=function(x){return Math.max(0,Math.min(1,x));},vw=[cl(q[0]),cl(q[1]),cl(q1[0]),cl(q1[1])];' +
+          'if(d){if(hit)op.__satOpenFrame(hit,d,{fr:vw});else op.__satOpenDetailAt(fx,fy,d);}});<\/script>' : ""));
       win.focus();
     } catch (e) {
       satError(e.message);
@@ -27059,12 +27061,25 @@
   };
   // (A detail window's coastline box.)
   window.__satDetailCoast = (id, on) => { const c = satDetailCtx.get(id); if (c) c.coast = !!on; };
-  window.__satOpenFrame = (f, win) => satOpenDetail(null, win, f);
+  // (VIEW: the part of the picture in view where it was double-clicked - { fr: fractions of the tab's
+  // area } from the full-screen window, { bb: LAEA m } from a detail window: the image's window
+  // opens on it.)
+  window.__satOpenFrame = (f, win, view) => {
+    let home = view && view.bb ? view.bb : null;
+    if (view && view.fr) {
+      try {
+        const b = satBox().bbox, [x0, y0, x1, y1] = view.fr;
+        if (x1 > x0 && y1 > y0) home = [b[0] + x0 * (b[2] - b[0]), b[3] - y1 * (b[3] - b[1]), b[0] + x1 * (b[2] - b[0]), b[3] - y0 * (b[3] - b[1])];
+      } catch {}
+    }
+    return satOpenDetail(null, win, f, home);
+  };
   // FOCUS: { fx, fy } - the spot double-clicked, as fractions of the image's width and height: the
   // window opens at full resolution centred there. WIN: a window already opened (by the
   // full-screen window, whose double-click it is - a pop-up must be opened where the click was).
   // FRAME: an outline clicked (satFrameAt) - that one image, its own area.
-  async function satOpenDetail(focus, win, frame) {
+  // HOME (with FRAME): the area, LAEA m, the window first shows (and 0 goes back to).
+  async function satOpenDetail(focus, win, frame, home) {
     if (!sat.shown || sat.t == null) { if (win) win.close(); return; }
     if (satSource() === "metno") { if (win) win.close(); else satOpenFull(); return; } // (MET Norway's images come ready-made)
     let box;
@@ -27099,7 +27114,7 @@
       const credit = satSource() === "radar" ? "Met Office, CC BY-SA" : satSource() === "hires" ? satCredit(product) : "© EUMETSAT";
       if (product.sensor === "Sentinel-3") await satCdseCheck();
       const res = satNativeRes(product);
-      const O = { id, bbox: box.bbox, res, focus: focus || null, prefix: (product.gibs ? "NASA_" : product.radar ? "MetOffice_" : "EUMETSAT_") + product.key + (frame ? "_single" : ""), t: frame ? frame.t0 : sat.t, single: !!frame, coast };
+      const O = { id, bbox: box.bbox, res, focus: focus || null, prefix: (product.gibs ? "NASA_" : product.radar ? "MetOffice_" : "EUMETSAT_") + product.key + (frame ? "_single" : ""), t: frame ? frame.t0 : sat.t, single: !!frame, coast, home: frame && home ? home.map(Math.round) : null };
       win.document.open();
       win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeXml(caption)} \u2013 detail</title><style>` +
         "html,body{margin:0;height:100%;background:#1b1f24;color:#e8eaed;font:13px -apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}" +
@@ -27110,7 +27125,7 @@
         ".bar label{display:flex;align-items:center;gap:3px;cursor:pointer;flex:none}.bar label input{margin:0;width:12px;height:12px;cursor:pointer}" +
         `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b><span id="msg"></span><span id="busy"></span>` +
         `<label title="Natural Earth coastlines and borders over the image"><input type="checkbox" id="coast"${coast ? " checked" : ""}> Coastlines &amp; borders</label>` +
-        `<span class="cr">${escapeXml(note + credit)} \u00b7 wheel zooms, drag moves${frame ? "" : ", click a label to highlight its image, double-click it to open it"}, double-click elsewhere or 0 shows all \u00b7 Esc closes</span>` +
+        `<span class="cr">${escapeXml(note + credit)} \u00b7 wheel zooms, drag moves${frame ? ", double-click or 0 goes back to the first view (zoom out for the whole image)" : ", click a label to highlight its image, double-click it to open it, double-click elsewhere or 0 shows all"} \u00b7 Esc closes</span>` +
         '<button id="save" title="Save the part in view, as loaded">Save view</button><button onclick="window.close()">Close</button></div>' +
         `<div id="st"><img id="pv" alt=""${preview ? ` src="${preview}"` : ' style="display:none"'}><img id="dt" alt=""><svg id="hl" preserveAspectRatio="none" style="overflow:visible"></svg></div>` +
         `<script>(${satDetailPage.toString()})(${JSON.stringify(O)});<\/script></body></html>`);
@@ -27139,9 +27154,12 @@
     }
     var view = null, timer = null, gen = 0, cur = null, drag = null, dpr = window.devicePixelRatio || 1, MAXPX = 2500;
     function km(m) { return m >= 1000 ? (Math.round(m / 100) / 10) + " km" : Math.round(m) + " m"; }
+    // (The whole area - or, given, O.home: the part of the picture the window was opened from;
+    // zooming out still reaches the whole area.)
     function fit() {
-      var m = Math.max((A[2] - A[0]) / st.clientWidth, (A[3] - A[1]) / st.clientHeight);
-      view = { cx: (A[0] + A[2]) / 2, cy: (A[1] + A[3]) / 2, m: m, m0: m };
+      var B = O.home || A, W = st.clientWidth, H = st.clientHeight;
+      var m0 = Math.max((A[2] - A[0]) / W, (A[3] - A[1]) / H), m = Math.max((B[2] - B[0]) / W, (B[3] - B[1]) / H);
+      view = { cx: (B[0] + B[2]) / 2, cy: (B[1] + B[3]) / 2, m: m, m0: Math.max(m0, m) };
     }
     function edges() {
       var W = st.clientWidth, H = st.clientHeight;
@@ -27241,7 +27259,7 @@
       var hit = p && op && op.__satFrameAtDetail ? op.__satFrameAtDetail(O.id, cur.bb, p[0], p[1], true) : null;
       if (hit) {
         var d = window.open("", "geocalcSatelliteDetail" + Date.now(), "width=" + (screen.availWidth || 1280) + ",height=" + (screen.availHeight || 800) + ",left=0,top=0");
-        if (d) op.__satOpenFrame(hit, d);
+        if (d) op.__satOpenFrame(hit, d, { bb: edges() });
         return;
       }
       fit(); draw();
