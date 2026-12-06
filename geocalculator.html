@@ -25325,9 +25325,18 @@
         var fs = Math.max(11, Math.round(Wc / 95));
         ctx.font = "600 " + fs + "px -apple-system,'Segoe UI',Roboto,Arial,sans-serif";
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        // (Labels kept apart - Sentinel-2's tiles of two orbits share their middles: each moved down
+        // or up, a row at a time, to the nearest free place.)
+        var placed = [];
         labels.forEach(function (L) {
           var tw = ctx.measureText(L.t).width + fs * 0.6, th = fs * 1.35;
-          var x = Math.max(tw / 2 + 2, Math.min(Wc - tw / 2 - 2, L.x)), y = Math.max(th / 2 + 2, Math.min(Hc - th / 2 - 2, L.y));
+          var x = Math.max(tw / 2 + 2, Math.min(Wc - tw / 2 - 2, L.x)), y0 = Math.max(th / 2 + 2, Math.min(Hc - th / 2 - 2, L.y)), y = y0;
+          var free = function (yy) {
+            return yy >= th / 2 + 2 && yy <= Hc - th / 2 - 2 && !placed.some(function (P) { return Math.abs(P.x - x) < (P.w + tw) / 2 + 2 && Math.abs(P.y - yy) < th + 2; });
+          };
+          for (var k = 1; k < 40 && !free(y); k++) y = y0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (th + 3);
+          if (!free(y)) y = y0;
+          placed.push({ x: x, y: y, w: tw });
           ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(x - tw / 2, y - th / 2, tw, th);
           ctx.fillStyle = "#7ff2ff"; ctx.fillText(L.t, x, y + 0.5);
           // (Its box, as fractions of the image, for a click on the label; a little margin.)
