@@ -25311,17 +25311,32 @@
           }
           // (Kept, as drawn, for the click that opens one image - by the tab, keyed by the search.)
           drawn.push({ kind: part.kind, lines: lines, label: it.label, title: it.title, t0: it.t0, t1: it.t1, sat: it.sat, id: it.id });
-          var sx = 0, sy = 0, sn = 0;
+          var sx = 0, sy = 0, sn = 0, polys = [];
           ctx.beginPath();
           lines.forEach(function (ln) {
+            var poly = [];
             ln.forEach(function (q, k) {
               var px = toPx(q[0], q[1]);
+              poly.push(px);
               if (k === 0) ctx.moveTo(px[0], px[1]); else ctx.lineTo(px[0], px[1]);
               if (px[0] >= 0 && px[0] <= Wc && px[1] >= 0 && px[1] <= Hc) { sx += px[0]; sy += px[1]; sn++; }
             });
+            polys.push(poly);
           });
           ctx.stroke();
-          if (sn) labels.push({ x: sx / sn, y: sy / sn, t: it.label, it: drawn[drawn.length - 1] });
+          // (The label in the middle of the part of the image the outline covers - sampled on a
+          // grid; an image covering all of a small area has no corner in it, yet needs its label.)
+          var gx = 0, gy = 0, gn = 0, G = 24;
+          for (var gi = 0; gi < G; gi++) for (var gj = 0; gj < G; gj++) {
+            var X = ((gi + 0.5) / G) * Wc, Y = ((gj + 0.5) / G) * Hc, ins = false;
+            polys.forEach(function (P) {
+              for (var a = 0, b = P.length - 1; a < P.length; b = a++)
+                if ((P[a][1] > Y) !== (P[b][1] > Y) && X < ((P[b][0] - P[a][0]) * (Y - P[a][1])) / (P[b][1] - P[a][1]) + P[a][0]) ins = !ins;
+            });
+            if (ins) { gx += X; gy += Y; gn++; }
+          }
+          if (gn) labels.push({ x: gx / gn, y: gy / gn, t: it.label, it: drawn[drawn.length - 1] });
+          else if (sn) labels.push({ x: sx / sn, y: sy / sn, t: it.label, it: drawn[drawn.length - 1] });
         });
         var store = W.__satFrames || (W.__satFrames = new Map());
         store.set(part.fkey || part.frames, drawn);
