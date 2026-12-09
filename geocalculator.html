@@ -3012,7 +3012,7 @@
         <dt>Cefas WaveNet (UK waves)</dt>
         <dd>Live wave data from the 99 wave buoys and platforms on Cefas's WaveNet (wavenet.cefas.co.uk) &ndash; Cefas's own and SEPA's Directional Waveriders, the Channel Coastal Observatory's coastal buoys, and the platforms and buoys of Oil and Gas UK, Shell, the Met Office, the Irish Marine Institute and EMEC, grouped by operator in the Station menu. Significant wave height (Hm0), peak and zero-crossing periods, peak direction and sea temperature for about the last 36 hours &ndash; every 30 minutes from Cefas and Channel Coastal Observatory buoys, hourly from the others; a few buoys show only their latest values. No archive here: WaveNet's historic data need a registered account on its website. The data are each operator's, mostly under the Open Government Licence; WaveNet asks for acknowledgement and no re-use without prior agreement, and a few buoys are for viewing only. Through the app's Cloudflare Worker (no CORS). The buoy list is a snapshot (October 2026).</dd>
         <dt>Copernicus in-situ (European seas)</dt>
-        <dd>The moored buoys and platforms of the Copernicus Marine Service's in-situ data (marine.copernicus.eu) in European seas &ndash; 364 moorings with waves or weather in its six regional products (North-West Shelf, Iberia-Biscay-Ireland, Mediterranean, Baltic, Black Sea, Arctic), grouped by region: the UK Met Office's K-buoys and lightships (with their waves, which WaveNet and NDBC don't pass on), Irish, French, Spanish, Norwegian, German and Dutch buoys and platforms, and many more. Waves (Hm0, Hmax, peak and mean periods, direction), sea temperature, and where measured wind, gust, pressure, air temperature, dew point and humidity &ndash; only values with good or unchecked quality flags. The last 31 days come as daily files, months since January 2021 as monthly ones, and each platform's whole earlier record as one history file, so chart periods, the DLP saver and the Meteo tab reach back years (K7 to 1999). The files are NetCDF-4 (HDF5), read in the browser with NIST's jsfive library, loaded from jsDelivr only when this source is used. Open access (Copernicus Marine licence, acknowledgement required). The station list is a snapshot (October 2026).</dd>
+        <dd>The moored buoys and platforms of the Copernicus Marine Service's in-situ data (marine.copernicus.eu) in European seas &ndash; 364 moorings with waves or weather in its six regional products (North-West Shelf, Iberia-Biscay-Ireland, Mediterranean, Baltic, Black Sea, Arctic), grouped by region: the UK Met Office's K-buoys and lightships (with their waves, which WaveNet and NDBC don't pass on), Irish, French, Spanish, Norwegian, German and Dutch buoys and platforms, and many more. Waves (Hm0, Hmax, peak and mean periods, direction), sea temperature, currents (speed, and the direction they flow <em>towards</em>), and where measured wind, gust, pressure, air temperature, dew point and humidity &ndash; only values with good or unchecked quality flags. The last 31 days come as daily files, months since January 2021 as monthly ones, and each platform's whole earlier record as one history file, so chart periods, the DLP saver and the Meteo tab reach back years (K7 to 1999). The files are NetCDF-4 (HDF5), read in the browser with NIST's jsfive library, loaded from jsDelivr only when this source is used. Open access (Copernicus Marine licence, acknowledgement required). The station list is a snapshot (October 2026). Where a platform measures the sea temperature or the current at several depths (a sensor chain or a current profiler: e.g. in the Sound, the Kattegat and the Gulf of Finland, the Donostia buoy, some Norwegian buoys), its readout shows the depth with the most values, and the chart window has a <b>Depth</b> menu with the platform&rsquo;s other sensor depths (as recorded in the last days&rsquo; files, to the nearest 0.5&nbsp;m).</dd>
         <dt>NDBC (buoys, worldwide)</dt>
         <dd>The US National Data Buoy Center's 868 active stations that report weather or waves (ndbc.noaa.gov): its own deep-sea buoys and coastal C-MAN stations, its US partners' buoys and shore stations (IOOS, NOS water-level stations, NERRS reserves, marine METARs), and the international buoys it redistributes &ndash; the UK Met Office's K-buoys, Environment Canada's, Korea's and others &ndash; grouped by programme. Wind speed and direction, gust, pressure, air and sea temperature, dew point (humidity is calculated from it), visibility, and waves: significant height, dominant and average periods, direction. The last 45 days come at the station's own interval (often 10 minutes); NDBC's archive (yearly files back to the 1970s for long-running buoys, monthly ones for this year) covers longer chart periods, the DLP saver and the Meteo tab. NDBC averages wind over 8 minutes on buoys and 2 minutes at fixed stations; the DLP saver adds each station's sensor heights, water depth and hull from its NDBC page. Through the app's Cloudflare Worker (no CORS). The station list is a snapshot (October 2026).</dd>
         <dt>Rijkswaterstaat (Netherlands, sea)</dt>
@@ -7587,6 +7587,10 @@
 (addable ? '<button id="zadd" type="button" title="Save the shown series for the Series window (Weather and Forecast tabs)">Add</button>' : '') +
 '</div>' +
 `<h1 title="Double-click to rename">${name}</h1>` +
+// (The title kept clear of the menus in the corners - a long one wraps between them.)
+'<script>(function(){var h=document.querySelector("h1"),a=document.getElementById("pdwrap"),b=document.getElementById("zbtns");' +
+'function f(){var W=window.innerWidth,p=Math.max(a?a.getBoundingClientRect().right-22:0,b?W-b.getBoundingClientRect().left-22:0);h.style.paddingLeft=h.style.paddingRight=Math.max(0,p+12)+"px";}' +
+'f();window.addEventListener("resize",f);})();<\/script>' +
 '<div id="charts">' +
 '<div id="chart" title="Click twice on a graph to zoom to that time range \u00b7 right-click to reset"></div>' +
 (hasSecondary ? '<div id="chart2" title="Click twice on a graph to zoom to that time range \u00b7 right-click to reset"></div>' : '') +
@@ -13716,11 +13720,16 @@
     BLK: "https://s3.waw3-1.cloudferro.com/mdl-native-08/native/INSITU_BLK_PHYBGCWAV_DISCRETE_MYNRT_013_034/cmems_obs-ins_blk_phybgcwav_mynrt_na_irr_202311",
   };
   const CINS_JSFIVE_URL = "https://cdn.jsdelivr.net/npm/jsfive@0.4.0/dist/esm/index.mjs";
-  const CINS_VARS = ["VHM0", "VAVH", "VCMX", "VTPK", "VTM02", "VTZA", "VMDR", "VPED", "TEMP", "DRYT", "DEWT", "RELH", "ATMS", "WSPD", "GSPD", "WDIR"];
+  const CINS_VARS = ["VHM0", "VAVH", "VCMX", "VTPK", "VTM02", "VTZA", "VMDR", "VPED", "TEMP", "DRYT", "DEWT", "RELH", "ATMS", "WSPD", "GSPD", "WDIR", "HCSP", "HCDT"];
+  // The quantities measured at several depths on some moorings (a sensor chain, a current profiler):
+  // sea temperature, current speed and direction (towards). Depths are keyed to 0.5 m - a sensor's
+  // recorded depth drifts a little with the tide from file to file.
+  const CINS_DEPTH_VARS = new Set(["TEMP", "HCSP", "HCDT"]);
+  const cinsDepthKey = (z) => Math.round(z * 2) / 2;
   const CINS_GOOD_QC = new Set([0, 1, 2, 5, 7, 8]); // not 3/4 (bad), 6 (not used), 9 (missing)
   const CINS_MONTHLY_FROM = Date.UTC(2021, 0, 1);
   const cinsHistoryCache = new Map(); // stem -> Promise of records (a history file is up to tens of MB)
-  const cinsMeta = new Map(); // "region:stem" -> { tempDepth }
+  const cinsMeta = new Map(); // "region:stem" -> { tempDepth, curDepth, depths: { TEMP, HCSP: Set of depth keys } }
 
   // A platform's name and operator from its station row ("K7 Buoy (6400046) · Met Office- Exeter").
   function cinsPlatform(id) {
@@ -13744,38 +13753,65 @@
   }
 
   // An in-situ NetCDF file -> [{ t (ms), VHM0: number | null, ... }], keeping only values with an
-  // acceptable QC flag, each variable from its depth column with the most values.
+  // acceptable QC flag, each variable from its depth column with the most values; TEMP/HCSP/HCDT
+  // also at every depth they have, as r.at = { TEMP: { depth key: value }, ... } (see
+  // fetchCinsObservations, which picks one depth for the whole period).
   async function parseCinsFile(buf, name, id) {
     if (!cinsJsfive) cinsJsfive = import(CINS_JSFIVE_URL).catch((err) => { cinsJsfive = null; throw new Error("Couldn't load the NetCDF reader (jsfive) from jsDelivr - check your connection."); });
     const hdf5 = await cinsJsfive;
     const f = new hdf5.File(buf, name);
     const keys = new Set(f.keys);
     const time = f.get("TIME").value, n = time.length;
-    const deph = keys.has("DEPH") ? Array.from(f.get("DEPH").value) : [0];
-    const cols = {};
+    // (DEPH: one depth per column, or - in some files - one per record and column.)
+    const dephDs = keys.has("DEPH") ? f.get("DEPH") : null, dv = dephDs ? dephDs.value : [0];
+    const dnd = dephDs && dephDs.shape.length > 1 ? dephDs.shape[1] : 0;
+    const okZ = (z) => Number.isFinite(z) && Math.abs(z) < 12000;
+    const colDepth = (k, ok) => {
+      if (!dnd) return okZ(dv[k]) ? dv[k] : k ? null : 0;
+      for (let i = 0; i < n; i++) if (ok(i, k) && okZ(dv[i * dnd + k])) return dv[i * dnd + k];
+      return null;
+    };
+    const cols = {}, atCols = {}; // atCols: { TEMP: [[depth key, column]] }
     for (const v of CINS_VARS) {
       if (!keys.has(v)) continue;
       const ds = f.get(v), vals = ds.value, nd = ds.shape.length > 1 ? ds.shape[1] : 1;
       const qc = keys.has(`${v}_QC`) ? f.get(`${v}_QC`).value : null;
       const ok = (i, k) => { const x = vals[i * nd + k]; return Number.isFinite(x) && Math.abs(x) < 1e30 && (!qc || CINS_GOOD_QC.has(qc[i * nd + k])); };
+      const counts = [];
+      for (let k = 0; k < nd; k++) { let c = 0; for (let i = 0; i < n; i++) if (ok(i, k)) c++; counts.push(c); }
+      const depthOf = counts.map((c, k) => (c ? colDepth(k, ok) : null));
+      // (Each depth's busiest column; sensors above the surface - a few files' negative depths - left out.)
+      if (CINS_DEPTH_VARS.has(v)) {
+        const byKey = new Map();
+        depthOf.forEach((z, k) => {
+          if (z === null || z < -0.25) return;
+          const key = cinsDepthKey(Math.max(0, z));
+          if (!byKey.has(key) || counts[k] > counts[byKey.get(key)]) byKey.set(key, k);
+        });
+        atCols[v] = [...byKey.entries()].map(([key, k]) => [key, { k, nd, vals, ok }]);
+      }
       let best = -1, bestN = 0;
-      for (let k = 0; k < nd; k++) { let c = 0; for (let i = 0; i < n; i++) if (ok(i, k)) c++; if (c > bestN) { bestN = c; best = k; } }
-      if (best >= 0) cols[v] = { k: best, nd, vals, ok, depth: deph[best] };
+      for (let k = 0; k < nd; k++) if (counts[k] > bestN) { bestN = counts[k]; best = k; }
+      if (best >= 0) cols[v] = { k: best, nd, vals, ok, depth: depthOf[best] };
     }
     // (jsfive doesn't read these files' global attributes - kept in HDF5's dense attribute storage -
     // so the platform's name and operator come from the station list, i.e. Copernicus's index.)
-    cinsMeta.set(id, { tempDepth: cols.TEMP ? cols.TEMP.depth : null });
     const epoch = Date.UTC(1950, 0, 1);
     return Array.from({ length: n }, (_, i) => {
       const r = { t: Math.round((epoch + time[i] * 864e5) / 1000) * 1000 };
       for (const [v, c] of Object.entries(cols)) r[v] = c.ok(i, c.k) ? c.vals[i * c.nd + c.k] : null;
+      for (const [v, list] of Object.entries(atCols)) {
+        for (const [key, c] of list) if (c.ok(i, c.k)) ((r.at = r.at || {})[v] = r.at[v] || {})[key] = c.vals[i * c.nd + c.k];
+      }
       return r;
     });
   }
 
   // raw: every record (the DLP saver's original interval) instead of one per full hour - each value
   // from the nearest record within 20 minutes that has it.
-  async function fetchCinsObservations(id, hours = 96, endMs = Date.now(), raw = false) {
+  // TEMP and the current come from one sensor depth for the whole period: DEPTH (a cinsDepthKey),
+  // or else the one with the most values in it (kept in cinsMeta with the depths there are).
+  async function fetchCinsObservations(id, hours = 96, endMs = Date.now(), raw = false, depth = null) {
     const [region, stem] = id.split(":");
     const base = CINS_BASES[region];
     if (!base) throw new Error("Unknown Copernicus in-situ region.");
@@ -13825,6 +13861,27 @@
     }
     const byTime = new Map();
     for (const r of recs) if (r.t > from && r.t <= endMs && !byTime.has(r.t)) byTime.set(r.t, r);
+    // The sensor depth for TEMP and for the current (the direction at its speed's depth), the same
+    // for every record; and the depths there are, for the chart's Depth menu.
+    const meta = cinsMeta.get(id) || {}, pickDepth = {}, found = { TEMP: new Map(), HCSP: new Map() };
+    for (const r of byTime.values()) for (const v of ["TEMP", "HCSP"]) for (const key of Object.keys((r.at && r.at[v]) || {})) found[v].set(+key, (found[v].get(+key) || 0) + 1);
+    for (const v of ["TEMP", "HCSP"]) {
+      if (depth !== null) pickDepth[v] = depth;
+      else if (found[v].size) pickDepth[v] = [...found[v].entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+    }
+    pickDepth.HCDT = pickDepth.HCSP;
+    if (depth === null) {
+      meta.depths = { TEMP: new Set(found.TEMP.keys()), HCSP: new Set(found.HCSP.keys()) };
+      meta.tempDepth = pickDepth.TEMP ?? null; meta.curDepth = pickDepth.HCSP ?? null;
+      cinsMeta.set(id, meta);
+    }
+    for (const r of byTime.values()) {
+      for (const v of CINS_DEPTH_VARS) {
+        if (pickDepth[v] === undefined) continue; // (no depth recorded: the busiest column, as read)
+        const x = r.at && r.at[v] ? r.at[v][pickDepth[v]] : undefined;
+        r[v] = x === undefined ? null : x;
+      }
+    }
     const sorted = [...byTime.keys()].sort((a, b) => a - b).map((t) => byTime.get(t));
     const pick = (...vals) => vals.find((v) => v !== null && v !== undefined) ?? null;
     const obs = (r, t = r.t) => {
@@ -13839,6 +13896,7 @@
         visibility_km: null, weather: null, precip_1h: null, cloud_base_m: null,
         wave_hs: pick(r.VHM0, r.VAVH), wave_hmax: r.VCMX ?? null, wave_tp: r.VTPK ?? null, wave_tm: pick(r.VTM02, r.VTZA),
         wave_dir: wd === null ? null : Math.round(wd) % 360, sea_temp: r.TEMP ?? null,
+        current_speed: r.HCSP ?? null, current_dir: r.HCDT === null || r.HCDT === undefined ? null : ((r.HCDT % 360) + 360) % 360, // (towards)
       };
     };
     const measured = (o) => ["temperature", "mslp", "wind_speed", ...WEATHER_SEA_KEYS].some((k) => Number.isFinite(o[k]));
@@ -14874,11 +14932,26 @@
     return reports.slice(0, last + 1);
   }
 
-  // The sources whose sea temperature and current charts have a Depth menu: their levels (m, top
-  // down; the first is the readout's own surface values) and the reader of the others.
+  // The sources whose sea temperature and current charts have a Depth menu. levels(ctx) -> null
+  // (no menu) or { depths (m, top down), base (the readout's own level), surface (the first is the
+  // surface), always (every level read with fetch, the readout's too), note (the caption's words
+  // for a level other than base) }; fetch(id, hours, k, depths) -> reports at level k.
   const WEATHER_DEPTH_SOURCES = {
-    cmemslatest: { depths: CMEMS_DEPTHS, fetch: fetchCopernicusDepthObservations },
-    ukmolatest: { depths: AMM15_DEPTHS, fetch: fetchAmm15DepthObservations },
+    cmemslatest: { levels: () => ({ depths: CMEMS_DEPTHS, base: 0, surface: true, note: "3D fields" }), fetch: fetchCopernicusDepthObservations },
+    ukmolatest: { levels: () => ({ depths: AMM15_DEPTHS, base: 0, surface: true, note: "AMM15 3D fields" }), fetch: fetchAmm15DepthObservations },
+    // (A mooring's own sensor depths, as found in the files its readout read - a menu only where
+    // there are two or more for the chart's quantity.)
+    cins: {
+      levels: (ctx) => {
+        const m = cinsMeta.get(ctx.stationId) || {}, v = ctx.elId === "weatherSeaTempValue" ? "TEMP" : "HCSP";
+        const set = m.depths && m.depths[v];
+        if (!set || set.size < 2) return null;
+        const depths = [...set].sort((a, b) => a - b), cur = v === "TEMP" ? m.tempDepth : m.curDepth;
+        const base = Number.isFinite(cur) ? Math.max(0, depths.indexOf(cur)) : 0;
+        return { depths, base, always: true };
+      },
+      fetch: (id, hours, k, depths) => fetchCinsObservations(id, hours, Date.now(), false, depths[k]),
+    },
   };
   const WEATHER_DEPTH_CHARTS = ["weatherSeaTempValue", "weatherCurrentSpeedValue", "weatherCurrentDirValue"];
 
@@ -17919,8 +17992,11 @@
       elId: el.id, sourceKey, stationId: document.getElementById("weatherStation").value,
       stationName: weatherShown.stationName, country: weatherShown.country, credit: weatherShown.credit,
       baseSeries: weatherShown.series,
-      depth: 0, // (CMEMS_DEPTHS level, for the charts with a Depth menu)
     };
+    // (The charts with a Depth menu: its levels, the readout's own one first chosen.)
+    const depthSrc = WEATHER_DEPTH_CHARTS.includes(el.id) && WEATHER_DEPTH_SOURCES[sourceKey];
+    weatherSeriesCtx.levels = depthSrc ? depthSrc.levels(weatherSeriesCtx) : null;
+    weatherSeriesCtx.depth = weatherSeriesCtx.levels ? weatherSeriesCtx.levels.base : 0;
     // The chart opens at its Period menu's selection: the model sources' readouts load more
     // (e.g. Open-Meteo's 10 days), which is cut to that.
     const periods = weatherSeriesPeriodsFor(sourceKey, weatherShown.series);
@@ -17932,14 +18008,13 @@
     weatherSeriesCtx.hours = periods ? periods.selected : null;
     renderWeatherSeries(series, null, periods);
   }
-  // The chart's Depth menu, or null: Copernicus Marine analysis's sea temperature and currents -
-  // the surface hourly, deeper 6-hourly.
+  // The chart's Depth menu (see WEATHER_DEPTH_SOURCES), or null.
   function weatherSeriesDepthsFor(ctx) {
-    const src = WEATHER_DEPTH_SOURCES[ctx.sourceKey];
-    if (!src || !WEATHER_DEPTH_CHARTS.includes(ctx.elId)) return null;
-    return { options: src.depths.map((m, k) => ({ value: k, label: k ? depthLabelM(m) : `Surface (${depthLabelM(m)})` })), selected: ctx.depth || 0 };
+    const L = ctx.levels;
+    if (!L) return null;
+    return { options: L.depths.map((m, k) => ({ value: k, label: L.surface && !k ? `Surface (${depthLabelM(m)})` : depthLabelM(m) })), selected: ctx.depth };
   }
-  const weatherDepthLabel = (ctx) => depthLabelM(WEATHER_DEPTH_SOURCES[ctx.sourceKey].depths[ctx.depth || 0]);
+  const weatherDepthLabel = (ctx) => depthLabelM(ctx.levels.depths[ctx.depth]);
   // A depth picked in the chart window's menu: the chart's period at that depth.
   function onWeatherSeriesDepth(depth) {
     const ctx = weatherSeriesCtx;
@@ -17952,7 +18027,7 @@
   // A longer period's hourly reports for a source with an archive. DMI only fetches the
   // parameters that chart plots; MeteoSwiss files hold every parameter anyway.
   function fetchWeatherPeriod(ctx, hours) {
-    if (ctx.depth && WEATHER_DEPTH_SOURCES[ctx.sourceKey]) return WEATHER_DEPTH_SOURCES[ctx.sourceKey].fetch(ctx.stationId, hours, ctx.depth);
+    if (ctx.levels && (ctx.levels.always || ctx.depth !== ctx.levels.base)) return WEATHER_DEPTH_SOURCES[ctx.sourceKey].fetch(ctx.stationId, hours, ctx.depth, ctx.levels.depths);
     if (ctx.sourceKey === "dmi") return fetchDmiObservations(ctx.stationId, hours, DMI_SERIES_PARAMS[ctx.elId]);
     if (ctx.sourceKey === "geosphere") return fetchGeoSphereObservations(ctx.stationId, hours);
     if (ctx.sourceKey === "metno") return fetchFrostObservations(ctx.stationId, hours);
@@ -18040,7 +18115,7 @@
     const every = stepH === 1 ? "hourly" : `every ${stepH} hours`;
     // GeoSphere's long periods come from its klima archive, not TAWES (see fetchGeoSphereKlimaHourly).
     const credit = ctx.sourceKey === "geosphere" && hours > GEOSPHERE_TAWES_MAX_HOURS ? "GeoSphere Austria · klima hourly archive"
-      : ctx.credit + openMeteoModelNote(ctx.sourceKey, ctx.stationId, ctx.elId) + (atDepth && ctx.depth ? ` · ${ctx.sourceKey === "ukmolatest" ? "AMM15 " : ""}3D fields${atDepth}, instantaneous` : "");
+      : ctx.credit + openMeteoModelNote(ctx.sourceKey, ctx.stationId, ctx.elId) + (atDepth && ctx.levels.note && ctx.depth !== ctx.levels.base ? ` · ${ctx.levels.note}${atDepth}, instantaneous` : "");
     const methodLabel = `${credit}, ${every}${filled ? `, ${filled} missing value${filled === 1 ? "" : "s"} filled` : ""}` +
       (gapSteps ? `, gaps over ${WEATHER_BRIDGE_HOURS} h left blank` : "");
     let win;
