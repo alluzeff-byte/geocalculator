@@ -2980,7 +2980,7 @@
         <dt>NORA3 (MET Norway hindcast)</dt>
         <dd>MET Norway&rsquo;s NORA3 atmospheric hindcast &ndash; the HARMONIE-AROME model on a 3&nbsp;km grid over Scandinavia, the North Sea, the Norwegian and Barents Seas and the north-east Atlantic (outside that area it has no data), hourly &ndash; read from MET Norway&rsquo;s THREDDS server (open, CC BY 4.0): air temperature, relative humidity (and the dew point from them, Magnus formula), sea-level pressure, precipitation and wind speed and direction at 10&nbsp;m. It&rsquo;s published in whole months, some weeks after each month ends, so the newest hour is usually 3&ndash;7 weeks old (its age is shown); the readout shows the last 10 days of the newest month published, the chart periods up to 30 days (MET Norway&rsquo;s server is too slow for longer ones here &ndash; the Meteo tab&rsquo;s NORA3 model covers whole years). Much finer than ERA5 near coasts and over the North Sea. No gust, weather, snow, visibility or cloud base; NORA3&rsquo;s wave hindcast runs about a year behind, so no waves here.</dd>
         <dt>Met Office UKV + AMM15 sea</dt>
-        <dd>The Met Office&rsquo;s own models, up to the current hour, via Open-Meteo (model <code>ukmo_seamless</code>): the UKV 2&nbsp;km model over the UK, Ireland and the nearby seas (the northern North Sea included), the global 10&nbsp;km model elsewhere; each hour from the latest run. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, cloud base (UKV only) and the weather code (no snow depth). At sea on the North-West European shelf (46&ndash;62.7&deg;&nbsp;N, 16&deg;&nbsp;W&ndash;13&deg;&nbsp;E: the North Sea, Irish Sea, Channel, Biscay and west of Ireland) also the Met Office&rsquo;s AMM15 1.5&nbsp;km ocean models, hourly from Copernicus Marine (NWSHELF analysis-forecast, no login): waves from WAVEWATCH&nbsp;III &ndash; significant wave height, peak and mean (Tm02) period, mean direction (from) &ndash; and from NEMO the sea surface temperature and surface current (speed, and the direction it flows towards), <em>with</em> the tides. The readout and chart periods up to 30 days come from Open-Meteo&rsquo;s forecast API, which keeps the runs for about 8 weeks; longer periods (90 days to 5 years) from its historical forecast archive &ndash; the same first hours of each run, joined up &ndash; which has the Met Office models from about March 2022 (AMM15 sea values from 29 September 2023). A long period for a point Open-Meteo hasn&rsquo;t served lately can take a minute or more to load. These are the models&rsquo; shortest-range forecast hours, not forecasts made days ahead. Model values for the nearest grid cell, not measurements. Surface maps (Mode: Surface) don&rsquo;t use Open-Meteo: the weather comes straight from the Met Office&rsquo;s own open data on AWS &ndash; UKV 2&nbsp;km, a run every hour (published about 3&ndash;4 hours later, kept for 2 years), each hour from the newest run at or before it, so its own run&rsquo;s analysis (T+0) once that is out; on UKV&rsquo;s 2&nbsp;km grid (the British Isles and the seas around, about 44&ndash;62&deg;&nbsp;N, 17&deg;&nbsp;W&ndash;15&deg;&nbsp;E), read a file of about 1.3&nbsp;MB per hour and variable. Cloud base is where cover reaches 2.5 oktas; no snow depth (the open data has only its water equivalent).</dd>
+        <dd>The Met Office&rsquo;s own models, up to the current hour, via Open-Meteo (model <code>ukmo_seamless</code>): the UKV 2&nbsp;km model over the UK, Ireland and the nearby seas (the northern North Sea included), the global 10&nbsp;km model elsewhere; each hour from the latest run. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, cloud base (UKV only) and the weather code (no snow depth). At sea on the North-West European shelf (46&ndash;62.7&deg;&nbsp;N, 16&deg;&nbsp;W&ndash;13&deg;&nbsp;E: the North Sea, Irish Sea, Channel, Biscay and west of Ireland) also the Met Office&rsquo;s AMM15 1.5&nbsp;km ocean models, hourly from Copernicus Marine (NWSHELF analysis-forecast, no login): waves from WAVEWATCH&nbsp;III &ndash; significant wave height, peak and mean (Tm02) period, mean direction (from) &ndash; and from NEMO the sea surface temperature and surface current (speed, and the direction it flows towards), <em>with</em> the tides. The readout and chart periods up to 30 days come from Open-Meteo&rsquo;s forecast API, which keeps the runs for about 8 weeks; longer periods (90 days to 5 years) from its historical forecast archive &ndash; the same first hours of each run, joined up &ndash; which has the Met Office models from about March 2022 (AMM15 sea values from 29 September 2023). A long period for a point Open-Meteo hasn&rsquo;t served lately can take a minute or more to load. These are the models&rsquo; shortest-range forecast hours, not forecasts made days ahead. Model values for the nearest grid cell, not measurements. Surface maps (Mode: Surface) don&rsquo;t use Open-Meteo: the weather comes straight from the Met Office&rsquo;s own open data on AWS &ndash; UKV 2&nbsp;km, a run every hour (published about 3&ndash;4 hours later, kept for 2 years), each hour from the newest run at or before it, so its own run&rsquo;s analysis (T+0) once that is out; on UKV&rsquo;s 2&nbsp;km grid (the British Isles and the seas around, about 44&ndash;62&deg;&nbsp;N, 17&deg;&nbsp;W&ndash;15&deg;&nbsp;E), read a file of about 1.3&nbsp;MB per hour and variable. Cloud base is where cover reaches 2.5 oktas; no snow depth (the open data has only its water equivalent). The sea temperature and current charts have a <b>Depth</b> menu: the surface (as in the readout) or any of AMM15&rsquo;s 32 deeper levels (3&nbsp;m to 5,000&nbsp;m) &ndash; from its 3D fields, instantaneous values every hour, the currents with the tides; levels below the model&rsquo;s sea floor have no values.</dd>
         <dt>NOAA GFS + GFS-Wave</dt>
         <dd>NOAA&rsquo;s Global Forecast System, via Open-Meteo (no key; CC BY 4.0; model <code>gfs_seamless</code>: GFS on a 0.11&ndash;0.25&deg; grid worldwide, over the US the HRRR 3&nbsp;km model for its first hours); each hour from the latest run, up to the current hour. Air temperature, dew point, humidity, sea-level pressure, precipitation, wind speed, gust and direction (10&nbsp;m), visibility, snow depth and the weather code (no cloud base). At sea also GFS-Wave 0.25&deg; (WAVEWATCH&nbsp;III): significant wave height, mean period and direction (no peak period). The readout and chart periods up to 30 days come from the forecast API (about 8 weeks kept); 90 days to 5 years from Open-Meteo&rsquo;s historical forecast archive &ndash; GFS from April 2021, GFS-Wave from 19 June 2024. Waves before that come from NOAA&rsquo;s WAVEWATCH&nbsp;III archive on ERDDAP (PacIOOS; the same operational wave model &ndash; GFS-Wave since March 2021 &ndash; on a coarser 0.5&deg; grid, read every 3 hours and interpolated to each hour): significant wave height, <em>peak</em> period and peak direction. That server is slow, so a 3- or 5-year period takes a minute or two longer. A long period for a point Open-Meteo hasn&rsquo;t served lately can take a minute or more to load. These are the shortest-range forecast hours of each run, not forecasts made days ahead. Model values for the nearest grid cell, not measurements. Surface maps (Mode: Surface) don&rsquo;t use Open-Meteo, so there is no allowance to wait for: the weather comes straight from NOAA&rsquo;s GFS 0.25&deg; files on AWS (NOAA Open Data; runs at 00, 06, 12 and 18&nbsp;UTC, published about 4 hours later; each hour from the newest run at or before it; cloud base is GFS&rsquo;s cloud <em>ceiling</em>, the base of the lowest layer covering more than half the sky), the waves from the WAVEWATCH&nbsp;III 0.5&deg; on PacIOOS ERDDAP (height with peak direction, and peak period).</dd>
         <dt>MET Norway MEPS + WW3 waves</dt>
@@ -14716,6 +14716,44 @@
     }
     return out;
   }
+  // AMM15's 3D fields: temperature and currents (with the tides) at 33 levels, 0 m to 5,000 m,
+  // instantaneous every hour from 2023-09-29 01Z, int16 scaled (temperature 0.001 + 25, currents
+  // 0.001; fill -32768), chunks [1416 h, 1, 16, 32], the depth axis deepest first (index 32 = 0 m).
+  // Depths (m) top down - the chart window's Depth menu.
+  const AMM15_3D_T = `${AMM15_ARCO}NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-tem_anfc_1.5km-3D_PT1H-i_202511/geoChunked.zarr`;
+  const AMM15_3D_CUR = `${AMM15_ARCO}NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-cur_anfc_1.5km-3D_PT1H-i_202511/geoChunked.zarr`;
+  const AMM15_3D_T0 = Date.UTC(2023, 8, 29, 1);
+  const AMM15_DEPTHS = [0, 3, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500, 550, 600, 750, 1000, 1500, 2000, 3000, 4000, 5000];
+  // Sea temperature and current at AMM15 level k (1-32 of AMM15_DEPTHS) over the last `hours`, as
+  // the readout's reports (hourly; the other fields empty).
+  async function fetchAmm15DepthObservations(id, hours, k) {
+    const [lat, lon] = id.split(",").map(Number);
+    const li = Math.round((lat - 46) * 1239 / (62.74324035644531 - 46)), oi = Math.round((lon + 16) * 957 / 29);
+    if (li < 0 || li > 1239 || oi < 0 || oi > 957) throw new Error("This point is outside the Met Office AMM15 model's area (46-62.7° N, 16° W-13° E).");
+    const i1 = Math.floor((Date.now() - AMM15_3D_T0) / 3600e3), i0 = Math.max(0, i1 - hours + 1);
+    const i16 = (b) => new Int16Array(b.buffer, b.byteOffset, b.length / 2);
+    const cell = (li % 16) * 32 + (oi % 32), key = (c) => `${c}.${32 - k}.${Math.floor(li / 16)}.${Math.floor(oi / 32)}`;
+    const [tr, ur, vr] = await Promise.all([[AMM15_3D_T, "thetao"], [AMM15_3D_CUR, "uo"], [AMM15_3D_CUR, "vo"]]
+      .map(([store, v]) => cmemsPointSeries(store, v, i0, i1, 1416, key, cell, 512, i16)));
+    const val = (x, scale, offset) => (x === null || x === -32768 ? null : x * scale + offset);
+    const reports = [];
+    for (let i = i0; i <= i1; i++) {
+      const t = val(tr[i - i0], 0.001, 25), u = val(ur[i - i0], 0.001, 0), v = val(vr[i - i0], 0.001, 0), cur = u !== null && v !== null;
+      reports.push({
+        datetime: new Date(AMM15_3D_T0 + i * 3600e3).toISOString().replace(".000Z", "Z"),
+        temperature: null, humidity: null, dew_point: null, mslp: null, tendency: null, precip_1h: null,
+        wind_speed: null, wind_gust: null, wind_dir_deg: null, wind_dir_point: null, visibility_km: null, cloud_base_m: null, temp_min: null, temp_max: null, weather: null,
+        wave_hs: null, wave_tp: null, wave_tm: null, wave_dir: null,
+        sea_temp: t,
+        current_speed: cur ? Math.hypot(u, v) : null,
+        current_dir: cur ? ((Math.atan2(u, v) * 180) / Math.PI + 360) % 360 : null,
+      });
+    }
+    let last = reports.length - 1;
+    while (last >= 0 && reports[last].sea_temp === null && reports[last].current_speed === null) last--;
+    if (last < 0) throw new Error(`No model values at ${depthLabelM(AMM15_DEPTHS[k])} here - it's below the sea floor (or on land) in the Met Office AMM15 model.`);
+    return reports.slice(0, last + 1);
+  }
   async function fetchMetnoLatestObservations(id, hours) {
     const [lat, lon] = id.split(",").map(Number);
     const [wx, sea] = await Promise.all([fetchOpenMeteoRecentWeather(id, hours, "metno_seamless"), fetchMetnoWw3Recent(lat, lon, Math.ceil(hours / 24) + 1)]);
@@ -14804,9 +14842,7 @@
   const CMEMS_DEPTHS = [0.494, 1.541, 2.646, 3.819, 5.078, 6.441, 7.93, 9.573, 11.405, 13.467, 15.81, 18.496, 21.599, 25.211, 29.445, 34.434, 40.344,
     47.374, 55.764, 65.807, 77.854, 92.326, 109.729, 130.666, 155.851, 186.126, 222.475, 266.04, 318.127, 380.213, 453.938, 541.089, 643.567, 763.333,
     902.339, 1062.44, 1245.291, 1452.251, 1684.284, 1941.893, 2225.078, 2533.336, 2865.703, 3220.82, 3597.032, 3992.484, 4405.224, 4833.291, 5274.784, 5727.917];
-  const cmemsDepthLabel = (k) => `${CMEMS_DEPTHS[k] < 10 ? CMEMS_DEPTHS[k].toFixed(1) : Math.round(CMEMS_DEPTHS[k])} m`;
-  // The charts that have it (Source: Copernicus Marine analysis).
-  const CMEMS_DEPTH_CHARTS = ["weatherSeaTempValue", "weatherCurrentSpeedValue", "weatherCurrentDirValue"];
+  const cmemsDepthLabel = (k) => depthLabelM(CMEMS_DEPTHS[k]);
   // Sea temperature and current at depth level k (1-49 of CMEMS_DEPTHS) over the last `hours`, as
   // the readout's reports (6-hourly; the other fields empty).
   async function fetchCopernicusDepthObservations(id, hours, k) {
@@ -14837,6 +14873,14 @@
     if (last < 0) throw new Error(`No model values at ${cmemsDepthLabel(k)} here - it's below the sea floor in Copernicus Marine's model.`);
     return reports.slice(0, last + 1);
   }
+
+  // The sources whose sea temperature and current charts have a Depth menu: their levels (m, top
+  // down; the first is the readout's own surface values) and the reader of the others.
+  const WEATHER_DEPTH_SOURCES = {
+    cmemslatest: { depths: CMEMS_DEPTHS, fetch: fetchCopernicusDepthObservations },
+    ukmolatest: { depths: AMM15_DEPTHS, fetch: fetchAmm15DepthObservations },
+  };
+  const WEATHER_DEPTH_CHARTS = ["weatherSeaTempValue", "weatherCurrentSpeedValue", "weatherCurrentDirValue"];
 
   // --- Weather tab, Data: Models, Mode: Surface ---
   // A map of one parameter of the selected model at one hour, in its own window (wxSurfacePage):
@@ -16829,6 +16873,8 @@
     return weatherSource().stations;
   }
 
+  // A depth in metres for a label ("0.5 m", "3 m", "66 m").
+  function depthLabelM(m) { return `${m < 10 && m % 1 ? m.toFixed(1) : Math.round(m)} m`; }
   function findWeatherStation(id) {
     return weatherStations().find((s) => s[0] === id) || null;
   }
@@ -17889,13 +17935,16 @@
   // The chart's Depth menu, or null: Copernicus Marine analysis's sea temperature and currents -
   // the surface hourly, deeper 6-hourly.
   function weatherSeriesDepthsFor(ctx) {
-    if (ctx.sourceKey !== "cmemslatest" || !CMEMS_DEPTH_CHARTS.includes(ctx.elId)) return null;
-    return { options: CMEMS_DEPTHS.map((x, k) => ({ value: k, label: k ? cmemsDepthLabel(k) : "Surface (0.5 m)" })), selected: ctx.depth || 0 };
+    const src = WEATHER_DEPTH_SOURCES[ctx.sourceKey];
+    if (!src || !WEATHER_DEPTH_CHARTS.includes(ctx.elId)) return null;
+    return { options: src.depths.map((m, k) => ({ value: k, label: k ? depthLabelM(m) : `Surface (${depthLabelM(m)})` })), selected: ctx.depth || 0 };
   }
+  const weatherDepthLabel = (ctx) => depthLabelM(WEATHER_DEPTH_SOURCES[ctx.sourceKey].depths[ctx.depth || 0]);
   // A depth picked in the chart window's menu: the chart's period at that depth.
   function onWeatherSeriesDepth(depth) {
     const ctx = weatherSeriesCtx;
-    if (!ctx || !weatherSeriesDepthsFor(ctx) || !(depth >= 0 && depth < CMEMS_DEPTHS.length)) return;
+    const depths = ctx && weatherSeriesDepthsFor(ctx);
+    if (!depths || !(depth >= 0 && depth < depths.options.length)) return;
     ctx.depth = depth;
     onWeatherSeriesPeriod(ctx.hours || LONG_DEFAULT_PERIOD_HOURS);
   }
@@ -17903,7 +17952,7 @@
   // A longer period's hourly reports for a source with an archive. DMI only fetches the
   // parameters that chart plots; MeteoSwiss files hold every parameter anyway.
   function fetchWeatherPeriod(ctx, hours) {
-    if (ctx.sourceKey === "cmemslatest" && ctx.depth) return fetchCopernicusDepthObservations(ctx.stationId, hours, ctx.depth);
+    if (ctx.depth && WEATHER_DEPTH_SOURCES[ctx.sourceKey]) return WEATHER_DEPTH_SOURCES[ctx.sourceKey].fetch(ctx.stationId, hours, ctx.depth);
     if (ctx.sourceKey === "dmi") return fetchDmiObservations(ctx.stationId, hours, DMI_SERIES_PARAMS[ctx.elId]);
     if (ctx.sourceKey === "geosphere") return fetchGeoSphereObservations(ctx.stationId, hours);
     if (ctx.sourceKey === "metno") return fetchFrostObservations(ctx.stationId, hours);
@@ -17966,7 +18015,7 @@
     const ctx = weatherSeriesCtx;
     let def = WEATHER_SERIES[ctx.elId];
     // (With a Depth menu: the labels name the depth - the surface as 0.5 m, its top layer.)
-    const depths = weatherSeriesDepthsFor(ctx), atDepth = depths ? ` at ${cmemsDepthLabel(ctx.depth || 0)}` : "";
+    const depths = weatherSeriesDepthsFor(ctx), atDepth = depths ? ` at ${weatherDepthLabel(ctx)}` : "";
     if (atDepth) def = { ...def, label: def.label + atDepth, secondary: def.secondary && { ...def.secondary, label: def.secondary.label + atDepth } };
     if (def.prepare) series = def.prepare(series);
     const spec = weatherGridSpec(series, def.get);
@@ -17991,7 +18040,7 @@
     const every = stepH === 1 ? "hourly" : `every ${stepH} hours`;
     // GeoSphere's long periods come from its klima archive, not TAWES (see fetchGeoSphereKlimaHourly).
     const credit = ctx.sourceKey === "geosphere" && hours > GEOSPHERE_TAWES_MAX_HOURS ? "GeoSphere Austria · klima hourly archive"
-      : ctx.credit + openMeteoModelNote(ctx.sourceKey, ctx.stationId, ctx.elId) + (atDepth && ctx.depth ? ` · 3D fields${atDepth}, instantaneous` : "");
+      : ctx.credit + openMeteoModelNote(ctx.sourceKey, ctx.stationId, ctx.elId) + (atDepth && ctx.depth ? ` · ${ctx.sourceKey === "ukmolatest" ? "AMM15 " : ""}3D fields${atDepth}, instantaneous` : "");
     const methodLabel = `${credit}, ${every}${filled ? `, ${filled} missing value${filled === 1 ? "" : "s"} filled` : ""}` +
       (gapSteps ? `, gaps over ${WEATHER_BRIDGE_HOURS} h left blank` : "");
     let win;
@@ -18031,7 +18080,7 @@
     win.document.write(buildTideSeriesHtml({
       levels: primary.values, t0: primary.t0, dt: primary.step,
       location: `${ctx.stationName}, ${ctx.country}`, range, methodLabel, dlp,
-      fsuffix: `_${(extra || def).csv}${atDepth ? `_${cmemsDepthLabel(ctx.depth).replace(" ", "")}` : ""}_${periodTag}.csv`, // the popup prefixes the station (its title)
+      fsuffix: `_${(extra || def).csv}${atDepth ? `_${weatherDepthLabel(ctx).replace(" ", "")}` : ""}_${periodTag}.csv`, // the popup prefixes the station (its title)
       periods, depths, markersOn: primary.values.length <= WEATHER_MARKERS_MAX_POINTS, addable: true,
       quantityLabel: extra ? `${def.label} and ${extra.label.toLowerCase()}` : def.label,
       quantityShort: extra ? extra.label : def.label,
