@@ -2986,7 +2986,7 @@
         <dt>MET Norway MEPS + WW3 waves</dt>
         <dd>MET Norway&rsquo;s own operational models, up to the current hour. Weather: MET Nordic &ndash; MET Norway&rsquo;s 1&nbsp;km analysis of the MEPS 2.5&nbsp;km model (HARMONIE-AROME) corrected with station observations &ndash; and MEPS forecasts, via Open-Meteo (model <code>metno_seamless</code>; Scandinavia, the Baltic, Finland and the nearby seas &ndash; elsewhere Open-Meteo fills in from ECMWF): temperature, dew point, humidity, pressure, precipitation, wind speed, gust and direction, visibility and weather code. Waves: MET Norway&rsquo;s WAVEWATCH III 4&nbsp;km model (the operational successor of MyWaveWAM 4&nbsp;km), read from MET Norway&rsquo;s THREDDS archive &ndash; significant wave height, peak and mean (T<sub>m02</sub>) period and mean direction for the North Sea, the Norwegian and Barents Seas and the waters around (four runs a day; for past days the first 24 hours of each day&rsquo;s 00 UTC run, for today the newest run). Chart periods up to 30 days. Surface maps (Mode: Surface) read MEPS itself, not Open-Meteo: its 2.5&nbsp;km grid straight from MET Norway&rsquo;s THREDDS run files (a run every 3 hours, published about 2&ndash;3 hours later; each hour from the newest run at or before it), with no Open-Meteo allowance to wait for; only within the MEPS area (its western edge runs from about 11&deg;&nbsp;W at 70&deg;&nbsp;N through 5&deg;&nbsp;W at 60&deg;&nbsp;N to 0&deg; at 52&deg;&nbsp;N, so the west of the West of Shetland and North Sea domains is empty).</dd>
         <dt>Copernicus Marine analysis</dt>
-        <dd>The Copernicus Marine Service&rsquo;s global ocean analysis and forecast, up to the current hour, read straight from its open cloud store (no login; Copernicus Marine licence, acknowledgement required): <b>physics</b> &ndash; Mercator Ocean&rsquo;s 1/12&deg; (about 8&nbsp;km) NEMO model (GLOBAL_ANALYSISFORECAST_PHY_001_024), hourly means at the surface: sea temperature and the surface current (speed, and the direction it flows <em>towards</em>; no tides in this model) &ndash; and <b>waves</b> &ndash; M&eacute;t&eacute;o-France&rsquo;s MFWAM 1/12&deg; wave model (GLOBAL_ANALYSISFORECAST_WAV_001_027): significant wave height, peak and mean (T<sub>m02</sub>) period and mean direction (from), every 3 hours, interpolated to the hours between. Daily analyses (with data assimilation of satellite and in-situ observations) followed by the forecast, so the newest hours are the first forecast hours. Sea points only; no weather values. Chart periods up to 90 days.</dd>
+        <dd>The Copernicus Marine Service&rsquo;s global ocean analysis and forecast, up to the current hour, read straight from its open cloud store (no login; Copernicus Marine licence, acknowledgement required): <b>physics</b> &ndash; Mercator Ocean&rsquo;s 1/12&deg; (about 8&nbsp;km) NEMO model (GLOBAL_ANALYSISFORECAST_PHY_001_024), hourly means at the surface: sea temperature and the surface current (speed, and the direction it flows <em>towards</em>; no tides in this model) &ndash; and <b>waves</b> &ndash; M&eacute;t&eacute;o-France&rsquo;s MFWAM 1/12&deg; wave model (GLOBAL_ANALYSISFORECAST_WAV_001_027): significant wave height, peak and mean (T<sub>m02</sub>) period and mean direction (from), every 3 hours, interpolated to the hours between. Daily analyses (with data assimilation of satellite and in-situ observations) followed by the forecast, so the newest hours are the first forecast hours. Sea points only; no weather values. Chart periods up to 90 days. The sea temperature and current charts have a <b>Depth</b> menu: the surface (the top model layer, about 0.5&nbsp;m, hourly means) or any of the model&rsquo;s 49 deeper levels down to 5,728&nbsp;m &ndash; read from its 3D fields, instantaneous values every 6 hours (00, 06, 12 and 18 UTC); levels below the model&rsquo;s sea floor have no values.</dd>
         <dt>DLP saver</dt>
         <dd>Saves the selected station's observations as a DLP file. Tick the parameters (those the station has reported recently), set the start and end (UTC) and the output file &ndash; the file goes to Downloads, or Browse picks another folder where the browser supports it &ndash; then OK. Sources with an archive can save any period from the start of their records, with no limit on its length &ndash; the window gives a rough download time per year (from about 1&nbsp;s for MeteoSwiss to 45&nbsp;s for NCEI GHCNh) and the time left while it fetches; METAR covers the last 7 days; the other sources only the hours the readout already shows. Data interval: 10-min (original) for DMI, KNMI, FMI and Rijkswaterstaat, Each report (original) for METAR and OGIMET &ndash; the source's own interval; the other sources are hourly as fetched, 1&nbsp;h one value per hour, 3&nbsp;h one per 3 hours with precipitation summed and the highest gust and temperature extremes over those 3 hours. Values are as reported, hours without a report are left out or written as NaN. Instrument makes and models come from WMO OSCAR/Surface (the WMO station registry) where it lists them for the station &ndash; for many stations it doesn't.</dd>
         <dt>Bright Sky (DWD)</dt>
@@ -7491,6 +7491,10 @@
     // hours} to the opener, which re-fetches and rewrites this window (see the Weather tab's
     // openWeatherSeries), or posts back {type:"geocalc-series-error", message} on failure.
     const periods = o.periods || null;
+    // depths: { options: [{ value, label }], selected } - a Depth menu right of the period menu;
+    // choosing one posts {type:"geocalc-series-depth", depth} to the opener, which answers as for
+    // a period.
+    const depths = o.depths || null;
     // overlay: { values, label, primaryLabel, csvColumn, color?, colorDark? } - a second series
     // drawn on the TOP chart, same y-axis and unit, in its own colour (e.g. wind gust over wind
     // speed; orange unless color is given), with a
@@ -7519,7 +7523,7 @@
 'h1{margin:0 0 8px;text-align:center;font-weight:700;font-size:calc(2.3rem - 6px)}' +
 '#zbtns{position:absolute;top:12px;right:16px;display:flex;gap:5px;z-index:4}' +
 '#pdwrap{position:absolute;top:12px;left:16px;display:flex;align-items:center;gap:8px;z-index:4;font:600 12px/1 inherit}' +
-'#pdsel{height:30px;font:600 13px/1 inherit;border:1px solid #9fb4b0;border-radius:6px;background:#fff;color:#17262a;padding:0 6px;cursor:pointer}' +
+'#pdsel,#dpsel{height:30px;font:600 13px/1 inherit;border:1px solid #9fb4b0;border-radius:6px;background:#fff;color:#17262a;padding:0 6px;cursor:pointer}' +
 '#pdmsg{font-weight:400;color:#55696d}' +
 '#zbtns button{width:30px;height:30px;font:700 17px/1 inherit;border:1px solid #9fb4b0;' +
 'background:#fff;color:#17262a;border-radius:6px;cursor:pointer;' +
@@ -7561,15 +7565,17 @@
 '#zbtns button{background:#16262a;color:#e8efed;border-color:#3e5458}#zbtns button:hover{background:#1b2c30}' +
 '.expbtn{background:#16262a;color:#e8efed;border-color:#3e5458}.expbtn:hover{background:#1b2c30}' +
 '#pklbl{color:#e8efed}.pklab{fill:#e8efed}.pkhi{fill:#f08a80}.pklo{fill:#7fca8f}' +
-'#pdsel{background:#16262a;color:#e8efed;border-color:#3e5458}#pdmsg{color:#93a7a4}}' +
+'#pdsel,#dpsel{background:#16262a;color:#e8efed;border-color:#3e5458}#pdmsg{color:#93a7a4}}' +
     // An overlay's own colour, when it has one (e.g. max temperature in red over min in blue).
     (overlay && overlay.color ? `.curve3{stroke:${overlay.color}}.mk3{fill:${overlay.color}}` +
       `@media(prefers-color-scheme:dark){.curve3{stroke:${overlay.colorDark || overlay.color}}.mk3{fill:${overlay.colorDark || overlay.color}}}` : "") +
 '</style></head><body>' +
-(periods
-  ? '<div id="pdwrap"><label for="pdsel">Period</label><select id="pdsel">' +
-    periods.options.map((p) => `<option value="${p.hours}"${p.hours === periods.selected ? " selected" : ""}>${escapeXml(p.label)}</option>`).join("") +
-    '</select><span id="pdmsg"></span></div>'
+(periods || depths
+  ? '<div id="pdwrap">' + (periods ? '<label for="pdsel">Period</label><select id="pdsel">' +
+    periods.options.map((p) => `<option value="${p.hours}"${p.hours === periods.selected ? " selected" : ""}>${escapeXml(p.label)}</option>`).join("") + '</select>' : '') +
+    (depths ? `<label for="dpsel"${periods ? ' style="margin-left:8px"' : ""}>Depth</label><select id="dpsel">` +
+    depths.options.map((x) => `<option value="${x.value}"${x.value === depths.selected ? " selected" : ""}>${escapeXml(x.label)}</option>`).join("") + '</select>' : '') +
+    '<span id="pdmsg"></span></div>'
   : '') +
 `<div id="zbtns"><label id="pklbl" title="${peaksTitle}">` +
 `<input type="checkbox" id="pkchk"${markers && markersOn ? " checked" : ""}>${markers ? "Markers" : "Peaks"}</label>` +
@@ -7749,9 +7755,11 @@
 'var yOf=function(v){return mT+(1-(v-yMin)/(yMax-yMin))*ph;};' +
 'function timeAt(clientX){var r=containerEl.getBoundingClientRect();var sx=(clientX-r.left)*(W/r.width);' +
 'var fr=(sx-mL)/pw;if(fr<0)fr=0;if(fr>1)fr=1;return vT0+fr*(vT1-vT0);}' +
+// (Tick labels with as many decimals as their step needs - 10.62, 10.64 - so none repeat.)
+'var td=decimals;if(yt.length>1){var tst=Math.abs(yt[1]-yt[0]);if(tst>0)td=Math.max(decimals,Math.min(6,Math.ceil(-Math.log10(tst)-1e-9)));}' +
 'var g="";for(var k=0;k<yt.length;k++){var yy=yOf(yt[k]).toFixed(1);' +
 'g+="<line class=\\"gl\\" x1=\\""+mL+"\\" y1=\\""+yy+"\\" x2=\\""+(mL+pw)+"\\" y2=\\""+yy+"\\"/>";' +
-'g+="<text class=\\"tl\\" x=\\""+(mL-8)+"\\" y=\\""+(yOf(yt[k])+3.5).toFixed(1)+"\\" text-anchor=\\"end\\">"+yt[k].toFixed(decimals)+"</text>";}' +
+'g+="<text class=\\"tl\\" x=\\""+(mL-8)+"\\" y=\\""+(yOf(yt[k])+3.5).toFixed(1)+"\\" text-anchor=\\"end\\">"+yt[k].toFixed(td)+"</text>";}' +
 'var NX=8;for(var j=0;j<=NX;j++){var tt=vT0+j/NX*(vT1-vT0);var x=xOf(tt).toFixed(1);var dd=new Date(tt);' +
 'g+="<line class=\\"gl\\" x1=\\""+x+"\\" y1=\\""+mT+"\\" x2=\\""+x+"\\" y2=\\""+(mT+ph)+"\\"/>";' +
 'g+="<text class=\\"tl\\" x=\\""+x+"\\" y=\\""+(mT+ph+20)+"\\" text-anchor=\\"middle\\">"+(dd.getMonth()+1)+"/"+dd.getDate()+" "+p2(dd.getHours())+":"+p2(dd.getMinutes())+"</text>";}' +
@@ -7837,12 +7845,14 @@
 'catch(e){say("Main window closed");}});' +
 'window.addEventListener("message",function(e){var d=e.data;if(d&&d.type==="geocalc-series-added")say(d.message);});})();' +
 // Period menu (if any): ask the opener for the new period; it rewrites this window when ready.
-'(function(){var sel=document.getElementById("pdsel");if(!sel)return;var msg=document.getElementById("pdmsg"),prev=sel.value;' +
-'sel.addEventListener("change",function(){var h=Number(sel.value);sel.disabled=true;msg.textContent="Loading\\u2026";' +
-'try{window.opener.postMessage({type:"geocalc-series-period",hours:h},"*");}' +
-'catch(e){sel.disabled=false;sel.value=prev;msg.textContent="The main window is closed.";}});' +
+// (The Depth menu likewise: {type:"geocalc-series-depth",depth}.)
+'(function(){var sels=[["pdsel","geocalc-series-period","hours"],["dpsel","geocalc-series-depth","depth"]].map(function(a){var s=document.getElementById(a[0]);return s?{el:s,type:a[1],key:a[2],prev:s.value}:null;}).filter(Boolean);' +
+'if(!sels.length)return;var msg=document.getElementById("pdmsg");' +
+'sels.forEach(function(S){S.el.addEventListener("change",function(){var m={type:S.type};m[S.key]=Number(S.el.value);sels.forEach(function(x){x.el.disabled=true;});msg.textContent="Loading\\u2026";' +
+'try{window.opener.postMessage(m,"*");}' +
+'catch(e){sels.forEach(function(x){x.el.disabled=false;x.el.value=x.prev;});msg.textContent="The main window is closed.";}});});' +
 'window.addEventListener("message",function(e){var d=e.data;if(d&&d.type==="geocalc-series-error"){' +
-'sel.disabled=false;sel.value=prev;msg.textContent=d.message||"Failed.";}});})();' +
+'sels.forEach(function(x){x.el.disabled=false;x.el.value=x.prev;});msg.textContent=d.message||"Failed.";}});})();' +
 'var chartTop=makeChartInstance(chart,Y,YLABEL,UNIT,SHOWZERO,DECIMALS1,false);' +
 'var chartBottom=HAS2?makeChartInstance(chart2,Y2,YLABEL2,UNIT2,false,DECIMALS2,ISCIRCULAR2):null;' +
 'function drawAll(){chartTop.draw();if(chartBottom)chartBottom.draw();}' +
@@ -14784,6 +14794,50 @@
     return reports.slice(0, last + 1);
   }
 
+  // The same model's 3D fields (50 levels, 0.5 m to the deepest sea floor): instantaneous values
+  // every 6 hours (00, 06, 12, 18 UTC) from 2022-06-01 into its forecast, float32 [time, 50, lat,
+  // lon], chunks [526, 1, 32, 32]; the depth axis runs deepest first (index 49 = 0.5 m). Depths
+  // (m) top down - the chart window's Depth menu for sea temperature and currents.
+  const CMEMS_3D_T_STORE = "https://s3.waw3-1.cloudferro.com/mdl-arco-geo-013/arco/GLOBAL_ANALYSISFORECAST_PHY_001_024/cmems_mod_glo_phy-thetao_anfc_0.083deg_PT6H-i_202406/geoChunked.zarr";
+  const CMEMS_3D_CUR_STORE = "https://s3.waw3-1.cloudferro.com/mdl-arco-geo-009/arco/GLOBAL_ANALYSISFORECAST_PHY_001_024/cmems_mod_glo_phy-cur_anfc_0.083deg_PT6H-i_202406/geoChunked.zarr";
+  const CMEMS_3D_T0 = Date.UTC(2022, 5, 1), CMEMS_3D_STEP = 6 * 3600e3;
+  const CMEMS_DEPTHS = [0.494, 1.541, 2.646, 3.819, 5.078, 6.441, 7.93, 9.573, 11.405, 13.467, 15.81, 18.496, 21.599, 25.211, 29.445, 34.434, 40.344,
+    47.374, 55.764, 65.807, 77.854, 92.326, 109.729, 130.666, 155.851, 186.126, 222.475, 266.04, 318.127, 380.213, 453.938, 541.089, 643.567, 763.333,
+    902.339, 1062.44, 1245.291, 1452.251, 1684.284, 1941.893, 2225.078, 2533.336, 2865.703, 3220.82, 3597.032, 3992.484, 4405.224, 4833.291, 5274.784, 5727.917];
+  const cmemsDepthLabel = (k) => `${CMEMS_DEPTHS[k] < 10 ? CMEMS_DEPTHS[k].toFixed(1) : Math.round(CMEMS_DEPTHS[k])} m`;
+  // The charts that have it (Source: Copernicus Marine analysis).
+  const CMEMS_DEPTH_CHARTS = ["weatherSeaTempValue", "weatherCurrentSpeedValue", "weatherCurrentDirValue"];
+  // Sea temperature and current at depth level k (1-49 of CMEMS_DEPTHS) over the last `hours`, as
+  // the readout's reports (6-hourly; the other fields empty).
+  async function fetchCopernicusDepthObservations(id, hours, k) {
+    const [lat, lon] = id.split(",").map(Number);
+    const latIdx = Math.round((lat + 80) * 12), lonIdx = Math.round((lon + 180) * 12) % 4320;
+    if (latIdx < 0 || latIdx > 2040) throw new Error("Copernicus Marine's global model covers 80° S to 90° N.");
+    const nowI = Math.floor((Date.now() - CMEMS_3D_T0) / CMEMS_3D_STEP), i0 = Math.max(0, nowI - Math.ceil(hours / 6) + 1);
+    const f32 = (b) => new Float32Array(b.buffer, b.byteOffset, b.length / 4);
+    const cell = (latIdx % 32) * 32 + (lonIdx % 32), key = (c) => `${c}.${49 - k}.${Math.floor(latIdx / 32)}.${Math.floor(lonIdx / 32)}`;
+    const [thetao, uo, vo] = await Promise.all([[CMEMS_3D_T_STORE, "thetao"], [CMEMS_3D_CUR_STORE, "uo"], [CMEMS_3D_CUR_STORE, "vo"]]
+      .map(([store, v]) => cmemsPointSeries(store, v, i0, nowI, 526, key, cell, 1024, f32)));
+    const ok = (x) => Number.isFinite(x) && Math.abs(x) < 1e30;
+    const reports = [];
+    for (let i = i0; i <= nowI; i++) {
+      const t = thetao[i - i0], u = uo[i - i0], v = vo[i - i0], cur = ok(u) && ok(v);
+      reports.push({
+        datetime: new Date(CMEMS_3D_T0 + i * CMEMS_3D_STEP).toISOString().replace(".000Z", "Z"),
+        temperature: null, humidity: null, dew_point: null, mslp: null, tendency: null, precip_1h: null,
+        wind_speed: null, wind_gust: null, wind_dir_deg: null, wind_dir_point: null, visibility_km: null, cloud_base_m: null, temp_min: null, temp_max: null, weather: null,
+        wave_hs: null, wave_tp: null, wave_tm: null, wave_dir: null,
+        sea_temp: ok(t) ? t : null,
+        current_speed: cur ? Math.hypot(u, v) : null,
+        current_dir: cur ? ((Math.atan2(u, v) * 180) / Math.PI + 360) % 360 : null,
+      });
+    }
+    let last = reports.length - 1;
+    while (last >= 0 && reports[last].sea_temp === null && reports[last].current_speed === null) last--;
+    if (last < 0) throw new Error(`No model values at ${cmemsDepthLabel(k)} here - it's below the sea floor in Copernicus Marine's model.`);
+    return reports.slice(0, last + 1);
+  }
+
   // --- Weather tab, Data: Models, Mode: Surface ---
   // A map of one parameter of the selected model at one hour, in its own window (wxSurfacePage):
   // the model's values on a grid over the window's view, coloured and contoured. Where the model has
@@ -17819,6 +17873,7 @@
       elId: el.id, sourceKey, stationId: document.getElementById("weatherStation").value,
       stationName: weatherShown.stationName, country: weatherShown.country, credit: weatherShown.credit,
       baseSeries: weatherShown.series,
+      depth: 0, // (CMEMS_DEPTHS level, for the charts with a Depth menu)
     };
     // The chart opens at its Period menu's selection: the model sources' readouts load more
     // (e.g. Open-Meteo's 10 days), which is cut to that.
@@ -17828,12 +17883,27 @@
       const lastT = Date.parse(series[series.length - 1].datetime);
       series = series.filter((o) => Date.parse(o.datetime) > lastT - periods.selected * WEATHER_HOUR_MS);
     }
+    weatherSeriesCtx.hours = periods ? periods.selected : null;
     renderWeatherSeries(series, null, periods);
+  }
+  // The chart's Depth menu, or null: Copernicus Marine analysis's sea temperature and currents -
+  // the surface hourly, deeper 6-hourly.
+  function weatherSeriesDepthsFor(ctx) {
+    if (ctx.sourceKey !== "cmemslatest" || !CMEMS_DEPTH_CHARTS.includes(ctx.elId)) return null;
+    return { options: CMEMS_DEPTHS.map((x, k) => ({ value: k, label: k ? cmemsDepthLabel(k) : "Surface (0.5 m)" })), selected: ctx.depth || 0 };
+  }
+  // A depth picked in the chart window's menu: the chart's period at that depth.
+  function onWeatherSeriesDepth(depth) {
+    const ctx = weatherSeriesCtx;
+    if (!ctx || !weatherSeriesDepthsFor(ctx) || !(depth >= 0 && depth < CMEMS_DEPTHS.length)) return;
+    ctx.depth = depth;
+    onWeatherSeriesPeriod(ctx.hours || LONG_DEFAULT_PERIOD_HOURS);
   }
 
   // A longer period's hourly reports for a source with an archive. DMI only fetches the
   // parameters that chart plots; MeteoSwiss files hold every parameter anyway.
   function fetchWeatherPeriod(ctx, hours) {
+    if (ctx.sourceKey === "cmemslatest" && ctx.depth) return fetchCopernicusDepthObservations(ctx.stationId, hours, ctx.depth);
     if (ctx.sourceKey === "dmi") return fetchDmiObservations(ctx.stationId, hours, DMI_SERIES_PARAMS[ctx.elId]);
     if (ctx.sourceKey === "geosphere") return fetchGeoSphereObservations(ctx.stationId, hours);
     if (ctx.sourceKey === "metno") return fetchFrostObservations(ctx.stationId, hours);
@@ -17867,6 +17937,7 @@
     const base = weatherSeriesPeriodsFor(ctx.sourceKey, ctx.baseSeries);
     if (!base || !base.options.some((p) => p.hours === hours)) return;
     const periods = { options: base.options, selected: hours };
+    ctx.hours = hours;
     if (["metoffice", "brightsky", "meteofrance", "meteireann", "wavenet"].includes(ctx.sourceKey)) {
       const series = ctx.baseSeries;
       const lastT = Date.parse(series[series.length - 1].datetime);
@@ -17876,7 +17947,7 @@
     }
     try {
       // (With the source: the model sources share their location ids, "lat,lon".)
-      const key = `${ctx.sourceKey}|${ctx.stationId}|${ctx.elId}|${hours}`;
+      const key = `${ctx.sourceKey}|${ctx.stationId}|${ctx.elId}|${hours}|${ctx.depth || 0}`;
       let cached = weatherPeriodCache.get(key);
       if (!cached || Date.now() - cached.at > WEATHER_CACHE_MS) {
         cached = { at: Date.now(), series: await fetchWeatherPeriod(ctx, hours) };
@@ -17893,7 +17964,10 @@
   // hours: the chosen period, or null for the readout's own 48/96 h.
   function renderWeatherSeries(series, hours, periods) {
     const ctx = weatherSeriesCtx;
-    const def = WEATHER_SERIES[ctx.elId];
+    let def = WEATHER_SERIES[ctx.elId];
+    // (Below the surface: the labels name the depth.)
+    const depths = weatherSeriesDepthsFor(ctx), atDepth = depths && ctx.depth ? ` at ${cmemsDepthLabel(ctx.depth)}` : "";
+    if (atDepth) def = { ...def, label: def.label + atDepth, secondary: def.secondary && { ...def.secondary, label: def.secondary.label + atDepth } };
     if (def.prepare) series = def.prepare(series);
     const spec = weatherGridSpec(series, def.get);
     const primary = weatherSeriesGrid(series, def.get, false, spec);
@@ -17917,7 +17991,7 @@
     const every = stepH === 1 ? "hourly" : `every ${stepH} hours`;
     // GeoSphere's long periods come from its klima archive, not TAWES (see fetchGeoSphereKlimaHourly).
     const credit = ctx.sourceKey === "geosphere" && hours > GEOSPHERE_TAWES_MAX_HOURS ? "GeoSphere Austria · klima hourly archive"
-      : ctx.credit + openMeteoModelNote(ctx.sourceKey, ctx.stationId, ctx.elId);
+      : ctx.credit + openMeteoModelNote(ctx.sourceKey, ctx.stationId, ctx.elId) + (atDepth ? ` · 3D fields${atDepth}, instantaneous` : "");
     const methodLabel = `${credit}, ${every}${filled ? `, ${filled} missing value${filled === 1 ? "" : "s"} filled` : ""}` +
       (gapSteps ? `, gaps over ${WEATHER_BRIDGE_HOURS} h left blank` : "");
     let win;
@@ -17957,8 +18031,8 @@
     win.document.write(buildTideSeriesHtml({
       levels: primary.values, t0: primary.t0, dt: primary.step,
       location: `${ctx.stationName}, ${ctx.country}`, range, methodLabel, dlp,
-      fsuffix: `_${(extra || def).csv}_${periodTag}.csv`, // the popup prefixes the station (its title)
-      periods, markersOn: primary.values.length <= WEATHER_MARKERS_MAX_POINTS, addable: true,
+      fsuffix: `_${(extra || def).csv}${atDepth ? `_${cmemsDepthLabel(ctx.depth).replace(" ", "")}` : ""}_${periodTag}.csv`, // the popup prefixes the station (its title)
+      periods, depths, markersOn: primary.values.length <= WEATHER_MARKERS_MAX_POINTS, addable: true,
       quantityLabel: extra ? `${def.label} and ${extra.label.toLowerCase()}` : def.label,
       quantityShort: extra ? extra.label : def.label,
       unit: def.unit, yAxisLabel: overlay ? `${def.label} / ${def.overlay.label.toLowerCase()} [${def.unit}]` : `${def.label} [${def.unit}]`,
@@ -20498,6 +20572,7 @@
       if (savedSeriesWin && e.source === savedSeriesWin) onSavedSeriesMessage(d);
       if (!weatherSeriesWin || e.source !== weatherSeriesWin) return;
       if (d.type === "geocalc-series-period") onWeatherSeriesPeriod(Number(d.hours));
+      if (d.type === "geocalc-series-depth") onWeatherSeriesDepth(Number(d.depth));
       if (d.type === "geocalc-series-add") {
         try { weatherSeriesWin.postMessage({ type: "geocalc-series-added", message: addShownWeatherSeries(String(d.title || "")) }, "*"); } catch {}
       }
