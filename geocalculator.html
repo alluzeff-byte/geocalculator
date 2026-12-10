@@ -26976,6 +26976,10 @@
   // (which redraws the tab) and redraws the window's image in place.
   const SAT_FULL_BOXES = [["satCoast", "Coastlines & borders"], ["satGrid", "Lat/lon grid"], ["satFronts", "DWD fronts & isobars"], ["satIcon", "ICON isobars"], ["satFrames", "Image outlines"]];
   let satFullWin = null, satFullGen = 0;
+  // The full-screen window's Location box (Around a point: the red cross on the point) - its own,
+  // kept for the next window.
+  let satFullLoc = true;
+  window.__satFullLoc = (on) => { satFullLoc = !!on; };
   window.__satFullToggle = (id, on) => {
     const el = document.getElementById(id);
     if (!el || !SAT_FULL_BOXES.some((b) => b[0] === id)) return;
@@ -26998,8 +27002,10 @@
     if (!win) { satError("The image window was blocked. Please allow pop-ups and try again."); return; }
     satFullWin = win;
     if (win !== reuse) try { win.moveTo(0, 0); win.resizeTo(w, h); } catch {}
+    const point = !!(box && box.point);
     const boxes = grid ? '<span class="ov">' + SAT_FULL_BOXES.filter(([id]) => id !== "satFrames" || source === "hires").map(([id, label]) =>
-      `<label><input type="checkbox" data-id="${id}"${document.getElementById(id).checked ? " checked" : ""}> ${escapeXml(label)}</label>`).join("") + "</span>" : "";
+      `<label><input type="checkbox" data-id="${id}"${document.getElementById(id).checked ? " checked" : ""}> ${escapeXml(label)}</label>`).join("") +
+      (point ? `<label title="The red cross on the point the area is centred on"><input type="checkbox" id="loc"${satFullLoc ? " checked" : ""}> Location</label>` : "") + "</span>" : "";
     const page = (body) => {
       win.document.open();
       win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeXml(caption)}</title><style>` +
@@ -27009,12 +27015,14 @@
         ".bar{gap:12px;font-size:11px}.bar b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto}" +
         ".bar .ov{opacity:1;display:flex;gap:10px;font-size:11px;flex:none}.bar .ov label{display:flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}.bar .ov input{margin:0;width:12px;height:12px;cursor:pointer}" +
         ".bar>span:last-child{display:flex;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar>span:last-child button{flex:none;font-size:11px;padding:2px 8px}" +
+        ".locm{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:none;display:none;z-index:2}.locm::before,.locm::after{content:'';position:absolute;background:#ff3b30;box-shadow:0 0 0 1px rgba(0,0,0,.6)}" +
+        ".locm::before{left:10px;top:0;width:2px;height:22px}.locm::after{top:10px;left:0;height:2px;width:22px}" +
         "#v{height:calc(100% - 30px);position:relative}#v img.main{display:block;width:100%;height:100%;object-fit:contain}#v svg.hl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}.leg{position:fixed;right:10px;bottom:10px;width:320px;background:#fff;border-radius:4px}" +
         `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b>${boxes}<span>${escapeXml(credit)} · Wheel zooms${grid ? ` · double-click opens the original resolution${source === "hires" ? " · click a label to highlight its image, double-click it to open it" : ""}` : ""} · right-click copies or saves · Esc closes` +
         '<button type="button" onclick="window.close()">Close</button></span></div>' + body +
         '<script>document.addEventListener("keydown",function(e){if(e.key==="Escape")window.close();});' +
         // (A box: the tab's own is ticked and the image drawn again - all the boxes wait meanwhile.)
-        'document.querySelectorAll(".ov input").forEach(function(b){b.addEventListener("change",function(){if(!window.opener||!window.opener.__satFullToggle)return;' +
+        'document.querySelectorAll(".ov input[data-id]").forEach(function(b){b.addEventListener("change",function(){if(!window.opener||!window.opener.__satFullToggle)return;' +
         'document.querySelectorAll(".ov input").forEach(function(x){x.disabled=true;});var m=document.querySelector("#v img.main");if(m)m.style.opacity=".5";' +
         'window.opener.__satFullToggle(b.dataset.id,b.checked);});});<\/script></body></html>');
       win.document.close();
@@ -27040,7 +27048,13 @@
       const dataUrl = await new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(blob); });
       const prefix = !grid ? "METNorway" : product.radar ? `MetOffice_${product.key}` : product.gibs ? `NASA_${product.key}` : `EUMETSAT_${product.key}`;
       page(`<div id="v"><img class="main" src="${dataUrl}" alt="${escapeXml(caption)}"${shotT != null ? ` data-t="${shotT}"` : ""}>` +
-        (grid ? '<svg id="hl" class="hl" preserveAspectRatio="xMidYMid meet"></svg>' : "") + "</div>" +
+        (grid ? '<svg id="hl" class="hl" preserveAspectRatio="xMidYMid meet"></svg>' : "") + (point ? '<div class="locm" id="locm"></div>' : "") + "</div>" +
+        // (The Location cross: on the image's centre - the point - wherever zooming and dragging
+        // put it, at its own size.)
+        (point ? '<script>(function(){var cb=document.getElementById("loc"),m=document.getElementById("locm"),im=document.querySelector("#v img.main"),v=document.getElementById("v");' +
+          'function f(){if(cb.checked){var r=im.getBoundingClientRect(),q=v.getBoundingClientRect();m.style.left=(r.left+r.width/2-q.left)+"px";m.style.top=(r.top+r.height/2-q.top)+"px";}' +
+          'm.style.display=cb.checked?"block":"none";requestAnimationFrame(f);}f();' +
+          'cb.addEventListener("change",function(){try{window.opener.__satFullLoc(cb.checked);}catch(e){}});})();<\/script>' : "") +
         (grid && product.ascat ? `<img class="leg" src="${escapeXml(SAT_ASCAT_LEGEND)}" alt="Wind speed, m/s">` : "") +
         `<script>(${popupImageViewer.toString()})(${JSON.stringify({ box: "#v", sel: "#v img.main,#v svg.hl", cur: "#v img.main", prefix })});<\/script>` +
         // (A click on an image's label or outline highlights it, in the tab too - after a moment, in
