@@ -26976,16 +26976,17 @@
   // (which redraws the tab) and redraws the window's image in place.
   const SAT_FULL_BOXES = [["satCoast", "Coastlines & borders"], ["satGrid", "Lat/lon grid"], ["satFronts", "DWD fronts & isobars"], ["satIcon", "ICON isobars"], ["satFrames", "Image outlines"]];
   let satFullWin = null, satFullGen = 0;
-  // The image windows' Location box (red crosses, named, on the saved locations - Location_Geo.xlsx,
-  // the Waves tab's list - that lie in the image): one choice, kept for the next window.
-  let satFullLoc = true;
+  // The image windows' Location box (small red circles, named, on the saved locations of the red
+  // group - Location_Geo.xlsx, the Waves tab's list - that lie in the image): off at first; one
+  // choice, kept for the next window.
+  let satFullLoc = false;
   window.__satFullLoc = (on) => { satFullLoc = !!on; };
-  // The saved locations in BBOX (LAEA m) as { n: name, x, y: LAEA m }.
+  // The red group's saved locations in BBOX (LAEA m) as { n: name, x, y: LAEA m }.
   function satLocsIn(bbox) {
     const out = [];
     if (!bbox) return out;
     (typeof savedLocations !== "undefined" ? savedLocations : []).forEach((l) => {
-      if (!Number.isFinite(l.lat) || !Number.isFinite(l.lon) || Math.abs(l.lat) > 85) return;
+      if (String(l.group) !== "1" || !Number.isFinite(l.lat) || !Number.isFinite(l.lon) || Math.abs(l.lat) > 85) return;
       const [x, y] = satLaea(l.lat, l.lon);
       if (x >= bbox[0] && x <= bbox[2] && y >= bbox[1] && y <= bbox[3]) out.push({ n: l.name, x: Math.round(x), y: Math.round(y) });
     });
@@ -26995,17 +26996,16 @@
   const satLocFracs = (bbox) => satLocsIn(bbox).map((l) => ({ n: l.n, fx: (l.x - bbox[0]) / (bbox[2] - bbox[0]), fy: (bbox[3] - l.y) / (bbox[3] - bbox[1]) }));
   // (JSON for a script in the page.)
   const satLocJson = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
-  // A window's Location box, crosses and style. satLocScript: for images shown with object-fit:
-  // contain in BOX (the one in view picked by IMG) - the crosses (P: satLocFracs) kept on their
+  // A window's Location box, circles and style. satLocScript: for images shown with object-fit:
+  // contain in BOX (the one in view picked by IMG) - the circles (P: satLocFracs) kept on their
   // places wherever zooming and dragging put the image, at their own size.
-  const SAT_LOC_CSS = ".locm{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;pointer-events:none;display:none;z-index:2}.locm::before,.locm::after{content:'';position:absolute;background:#ff3b30;box-shadow:0 0 0 1px rgba(0,0,0,.6)}" +
-    ".locm::before{left:7px;top:0;width:2px;height:16px}.locm::after{top:7px;left:0;height:2px;width:16px}" +
-    ".locm span{position:absolute;left:15px;top:-1px;font:600 11px -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}";
-  const satLocLabel = (count) => `<label title="${count ? `Red crosses on the saved locations (Location_Geo.xlsx) in this image: ${count}` : (typeof savedLocations !== "undefined" && savedLocations.length ? "None of the saved locations (Location_Geo.xlsx) is in this image" : "The saved locations (Location_Geo.xlsx) aren't loaded")}"><input type="checkbox" id="loc"${satFullLoc ? " checked" : ""}> Location</label>`;
-  // (The crosses' elements, made in the window: SAT_LOC_MAKE(P) - P with .el.)
+  const SAT_LOC_CSS = ".locm{position:absolute;width:6px;height:6px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#ff3b30;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none;display:none;z-index:2}" +
+    ".locm span{position:absolute;left:10px;top:-6px;font:600 11px -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}";
+  const satLocLabel = (count) => `<label title="${count ? `Red circles on the saved locations of the red group (Location_Geo.xlsx) in this image: ${count}` : (typeof savedLocations !== "undefined" && savedLocations.length ? "None of the red group's saved locations (Location_Geo.xlsx) is in this image" : "The saved locations (Location_Geo.xlsx) aren't loaded")}"><input type="checkbox" id="loc"${satFullLoc ? " checked" : ""}> Location</label>`;
+  // (The circles' elements, made in the window: SAT_LOC_MAKE(P) - P with .el.)
   const SAT_LOC_MAKE = 'function locMake(P,v){P.forEach(function(l){var d=document.createElement("div"),s=document.createElement("span");d.className="locm";s.textContent=l.n;d.appendChild(s);v.appendChild(d);l.el=d;});}' +
-    // (locNames: a name drawn only where it doesn't overlap one already drawn - the cross stays.)
-    'function locNames(P){var put=[];P.forEach(function(l){if(!l.on)return;var b=[l.px+7,l.py-8,l.px+12+l.n.length*6.3,l.py+6],ok=true;' +
+    // (locNames: a name drawn only where it doesn't overlap one already drawn - the circle stays.)
+    'function locNames(P){var put=[];P.forEach(function(l){if(!l.on)return;var b=[l.px+6,l.py-8,l.px+10+l.n.length*6.3,l.py+6],ok=true;' +
     'for(var k=0;k<put.length&&ok;k++){var q=put[k];if(b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])ok=false;}if(ok)put.push(b);l.el.firstChild.style.visibility=ok?"visible":"hidden";});}' +
     'function locTell(on){var o=window.opener;for(var k=0;o&&k<6;k++){try{if(o.__satFullLoc){o.__satFullLoc(on);break;}o=o.opener;}catch(e){break;}}}';
   const satLocScript = (P, box, img) => `<script>(function(){${SAT_LOC_MAKE}var P=${satLocJson(P)},cb=document.getElementById("loc"),v=document.querySelector(${JSON.stringify(box)});locMake(P,v);` +
@@ -27427,7 +27427,7 @@
       view.m = Math.max(O.res / 4, Math.min(view.m0, view.m));
       view.cx = Math.max(A[0], Math.min(A[2], view.cx)); view.cy = Math.max(A[1], Math.min(A[3], view.cy));
     }
-    // (The Location crosses: on the saved locations, O.locs - LAEA m - when ticked and in view.)
+    // (The Location circles: on the red group's saved locations, O.locs - LAEA m - when ticked and in view.)
     var lc = document.getElementById("loc");
     locMake(O.locs, st);
     function locDraw() {
