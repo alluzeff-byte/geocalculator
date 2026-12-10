@@ -26976,33 +26976,43 @@
   // (which redraws the tab) and redraws the window's image in place.
   const SAT_FULL_BOXES = [["satCoast", "Coastlines & borders"], ["satGrid", "Lat/lon grid"], ["satFronts", "DWD fronts & isobars"], ["satIcon", "ICON isobars"], ["satFrames", "Image outlines"]];
   let satFullWin = null, satFullGen = 0;
-  // The full-screen window's Location box (the red cross on the tab's point, in any area that
-  // holds it) - its own, kept for the next window.
+  // The image windows' Location box (red crosses, named, on the saved locations - Location_Geo.xlsx,
+  // the Waves tab's list - that lie in the image): one choice, kept for the next window.
   let satFullLoc = true;
   window.__satFullLoc = (on) => { satFullLoc = !!on; };
-  // The point (the Latitude / Longitude boxes), LAEA m - null when they hold none.
-  function satLocLaea() {
-    const lat = parseFloat(document.getElementById("satLat").value), lon = parseFloat(document.getElementById("satLon").value);
-    return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 85 && Math.abs(lon) <= 180 ? satLaea(lat, lon) : null;
+  // The saved locations in BBOX (LAEA m) as { n: name, x, y: LAEA m }.
+  function satLocsIn(bbox) {
+    const out = [];
+    if (!bbox) return out;
+    (typeof savedLocations !== "undefined" ? savedLocations : []).forEach((l) => {
+      if (!Number.isFinite(l.lat) || !Number.isFinite(l.lon) || Math.abs(l.lat) > 85) return;
+      const [x, y] = satLaea(l.lat, l.lon);
+      if (x >= bbox[0] && x <= bbox[2] && y >= bbox[1] && y <= bbox[3]) out.push({ n: l.name, x: Math.round(x), y: Math.round(y) });
+    });
+    return out;
   }
-  // Where the point lies in an image of BBOX (LAEA m), as fractions from its top left; null outside.
-  function satLocFrac(bbox) {
-    const q = satLocLaea();
-    if (!q || !bbox) return null;
-    const fx = (q[0] - bbox[0]) / (bbox[2] - bbox[0]), fy = (bbox[3] - q[1]) / (bbox[3] - bbox[1]);
-    return fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1 ? [fx, fy] : null;
-  }
-  // A window's Location box, cross and style (for images shown with object-fit: contain in BOX,
-  // the one in view picked by IMG): the cross kept on the point P (satLocFrac; null - outside the
-  // image, the box is there but no cross) wherever zooming and dragging put the image.
-  const SAT_LOC_CSS = ".locm{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:none;display:none;z-index:2}.locm::before,.locm::after{content:'';position:absolute;background:#ff3b30;box-shadow:0 0 0 1px rgba(0,0,0,.6)}" +
-    ".locm::before{left:10px;top:0;width:2px;height:22px}.locm::after{top:10px;left:0;height:2px;width:22px}";
-  const satLocLabel = (inside) => `<label title="${inside ? "The red cross on the point (the Latitude and Longitude boxes)" : "The point (the Latitude and Longitude boxes) is outside this image"}"><input type="checkbox" id="loc"${satFullLoc ? " checked" : ""}> Location</label>`;
-  const satLocScript = (P, box, img) => `<script>(function(){var P=${JSON.stringify(P)},cb=document.getElementById("loc"),v=document.querySelector(${JSON.stringify(box)}),m=document.createElement("div");m.className="locm";v.appendChild(m);` +
-    `function f(){var im=document.querySelector(${JSON.stringify(img)}),on=!!(P&&cb.checked&&im&&im.naturalWidth);if(on){var r=im.getBoundingClientRect(),q=v.getBoundingClientRect(),k=Math.min(r.width/im.naturalWidth,r.height/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;` +
-    'm.style.left=(r.left+(r.width-w)/2+P[0]*w-q.left)+"px";m.style.top=(r.top+(r.height-h)/2+P[1]*h-q.top)+"px";}' +
-    'm.style.display=on?"block":"none";requestAnimationFrame(f);}f();' +
-    'cb.addEventListener("change",function(){var o=window.opener;for(var k=0;o&&k<6;k++){try{if(o.__satFullLoc){o.__satFullLoc(cb.checked);break;}o=o.opener;}catch(e){break;}}});})();<\/script>';
+  // ... and as fractions of an image of BBOX from its top left: { n, fx, fy }.
+  const satLocFracs = (bbox) => satLocsIn(bbox).map((l) => ({ n: l.n, fx: (l.x - bbox[0]) / (bbox[2] - bbox[0]), fy: (bbox[3] - l.y) / (bbox[3] - bbox[1]) }));
+  // (JSON for a script in the page.)
+  const satLocJson = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
+  // A window's Location box, crosses and style. satLocScript: for images shown with object-fit:
+  // contain in BOX (the one in view picked by IMG) - the crosses (P: satLocFracs) kept on their
+  // places wherever zooming and dragging put the image, at their own size.
+  const SAT_LOC_CSS = ".locm{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;pointer-events:none;display:none;z-index:2}.locm::before,.locm::after{content:'';position:absolute;background:#ff3b30;box-shadow:0 0 0 1px rgba(0,0,0,.6)}" +
+    ".locm::before{left:7px;top:0;width:2px;height:16px}.locm::after{top:7px;left:0;height:2px;width:16px}" +
+    ".locm span{position:absolute;left:15px;top:-1px;font:600 11px -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}";
+  const satLocLabel = (count) => `<label title="${count ? `Red crosses on the saved locations (Location_Geo.xlsx) in this image: ${count}` : (typeof savedLocations !== "undefined" && savedLocations.length ? "None of the saved locations (Location_Geo.xlsx) is in this image" : "The saved locations (Location_Geo.xlsx) aren't loaded")}"><input type="checkbox" id="loc"${satFullLoc ? " checked" : ""}> Location</label>`;
+  // (The crosses' elements, made in the window: SAT_LOC_MAKE(P) - P with .el.)
+  const SAT_LOC_MAKE = 'function locMake(P,v){P.forEach(function(l){var d=document.createElement("div"),s=document.createElement("span");d.className="locm";s.textContent=l.n;d.appendChild(s);v.appendChild(d);l.el=d;});}' +
+    // (locNames: a name drawn only where it doesn't overlap one already drawn - the cross stays.)
+    'function locNames(P){var put=[];P.forEach(function(l){if(!l.on)return;var b=[l.px+7,l.py-8,l.px+12+l.n.length*6.3,l.py+6],ok=true;' +
+    'for(var k=0;k<put.length&&ok;k++){var q=put[k];if(b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])ok=false;}if(ok)put.push(b);l.el.firstChild.style.visibility=ok?"visible":"hidden";});}' +
+    'function locTell(on){var o=window.opener;for(var k=0;o&&k<6;k++){try{if(o.__satFullLoc){o.__satFullLoc(on);break;}o=o.opener;}catch(e){break;}}}';
+  const satLocScript = (P, box, img) => `<script>(function(){${SAT_LOC_MAKE}var P=${satLocJson(P)},cb=document.getElementById("loc"),v=document.querySelector(${JSON.stringify(box)});locMake(P,v);` +
+    `function f(){var im=document.querySelector(${JSON.stringify(img)}),on=!!(cb.checked&&im&&im.naturalWidth);if(on){var r=im.getBoundingClientRect(),q=v.getBoundingClientRect(),k=Math.min(r.width/im.naturalWidth,r.height/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,x0=r.left+(r.width-w)/2-q.left,y0=r.top+(r.height-h)/2-q.top;` +
+    'var key=[x0,y0,w].join();if(key!==last){last=key;P.forEach(function(l){l.px=x0+l.fx*w;l.py=y0+l.fy*h;l.on=true;l.el.style.left=l.px+"px";l.el.style.top=l.py+"px";});locNames(P);}}else last=null;' +
+    'P.forEach(function(l){l.el.style.display=on?"block":"none";});requestAnimationFrame(f);}var last=null;f();' +
+    'cb.addEventListener("change",function(){locTell(cb.checked);});})();<\/script>';
   window.__satFullToggle = (id, on) => {
     const el = document.getElementById(id);
     if (!el || !SAT_FULL_BOXES.some((b) => b[0] === id)) return;
@@ -27025,11 +27035,11 @@
     if (!win) { satError("The image window was blocked. Please allow pop-ups and try again."); return; }
     satFullWin = win;
     if (win !== reuse) try { win.moveTo(0, 0); win.resizeTo(w, h); } catch {}
-    // (Where the point lies in the image; null outside it.)
-    const point = box ? satLocFrac(box.bbox) : null;
+    // (The saved locations in the image.)
+    const locs = box ? satLocFracs(box.bbox) : [];
     const boxes = grid ? '<span class="ov">' + SAT_FULL_BOXES.filter(([id]) => id !== "satFrames" || source === "hires").map(([id, label]) =>
       `<label><input type="checkbox" data-id="${id}"${document.getElementById(id).checked ? " checked" : ""}> ${escapeXml(label)}</label>`).join("") +
-      satLocLabel(!!point) + "</span>" : "";
+      satLocLabel(locs.length) + "</span>" : "";
     const page = (body) => {
       win.document.open();
       win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeXml(caption)}</title><style>` +
@@ -27072,7 +27082,7 @@
       const prefix = !grid ? "METNorway" : product.radar ? `MetOffice_${product.key}` : product.gibs ? `NASA_${product.key}` : `EUMETSAT_${product.key}`;
       page(`<div id="v"><img class="main" src="${dataUrl}" alt="${escapeXml(caption)}"${shotT != null ? ` data-t="${shotT}"` : ""}>` +
         (grid ? '<svg id="hl" class="hl" preserveAspectRatio="xMidYMid meet"></svg>' : "") + "</div>" +
-        (grid ? satLocScript(point, "#v", "#v img.main") : "") +
+        (grid ? satLocScript(locs, "#v", "#v img.main") : "") +
         (grid && product.ascat ? `<img class="leg" src="${escapeXml(SAT_ASCAT_LEGEND)}" alt="Wind speed, m/s">` : "") +
         `<script>(${popupImageViewer.toString()})(${JSON.stringify({ box: "#v", sel: "#v img.main,#v svg.hl", cur: "#v img.main", prefix })});<\/script>` +
         // (A click on an image's label or outline highlights it, in the tab too - after a moment, in
@@ -27356,7 +27366,7 @@
       const credit = satSource() === "radar" ? "Met Office, CC BY-SA" : satSource() === "hires" ? satCredit(product) : "© EUMETSAT";
       if (product.sensor === "Sentinel-3") await satCdseCheck();
       const res = satNativeRes(product);
-      const O = { id, bbox: box.bbox, res, loc: satLocLaea(), focus: focus || null, prefix: (product.gibs ? "NASA_" : product.radar ? "MetOffice_" : "EUMETSAT_") + product.key + (frame ? "_single" : ""), t: frame ? frame.t0 : sat.t, single: !!frame, coast, home: frame && home ? home.map(Math.round) : null };
+      const O = { id, bbox: box.bbox, res, locs: satLocsIn(box.bbox), focus: focus || null, prefix: (product.gibs ? "NASA_" : product.radar ? "MetOffice_" : "EUMETSAT_") + product.key + (frame ? "_single" : ""), t: frame ? frame.t0 : sat.t, single: !!frame, coast, home: frame && home ? home.map(Math.round) : null };
       win.document.open();
       win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeXml(caption)} \u2013 detail</title><style>` +
         "html,body{margin:0;height:100%;background:#1b1f24;color:#e8eaed;font:13px -apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}" +
@@ -27367,11 +27377,11 @@
         ".bar label{display:flex;align-items:center;gap:3px;cursor:pointer;flex:none}.bar label input{margin:0;width:12px;height:12px;cursor:pointer}" + SAT_LOC_CSS +
         `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b><span id="msg"></span><span id="busy"></span>` +
         `<label title="Natural Earth coastlines and borders over the image"><input type="checkbox" id="coast"${coast ? " checked" : ""}> Coastlines &amp; borders</label>` +
-        satLocLabel(!!O.loc && O.loc[0] >= box.bbox[0] && O.loc[0] <= box.bbox[2] && O.loc[1] >= box.bbox[1] && O.loc[1] <= box.bbox[3]) +
+        satLocLabel(O.locs.length) +
         `<span class="cr">${escapeXml(note + credit)} \u00b7 wheel zooms, drag moves${frame ? ", double-click or 0 goes back to the first view (zoom out for the whole image)" : ", click a label to highlight its image, double-click it to open it, double-click elsewhere or 0 shows all"} \u00b7 Esc closes</span>` +
         '<button id="save" title="Save the part in view, as loaded">Save view</button><button onclick="window.close()">Close</button></div>' +
-        `<div id="st"><img id="pv" alt=""${preview ? ` src="${preview}"` : ' style="display:none"'}><img id="dt" alt=""><svg id="hl" preserveAspectRatio="none" style="overflow:visible"></svg><div class="locm" id="locm"></div></div>` +
-        `<script>(${satDetailPage.toString()})(${JSON.stringify(O)});<\/script></body></html>`);
+        `<div id="st"><img id="pv" alt=""${preview ? ` src="${preview}"` : ' style="display:none"'}><img id="dt" alt=""><svg id="hl" preserveAspectRatio="none" style="overflow:visible"></svg></div>` +
+        `<script>${SAT_LOC_MAKE};(${satDetailPage.toString()})(${satLocJson(O)});<\/script></body></html>`);
       win.document.close();
       win.focus();
       // (Forgotten once the window closes.)
@@ -27417,14 +27427,20 @@
       view.m = Math.max(O.res / 4, Math.min(view.m0, view.m));
       view.cx = Math.max(A[0], Math.min(A[2], view.cx)); view.cy = Math.max(A[1], Math.min(A[3], view.cy));
     }
-    // (The Location cross: on the point, O.loc - LAEA m - when ticked and in view.)
-    var lc = document.getElementById("loc"), lm = document.getElementById("locm");
+    // (The Location crosses: on the saved locations, O.locs - LAEA m - when ticked and in view.)
+    var lc = document.getElementById("loc");
+    locMake(O.locs, st);
     function locDraw() {
-      var e = edges(), on = !!(O.loc && lc.checked && O.loc[0] >= e[0] && O.loc[0] <= e[2] && O.loc[1] >= e[1] && O.loc[1] <= e[3]);
-      if (on) { lm.style.left = (O.loc[0] - e[0]) / view.m + "px"; lm.style.top = (e[3] - O.loc[1]) / view.m + "px"; }
-      lm.style.display = on ? "block" : "none";
+      var e = edges();
+      O.locs.forEach(function (l) {
+        var on = lc.checked && l.x >= e[0] && l.x <= e[2] && l.y >= e[1] && l.y <= e[3];
+        l.on = on;
+        if (on) { l.px = (l.x - e[0]) / view.m; l.py = (e[3] - l.y) / view.m; l.el.style.left = l.px + "px"; l.el.style.top = l.py + "px"; }
+        l.el.style.display = on ? "block" : "none";
+      });
+      locNames(O.locs);
     }
-    lc.addEventListener("change", function () { locDraw(); var op = tab(); if (op && op.__satFullLoc) op.__satFullLoc(lc.checked); });
+    lc.addEventListener("change", function () { locDraw(); locTell(lc.checked); });
     function draw() {
       place(pv, A);
       if (cur) { place(dt, cur.bb); place(hl, cur.bb); }
@@ -27645,14 +27661,14 @@
       '<button id="prev" title="Previous frame (left arrow)">&#9664;</button><button id="play" title="Play / pause (space)">Pause</button><button id="next" title="Next frame (right arrow)">&#9654;</button>' +
       '<select id="spd" title="Time per frame"><option value="200">Fast</option><option value="450" selected>Normal</option><option value="1000">Slow</option></select>' +
       '<label title="How far back the animation goes from the shown image">Period <select id="per"></select></label>' +
-      '<input type="range" id="t" min="0" value="0"><span id="lab"></span><span id="msg"></span>' + (box ? satLocLabel(!!satLocFrac(box.bbox)) : "") +
+      '<input type="range" id="t" min="0" value="0"><span id="lab"></span><span id="msg"></span>' + (box ? satLocLabel(satLocsIn(box.bbox).length) : "") +
       `<span class="cr">${escapeXml(credit)}</span><button id="helpBtn" title="What the images show, and the controls">Help</button>` +
       '<button id="save" title="Save the animation as a GIF file (up to 1200 px wide, at the chosen speed)">Save</button>' +
       '<button onclick="window.close()">Close</button></div>' +
       `<div id="stage">${legend ? `<img id="legend" src="${escapeXml(legend)}" alt="Wind speed, m/s">` : ""}</div><div id="help" hidden>${help}</div>` +
       `<script>var satComposeParts = ${satComposeParts.toString()};\n(${popupImageViewer.toString()})(${JSON.stringify({ box: "#stage", sel: "#stage img.f", cur: "#stage img.f.on", prefix: name })});\n(${satAnimationPage.toString()})(${JSON.stringify(frames).replace(/</g, "\\u003c")}, ` +
       `${JSON.stringify({ name, encoder: GIFENC_URL, periods, period, rain, scale, who }).replace(/</g, "\\u003c")});<\/script>` +
-      (box ? satLocScript(satLocFrac(box.bbox), "#stage", "#stage img.f.on") : "") + "</body></html>");
+      (box ? satLocScript(satLocFracs(box.bbox), "#stage", "#stage img.f.on") : "") + "</body></html>");
     win.document.close();
     win.focus();
   }
