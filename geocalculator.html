@@ -1635,7 +1635,7 @@
             <option value="bv" data-cat="ocean">Brunt–Väisälä frequency</option>
             <option value="sun" data-cat="misc">Sunrise &amp; sunset</option>
           </select>
-          <button type="button" class="param-swap" id="paramSwapBtn" title="Swap which value is calculated - dew point: dew point → relative humidity → air temperature; barometric pressure and wind speed: value at a new height ↔ height of a new value; water density: density → temperature → salinity → pressure; depth: depth ↔ pressure; potential temperature ↔ in-situ temperature; speed of sound: speed → temperature → salinity → pressure"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m17 1 4 4-4 4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/><path d="m7 23-4-4 4-4"/></svg></button>
+          <button type="button" class="param-swap" id="paramSwapBtn" title="Swap which value is calculated - dew point: dew point → relative humidity → air temperature; barometric pressure and wind speed: value at a new height ↔ height of a new value; water density: density → temperature → salinity → pressure; depth: depth ↔ pressure; potential temperature ↔ in-situ temperature; speed of sound: speed → temperature → salinity → pressure; salinity ↔ conductivity"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m17 1 4 4-4 4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/><path d="m7 23-4-4 4-4"/></svg></button>
         </div>
         <div class="param-wind" id="paramDewBox">
         <div class="param-grid" id="paramDewFields">
@@ -1799,22 +1799,25 @@
           <span class="param-unit">°C</span>
         </div>
         <div class="param-wind" id="paramSaltBox" hidden>
-          <div class="param-grid">
-            <label class="axis-label" for="paramSaltC" title="Electrical conductivity of the water as measured (in situ, at its own temperature and pressure)">Conductivity</label>
+          <div class="param-grid" id="paramSaltFields">
+            <div class="param-row" data-param="c"><label class="axis-label" for="paramSaltC" title="Electrical conductivity of the water in situ, at its own temperature and pressure">Conductivity</label>
             <input type="text" class="field-input" id="paramSaltC" inputmode="decimal" placeholder="e.g. 38.6" autocomplete="off">
-            <span class="param-unit" id="paramSaltCUnit">mS/cm</span>
-            <label class="axis-label" for="paramSaltT" title="In-situ temperature (ITS-90) measured with the conductivity, by the same instrument">Water temp</label>
+            <span class="param-unit" id="paramSaltCUnit">mS/cm</span></div>
+            <div class="param-row" data-param="rho"><label class="axis-label" for="paramSaltRho" title="Electrical resistivity: 1 / conductivity (1 Ω·m = 1 / (1 S/m) = 10 / (1 mS/cm)); always worked out from the conductivity">Resistivity</label>
+            <input type="text" class="field-input param-out" id="paramSaltRho" readonly aria-readonly="true" placeholder="—">
+            <span class="param-unit">Ω·m</span></div>
+            <div class="param-row" data-param="s"><label class="axis-label" for="paramSaltS" title="Practical salinity (PSS-78)">Salinity</label>
+            <input type="text" class="field-input param-out" id="paramSaltS" inputmode="decimal" readonly aria-readonly="true" placeholder="e.g. 35" autocomplete="off">
+            <span class="param-unit">PSU</span></div>
+            <div class="param-row" data-param="t"><label class="axis-label" for="paramSaltT" title="In-situ temperature (ITS-90) measured with the conductivity, by the same instrument">Water temp</label>
             <input type="text" class="field-input" id="paramSaltT" inputmode="decimal" placeholder="e.g. 10.5" autocomplete="off">
-            <span class="param-unit">°C</span>
-            <label class="axis-label" for="paramSaltP" title="Sea pressure, i.e. above atmospheric: 0 at the surface; 1 dbar is about 1 m of depth">Pressure</label>
+            <span class="param-unit">°C</span></div>
+            <div class="param-row" data-param="p"><label class="axis-label" for="paramSaltP" title="Sea pressure, i.e. above atmospheric: 0 at the surface; 1 dbar is about 1 m of depth">Pressure</label>
             <input type="text" class="field-input" id="paramSaltP" inputmode="decimal" value="0" placeholder="e.g. 0" autocomplete="off">
-            <span class="param-unit">dbar</span>
-            <label class="axis-label" for="paramSaltS" title="Practical salinity (PSS-78)">Salinity</label>
-            <input type="text" class="field-input param-out" id="paramSaltS" readonly aria-readonly="true" placeholder="—">
-            <span class="param-unit">PSU</span>
-            <label class="axis-label" for="paramSaltR" title="Conductivity ratio R: the conductivity divided by that of standard seawater (S = 35) at 15 °C and 0 dbar, 42.914 mS/cm">Ratio R</label>
+            <span class="param-unit">dbar</span></div>
+            <div class="param-row" data-param="r"><label class="axis-label" for="paramSaltR" title="Conductivity ratio R: the conductivity divided by that of standard seawater (S = 35) at 15 °C and 0 dbar, 42.914 mS/cm">Ratio R</label>
             <input type="text" class="field-input param-out" id="paramSaltR" readonly aria-readonly="true" placeholder="—">
-            <span class="param-unit"></span>
+            <span class="param-unit"></span></div>
           </div>
           <div class="param-side">
             <label class="axis-label" for="paramSaltUnit">Units</label>
@@ -1948,8 +1951,10 @@
         <dd data-help="freeze">The freezing point of seawater from UNESCO&rsquo;s formula of Millero (1978), as given by Fofonoff &amp; Millard (1983, UNESCO Technical Papers in Marine Science 44) &ndash; the classic <code>sw_fp</code> routine; S practical salinity, p sea pressure in dbar:<math display="block"><mrow><msub><mi>T</mi><mi>f</mi></msub><mo>=</mo><mo>&#x2212;</mo><mn>0.0575</mn><mi>S</mi><mo>+</mo><mn>1.710523</mn><mo>&#x22C5;</mo><msup><mn>10</mn><mn>&#x2212;3</mn></msup><msup><mi>S</mi><mrow><mn>3</mn><mo>/</mo><mn>2</mn></mrow></msup><mo>&#x2212;</mo><mn>2.154996</mn><mo>&#x22C5;</mo><msup><mn>10</mn><mn>&#x2212;4</mn></msup><msup><mi>S</mi><mn>2</mn></msup><mo>&#x2212;</mo><mn>7.53</mn><mo>&#x22C5;</mo><msup><mn>10</mn><mn>&#x2212;4</mn></msup><mi>p</mi></mrow></math>on the 1968 temperature scale, converted here to ITS-90 (&divide;&nbsp;1.00024). Check value (UNESCO 1983): S&nbsp;40, 500&nbsp;dbar gives &minus;2.588567&nbsp;&deg;C (1968 scale). Fitted for salinity 4&ndash;40 and pressure 0&ndash;500&nbsp;dbar (accepted here 0&ndash;42 and up to 10&thinsp;000&nbsp;dbar, beyond the fit). Seawater of salinity 35 freezes at about &minus;1.9&nbsp;&deg;C, and pressure lowers the freezing point by about 0.075&nbsp;&deg;C per 100&nbsp;dbar.</dd>
         <dt data-help="freeze">Temperature of maximum density</dt>
         <dd data-help="freeze">Found numerically as the temperature at which the UNESCO equation of state EOS-80 (see Water density) gives the greatest density at this salinity and pressure (golden-section search). Fresh water is densest at about 3.98&nbsp;&deg;C; the temperature falls by about 0.2&nbsp;&deg;C per unit of salinity and a little with pressure. Above about 24.7&nbsp;PSU it lies below the freezing point: such water gets denser all the way down to freezing, so it overturns as it cools instead of forming a cold, light surface layer &ndash; why the sea doesn&rsquo;t freeze over as early as a lake. The app then marks the value &ldquo;below freezing&rdquo;; it is extrapolated, since EOS-80 is fitted only from &minus;2&nbsp;&deg;C.</dd>
+        <dt data-help="salt">Arrows button</dt>
+        <dd data-help="salt">Swaps which value is calculated: the salinity of a measured conductivity &harr; the conductivity that water of a given salinity has at this temperature and pressure (for checking a sensor against a water sample, or setting up a conductivity alarm). Going back from a salinity, the formula below is solved numerically for the conductivity ratio (bisection, to within 10<sup>&minus;10</sup>); the salinity scale rises steadily with conductivity, so there is one answer.</dd>
         <dt data-help="salt">Salinity from conductivity &ndash; PSS-78</dt>
-        <dd data-help="salt">The Practical Salinity Scale 1978 (Lewis &amp; Perkin 1981; UNESCO 1981), with the coefficients as given by Fofonoff &amp; Millard (1983, UNESCO Technical Papers in Marine Science 44) &ndash; the classic <code>sw_salt</code> routine, and the practical salinity S<sub>P</sub> of TEOS-10&rsquo;s <code>gsw_SP_from_C</code>. Instruments (CTDs, moorings, buoys) measure conductivity, temperature and pressure, and salinity is worked out from them: first the conductivity ratio R = C / 42.914&nbsp;mS/cm (the conductivity of standard seawater, S = 35, at 15&nbsp;&deg;C and 0&nbsp;dbar); then R is corrected for pressure (R<sub>p</sub>, a polynomial in p, T and R) and for temperature (r<sub>T</sub>, a 4th-order polynomial in T), giving R<sub>T</sub> = R / (R<sub>p</sub> r<sub>T</sub>); and finally<math display="block"><mrow><mi>S</mi><mo>=</mo><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mn>5</mn></munderover><msub><mi>a</mi><mi>i</mi></msub><msubsup><mi>R</mi><mi>T</mi><mrow><mi>i</mi><mo>/</mo><mn>2</mn></mrow></msubsup><mo>+</mo><mfrac><mrow><mi>T</mi><mo>&#x2212;</mo><mn>15</mn></mrow><mrow><mn>1</mn><mo>+</mo><mn>0.0162</mn><mo>(</mo><mi>T</mi><mo>&#x2212;</mo><mn>15</mn><mo>)</mo></mrow></mfrac><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mn>5</mn></munderover><msub><mi>b</mi><mi>i</mi></msub><msubsup><mi>R</mi><mi>T</mi><mrow><mi>i</mi><mo>/</mo><mn>2</mn></mrow></msubsup></mrow></math>with a = 0.0080, &minus;0.1692, 25.3851, 14.0941, &minus;7.0261, 2.7081 and b = 0.0005, &minus;0.0056, &minus;0.0066, &minus;0.0375, 0.0636, &minus;0.0144 (T on the 1968 scale, T<sub>68</sub> = 1.00024&nbsp;T<sub>90</sub>). Below S = 2 the extension of Hill et al. (1986) is applied, as in TEOS-10, so brackish and nearly fresh water come out right too. The scale is defined for S 2&ndash;42 and &minus;2 to 35&nbsp;&deg;C, accurate to about 0.002 with good measurements (check value: R = 1.888091 at 40&nbsp;&deg;C and 10,000&nbsp;dbar gives S = 40.0000). In practice the result is only as good as the conductivity: 0.01&nbsp;mS/cm is about 0.01 in salinity, so a fouled or drifting sensor shows at once; and the temperature must be the one measured with the conductivity, at the same place and time. <b>Units</b>: conductivity in mS/cm (= mmho/cm), S/m (1&nbsp;S/m = 10&nbsp;mS/cm) or &micro;S/cm.</dd>
+        <dd data-help="salt">The Practical Salinity Scale 1978 (Lewis &amp; Perkin 1981; UNESCO 1981), with the coefficients as given by Fofonoff &amp; Millard (1983, UNESCO Technical Papers in Marine Science 44) &ndash; the classic <code>sw_salt</code> routine, and the practical salinity S<sub>P</sub> of TEOS-10&rsquo;s <code>gsw_SP_from_C</code>. Instruments (CTDs, moorings, buoys) measure conductivity, temperature and pressure, and salinity is worked out from them: first the conductivity ratio R = C / 42.914&nbsp;mS/cm (the conductivity of standard seawater, S = 35, at 15&nbsp;&deg;C and 0&nbsp;dbar); then R is corrected for pressure (R<sub>p</sub>, a polynomial in p, T and R) and for temperature (r<sub>T</sub>, a 4th-order polynomial in T), giving R<sub>T</sub> = R / (R<sub>p</sub> r<sub>T</sub>); and finally<math display="block"><mrow><mi>S</mi><mo>=</mo><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mn>5</mn></munderover><msub><mi>a</mi><mi>i</mi></msub><msubsup><mi>R</mi><mi>T</mi><mrow><mi>i</mi><mo>/</mo><mn>2</mn></mrow></msubsup><mo>+</mo><mfrac><mrow><mi>T</mi><mo>&#x2212;</mo><mn>15</mn></mrow><mrow><mn>1</mn><mo>+</mo><mn>0.0162</mn><mo>(</mo><mi>T</mi><mo>&#x2212;</mo><mn>15</mn><mo>)</mo></mrow></mfrac><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mn>5</mn></munderover><msub><mi>b</mi><mi>i</mi></msub><msubsup><mi>R</mi><mi>T</mi><mrow><mi>i</mi><mo>/</mo><mn>2</mn></mrow></msubsup></mrow></math>with a = 0.0080, &minus;0.1692, 25.3851, 14.0941, &minus;7.0261, 2.7081 and b = 0.0005, &minus;0.0056, &minus;0.0066, &minus;0.0375, 0.0636, &minus;0.0144 (T on the 1968 scale, T<sub>68</sub> = 1.00024&nbsp;T<sub>90</sub>). Below S = 2 the extension of Hill et al. (1986) is applied, as in TEOS-10, so brackish and nearly fresh water come out right too. The scale is defined for S 2&ndash;42 and &minus;2 to 35&nbsp;&deg;C, accurate to about 0.002 with good measurements (check value: R = 1.888091 at 40&nbsp;&deg;C and 10,000&nbsp;dbar gives S = 40.0000). In practice the result is only as good as the conductivity: 0.01&nbsp;mS/cm is about 0.01 in salinity, so a fouled or drifting sensor shows at once; and the temperature must be the one measured with the conductivity, at the same place and time. <b>Units</b>: conductivity in mS/cm (= mmho/cm), S/m (1&nbsp;S/m = 10&nbsp;mS/cm) or &micro;S/cm. <b>Resistivity</b> is shown with it, always worked out from the conductivity: &rho; = 1 / C, in &Omega;&middot;m (1&nbsp;&Omega;&middot;m = 1 / (1&nbsp;S/m); seawater about 0.2&ndash;0.3&nbsp;&Omega;&middot;m, fresh water some 10&ndash;1,000&nbsp;&Omega;&middot;m) &ndash; as used for cathodic protection and electrode design.</dd>
         <dt data-help="bv">Brunt&ndash;V&auml;is&auml;l&auml; frequency &ndash; UNESCO</dt>
         <dd data-help="bv">The buoyancy frequency N: how fast a water parcel displaced vertically oscillates about its level in a stratified sea, and the highest frequency internal waves can have. It is found from two levels the way UNESCO&rsquo;s <code>sw_bfrq</code> does (Fofonoff &amp; Millard 1983): both water samples are brought adiabatically to the mid pressure (potential temperature, see that parameter) and their densities there compared, with EOS-80; the depths come from the pressures and latitude (see Depth from pressure), and g from the latitude at the mid depth:<math display="block"><mrow><msup><mi>N</mi><mn>2</mn></msup><mo>=</mo><mfrac><mi>g</mi><mover><mi>&#x3C1;</mi><mo>&#xAF;</mo></mover></mfrac><mo>&#x22C5;</mo><mfrac><mrow><msub><mi>&#x3C1;</mi><mrow><mi>&#x3B8;</mi><mo>,</mo><mi>lower</mi></mrow></msub><mo>&#x2212;</mo><msub><mi>&#x3C1;</mi><mrow><mi>&#x3B8;</mi><mo>,</mo><mi>upper</mi></mrow></msub></mrow><mrow><msub><mi>z</mi><mi>lower</mi></msub><mo>&#x2212;</mo><msub><mi>z</mi><mi>upper</mi></msub></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>N</mi><mo>=</mo><msqrt><msup><mi>N</mi><mn>2</mn></msup></msqrt></mrow></math>with &rho;&#x304; the mean of the two densities. N is shown in cycles per hour (N in rad/s &divide; 2&pi; &times; 3600) with the period 2&pi;/N. N&sup2; &gt; 0: stable (lighter water above); N&sup2; &lt; 0: unstable &ndash; the column would overturn, and N is imaginary, so it&rsquo;s left blank. Typical values: a strong summer thermocline 10&ndash;20&nbsp;cph (periods of a few minutes), the deep ocean about 1&nbsp;cph or less. Salinity 0&ndash;42, temperature &minus;2 to 40&nbsp;&deg;C, pressures 0&ndash;10&thinsp;000&nbsp;dbar; the lower level must be at a higher pressure than the upper one.</dd>
         <dt data-help="sound">Arrows button</dt>
@@ -22820,25 +22825,65 @@
       el.addEventListener("input", () => { FZ.tf.value = FZ.tmd.value = ""; });
       el.addEventListener("keydown", (e) => { if (e.key === "Enter") calculateFreeze(); });
     });
-    // Practical salinity (PSS-78) from conductivity, temperature and pressure.
-    const SA = { c: document.getElementById("paramSaltC"), t: document.getElementById("paramSaltT"), p: document.getElementById("paramSaltP"), s: document.getElementById("paramSaltS"), r: document.getElementById("paramSaltR"), unit: document.getElementById("paramSaltUnit") };
-    const calculateSalt = () => {
-      SA.s.value = SA.r.value = "";
+    // Practical salinity (PSS-78) from conductivity, temperature and pressure - or, swapped by the
+    // arrows button, the conductivity of a salinity.
+    const SA = { rho: document.getElementById("paramSaltRho"), c: document.getElementById("paramSaltC"), t: document.getElementById("paramSaltT"), p: document.getElementById("paramSaltP"), s: document.getElementById("paramSaltS"), r: document.getElementById("paramSaltR"), unit: document.getElementById("paramSaltUnit") };
+    const saltBox = document.getElementById("paramSaltFields");
+    let saltSwapped = false;
+    const saltOut = () => (saltSwapped ? SA.c : SA.s);
+    const applySaltLayout = () => {
+      [...(saltSwapped ? ["s", "c", "rho"] : ["c", "rho", "s"]), "t", "p", "r"].forEach((k) => saltBox.appendChild(saltBox.querySelector(`.param-row[data-param="${k}"]`)));
+      [SA.c, SA.s].forEach((el) => {
+        const out = el === saltOut();
+        el.readOnly = out;
+        el.setAttribute("aria-readonly", out ? "true" : "false");
+        el.classList.toggle("param-out", out);
+        el.placeholder = out ? "—" : el.dataset.hint;
+        if (out) el.value = "";
+      });
+      SA.r.value = SA.rho.value = "";
       showError("");
-      const c = num(SA.c), t = num(SA.t), pr = num(SA.p), u = SA.unit.options[SA.unit.selectedIndex].text;
-      if (c === null || t === null || pr === null) { showError("Enter the conductivity, the water temperature and the pressure (0 at the surface)."); return; }
-      const ms = c * Number(SA.unit.value);
-      if (!Number.isFinite(c) || c < 0 || ms > 90) { showError(`Conductivity must be a number between 0 and ${(90 / Number(SA.unit.value)).toLocaleString("en-GB")} ${u}.`); return; }
+    };
+    // (Resistivity, Ω·m, from the conductivity in mS/cm; 4 significant digits.)
+    const saltRho = (ms) => (ms > 0 ? String(Number((10 / ms).toPrecision(4))) : "∞");
+    // (As the conductivity is typed: its resistivity at once - nothing when it isn't a valid one.)
+    const saltRhoLive = () => {
+      if (SA.c.readOnly) { SA.rho.value = ""; return; }
+      const c = num(SA.c);
+      SA.rho.value = c !== null && Number.isFinite(c) && c >= 0 ? saltRho(c * Number(SA.unit.value)) : "";
+    };
+    const calculateSalt = () => {
+      saltOut().value = SA.r.value = SA.rho.value = "";
+      showError("");
+      const x = num(saltSwapped ? SA.s : SA.c), t = num(SA.t), pr = num(SA.p), k = Number(SA.unit.value), u = SA.unit.options[SA.unit.selectedIndex].text;
+      if (x === null || t === null || pr === null) { showError(`Enter the ${saltSwapped ? "salinity" : "conductivity"}, the water temperature and the pressure (0 at the surface).`); return; }
+      if (saltSwapped) { if (!Number.isFinite(x) || x < 0 || x > 42) { showError("Salinity must be a number between 0 and 42 PSU."); return; } }
+      else if (!Number.isFinite(x) || x < 0 || x * k > 90) { showError(`Conductivity must be a number between 0 and ${(90 / k).toLocaleString("en-GB")} ${u}.`); return; }
       if (!Number.isFinite(t) || t < -2 || t > 40) { showError("Water temp must be a number between −2 and 40 °C."); return; }
       if (!Number.isFinite(pr) || pr < 0 || pr > 10000) { showError("Pressure must be a number between 0 and 10000 dbar."); return; }
-      const r = ms / 42.914, sal = seaSalinityFromRatio(r, t, pr);
+      if (saltSwapped) {
+        // (The ratio whose salinity is x: S rises with R, so bisection.)
+        let lo = 0, hi = 4;
+        if (x === 0) hi = 0;
+        else for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (seaSalinityFromRatio(m, t, pr) < x) lo = m; else hi = m; }
+        const r = (lo + hi) / 2, c = (r * 42.914) / k;
+        SA.r.value = r.toFixed(6);
+        SA.rho.value = saltRho(r * 42.914);
+        // (Four decimals in mS/cm, as many significant digits in the other units.)
+        SA.c.value = c.toFixed(Math.max(0, 4 + Math.round(Math.log10(k))));
+        return;
+      }
+      const r = (x * k) / 42.914, sal = seaSalinityFromRatio(r, t, pr);
       SA.r.value = r.toFixed(6);
+      SA.rho.value = saltRho(x * k);
       SA.s.value = sal > 42 ? `${sal.toFixed(3)} (above 42 - outside the scale)` : sal.toFixed(3);
     };
-    [SA.c, SA.t, SA.p].forEach((el) => {
-      el.addEventListener("input", () => { SA.s.value = SA.r.value = ""; });
-      el.addEventListener("keydown", (e) => { if (e.key === "Enter") calculateSalt(); });
+    [SA.c, SA.s].forEach((el) => { el.dataset.hint = el.placeholder; });
+    [SA.c, SA.s, SA.t, SA.p].forEach((el) => {
+      el.addEventListener("input", () => { if (!el.readOnly) { saltOut().value = ""; SA.r.value = ""; saltRhoLive(); } });
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" && !el.readOnly) calculateSalt(); });
     });
+    applySaltLayout();
     // (Another unit: the value entered converted to it.)
     let saltUnit = Number(SA.unit.value);
     SA.unit.addEventListener("change", () => {
@@ -22846,7 +22891,8 @@
       if (c !== null && Number.isFinite(c)) SA.c.value = String(Number(((c * saltUnit) / k).toPrecision(8)));
       saltUnit = k;
       document.getElementById("paramSaltCUnit").textContent = SA.unit.options[SA.unit.selectedIndex].text;
-      SA.c.placeholder = "e.g. " + String(Number((38.6 / k).toPrecision(6)));
+      SA.c.dataset.hint = "e.g. " + String(Number((38.6 / k).toPrecision(6)));
+      if (!SA.c.readOnly) { SA.c.placeholder = SA.c.dataset.hint; saltRhoLive(); }
     });
     // Brunt-Väisälä frequency between two levels.
     const BV = {
@@ -22953,7 +22999,7 @@
       document.getElementById("paramWindBox").hidden = !wind;
       document.getElementById("paramDewBox").hidden = !dew;
       document.getElementById("paramPressFields").hidden = !press;
-      swapBtn.disabled = (!dew && !press && !wind && !water && !depth && !ptmp && !sound) || (dew && document.getElementById("paramDewMethod").value === "gdv");
+      swapBtn.disabled = (!dew && !press && !wind && !water && !depth && !ptmp && !sound && !salt) || (dew && document.getElementById("paramDewMethod").value === "gdv");
       btn.disabled = !dew && !press && !wind && !chill && !lapse && !sun && !water && !depth && !sound && !ptmp && !freeze && !bv && !salt;
       showError("");
     };
@@ -23016,6 +23062,7 @@
       else if (kind.value === "water") { waterOut = (waterOut + 1) % WATER_OUTS.length; applyWaterLayout(); }
       else if (kind.value === "depth") { depthSwapped = !depthSwapped; applyDepthLayout(); }
       else if (kind.value === "ptmp") { ptmpSwapped = !ptmpSwapped; applyPtmpLayout(); }
+      else if (kind.value === "salt") { saltSwapped = !saltSwapped; applySaltLayout(); }
       else if (kind.value === "sound") { soundOut = (soundOut + 1) % SOUND_OUTS.length; applySoundLayout(); }
       else { layout = (layout + 1) % LAYOUTS.length; applyLayout(); }
     });
