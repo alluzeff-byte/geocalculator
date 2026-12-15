@@ -180,6 +180,8 @@
   /* The Depth / Declination grab table sits in .sheet-wrap's flex row to the right of the
      calculator (like #breakdownTable), not as a floating overlay with its own scrollbar - each
      grabbed value adds a row and the table grows the page. */
+  /* Distance table: the names and the distance stand out. */
+  #distanceDragTable td:nth-child(1), #distanceDragTable td:nth-child(4), #distanceDragTable td:nth-child(7) { font-weight: 700; }
   #simpleDragTable, #distanceDragTable {
     position: static;
     z-index: auto;
@@ -17533,7 +17535,11 @@
       if (os(g).height) return { h: os(g).height, from: "oscar" };
       return own ? { h: own, from: sensors.heights } : { h: null, from: null };
     };
-    const instruments = groups.map((g) => {
+    // A model source (ERA5, the forecast models): one instrument, the model itself - its
+    // parameters keep their heights (10 m wind, 2 m temperature) as measurement heights.
+    const model = !!(WEATHER_SOURCES[sourceKey] && WEATHER_SOURCES[sourceKey].model);
+    const instruments = model ? [[["instrument_name", WEATHER_SOURCES[sourceKey].label], ...(intervalMin ? [["recording_interval", intervalMin]] : []),
+      ["instrument_description", "Numerical model"]]] : groups.map((g) => {
       // (Field order as dlp_writer.py writes them.)
       const f = [];
       if (os(g).model) f.push(["instrument_name", os(g).model]);
@@ -17560,7 +17566,7 @@
       if (notes.length) f.push(["comment", notes.join("; ")]);
       return f;
     });
-    const nr = (g) => groups.indexOf(g) + 1;
+    const nr = (g) => (model ? 1 : groups.indexOf(g) + 1);
     const height = (g) => heightOf(g).h;
     const magnetic = sourceKey === "wavenet" && /Channel Coastal/.test(country);
     const param = (c, inVector) => {
@@ -18793,8 +18799,10 @@
         out.push(["comment", ["site: " + where].concat(old).join("; ")]);
         return out;
       };
+      // (offset[b]: the chart's instrument numbers in the file - an instrument identical to one
+      // already there is shared.)
       var renum = function (fields, b) {
-        return fields.map(function (f) { return f[0] === "instrument_nr" ? [f[0], f[1] + offset[b]] : f; });
+        return fields.map(function (f) { return f[0] === "instrument_nr" ? [f[0], offset[b][f[1] - 1] || f[1]] : f; });
       };
       vis.forEach(function (s) {
         var b = batchOf(s), c = b && findCol(b, s.dlp.field);
@@ -18805,8 +18813,13 @@
         }
         var id = s.dlp.b;
         if (offset[id] === undefined) {
-          offset[id] = instruments.length; used.push(id);
-          b.instruments.forEach(function (f) { instruments.push(f); });
+          used.push(id);
+          offset[id] = b.instruments.map(function (f) {
+            var js = JSON.stringify(f);
+            for (var k = 0; k < instruments.length; k++) if (JSON.stringify(instruments[k]) === js) return k + 1;
+            instruments.push(f);
+            return instruments.length;
+          });
         }
         if (!c.p.vector) {
           params.push({ name: c.p.name, units: c.p.units, decimals: c.p.decimals, fields: withSite(renum(c.p.fields, id), s), values: column(c.p.values, b.t0, b.dt) });
@@ -18838,7 +18851,7 @@
         country: uniq("country").length === 1 && !(many && heads.length < vis.length) ? uniq("country")[0] : null,
         deploymentName: uniq("deploymentName").join("; ") || "Geocalculator series",
       };
-      save(new Blob([seriesDlpText(m)], { type: "text/plain" }), FILE + ".dlp");
+      save(new Blob([seriesDlpText(m)], { type: "text/plain" }), "Data series.dlp");
     });
     // PNG: the title, the chart as drawn (zoom included) and a legend of the shown series.
     document.getElementById("pngbtn").addEventListener("click", function () {
