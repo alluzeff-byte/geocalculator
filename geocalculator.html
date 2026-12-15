@@ -180,7 +180,7 @@
   /* The Depth / Declination grab table sits in .sheet-wrap's flex row to the right of the
      calculator (like #breakdownTable), not as a floating overlay with its own scrollbar - each
      grabbed value adds a row and the table grows the page. */
-  #simpleDragTable {
+  #simpleDragTable, #distanceDragTable {
     position: static;
     z-index: auto;
     flex: 0 1 auto;
@@ -3594,6 +3594,18 @@
     </div>
   </div>
 
+  <!-- Dedicated table for Distance drag-outs (see addDistanceDragRow). -->
+  <div class="drag-table-panel breakdown-table-panel" id="distanceDragTable">
+    <table>
+      <thead><tr><th>Name 1</th><th>Latitude 1</th><th>Longitude 1</th><th>Name 2</th><th>Latitude 2</th><th>Longitude 2</th><th>Distance</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="drag-table-export-row">
+      <button type="button" class="route-btn" id="distanceDragClearBtn">Clear</button>
+      <button type="button" class="route-btn" id="distanceDragExportBtn">Export</button>
+    </div>
+  </div>
+
   <!-- Dedicated area for Tides tab readout drag-outs (see addTidesGrabBlock) - drag any
        calculated tidal-level / current statistic out past the panel edge to collect the whole
        set as a small captioned Statistic/Value card. Each drag adds another card; the cards
@@ -4612,6 +4624,13 @@
     }
 
     state.lastDistanceKm = result.distanceKm;
+    // (The points as calculated, for a drag-out row - see captureDistanceDragRow.)
+    const pointName = (n) => {
+      const sel = document.getElementById("locationSelect" + n);
+      const t = sel && sel.value !== "" && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : "";
+      return t && !/^(Select|Loading|No locations)/.test(t) ? t : captionNames[n];
+    };
+    state.lastDistancePoints = { ...parsed, name1: pointName("1"), name2: pointName("2") };
     state.lastBearing = result.initialBearing === null
       ? null
       : { initial: result.initialBearing, final: result.finalBearing };
@@ -10557,7 +10576,7 @@
 
     if (statDragState.simple) {
       // Depth/Declination drags always land in the one dedicated table, wherever the cursor left.
-      document.getElementById("simpleDragTable").classList.toggle("drop-armed", !!direction);
+      document.getElementById(statDragState.simple.distance ? "distanceDragTable" : "simpleDragTable").classList.toggle("drop-armed", !!direction);
     } else if (statDragState.tide) {
       // Tides readouts likewise always land in their own dedicated table.
       document.getElementById("tidesDragTable").classList.toggle("drop-armed", !!direction);
@@ -10812,13 +10831,16 @@
     document.removeEventListener("mousemove", onStatDragMove);
     document.removeEventListener("mouseup", onStatDragEnd);
     document.getElementById("dragGhost").classList.remove("dragging");
-    ["dragTableLeft", "dragTableRight", "dragTableBottom", "weatherDragTableLeft", "weatherDragTableRight", "weatherDragTableBottom", "simpleDragTable", "tidesDragTable"].forEach((id) => document.getElementById(id).classList.remove("drop-armed"));
+    ["dragTableLeft", "dragTableRight", "dragTableBottom", "weatherDragTableLeft", "weatherDragTableRight", "weatherDragTableBottom", "simpleDragTable", "distanceDragTable", "tidesDragTable"].forEach((id) => document.getElementById(id).classList.remove("drop-armed"));
 
     if (!statDragState.armed && statDragState.weatherEl) {
       // Released without dragging - a click on a Weather reading opens its 48-hour chart.
       openWeatherSeries(statDragState.weatherEl);
     } else if (statDragState.armed && statDragState.direction) {
-      if (statDragState.simple) {
+      if (statDragState.simple && statDragState.simple.distance) {
+        const row = captureDistanceDragRow();
+        if (row) addDistanceDragRow(row);
+      } else if (statDragState.simple) {
         addSimpleDragRow(captureSimpleDragRow(statDragState.simple));
       } else if (statDragState.tide) {
         const grab = captureTidesGrab();
@@ -10843,6 +10865,7 @@
     document.querySelectorAll('[data-tab-panel="weather"] .climate-stat-value').forEach(wireDraggableWeatherStat);
     wireDraggableSimpleStat({ valueId: "depthValue", unitId: "depthUnit", coordKey: "D", parameter: "Depth", source: depthSourceLabel });
     wireDraggableSimpleStat({ valueId: "declinationValue", unitId: "declinationUnit", coordKey: "M", parameter: "Declination", source: "NOAA WMM" });
+    wireDraggableSimpleStat({ valueId: "resultValue", unitId: "resultUnit", parameter: "Distance", distance: true });
   }
 
   // --- Drag table Export button ---
@@ -10979,19 +11002,16 @@
   // Widen .sheet-wrap to make room on the right and line the table's top up with the calculator
   // card (below the title + tab bar) - same approach as with-breakdown / alignBreakdownTop.
   function positionSimpleDragTable() {
-    const panel = document.getElementById("simpleDragTable");
+    // (The Distance table too - both sit in the same row.)
     const wrap = document.querySelector(".sheet-wrap");
-    const has = panel.classList.contains("has-rows");
-    wrap.classList.toggle("with-simple-grabs", has);
-    if (!has) {
-      panel.style.marginTop = "";
-      return;
-    }
+    const panels = ["simpleDragTable", "distanceDragTable"].map((id) => document.getElementById(id));
+    wrap.classList.toggle("with-simple-grabs", panels.some((p) => p.classList.contains("has-rows")));
     const card = document.querySelector(".panel");
-    if (card) {
+    panels.forEach((panel) => {
+      if (!panel.classList.contains("has-rows") || !card) { panel.style.marginTop = ""; return; }
       const off = card.getBoundingClientRect().top - wrap.getBoundingClientRect().top;
       panel.style.marginTop = `${Math.max(0, Math.round(off))}px`;
-    }
+    });
   }
 
   function clearSimpleDragTable() {
@@ -11031,6 +11051,86 @@
     bindCellHighlight(panel.querySelector("tbody"));
     document.getElementById("simpleDragClearBtn").addEventListener("click", clearSimpleDragTable);
     document.getElementById("simpleDragExportBtn").addEventListener("click", (e) => exportSimpleDragTable(e.currentTarget));
+    window.addEventListener("resize", () => {
+      if (panel.classList.contains("has-rows")) positionSimpleDragTable();
+    });
+  }
+
+  // --- Distance drag table (#distanceDragTable) ---
+  // Dragging the Distance result out past the panel edge adds a row: both points' names (the
+  // saved location, else the card's caption) and coordinates (decimal degrees, as calculated)
+  // and the distance in the chosen unit. Rows reorder, remove, highlight and export like the
+  // Depth / Declination table, which it sits beside.
+  const DISTANCE_DRAG_HEADERS = ["Name 1", "Latitude 1", "Longitude 1", "Name 2", "Latitude 2", "Longitude 2", "Distance"];
+
+  function captureDistanceDragRow() {
+    const pt = state.lastDistancePoints;
+    if (!pt || state.lastDistanceKm === null) return null;
+    const value = document.getElementById("resultValue").textContent.trim();
+    const unit = document.getElementById("resultUnit").textContent.trim();
+    return [pt.name1, pt.lat1.toFixed(6), pt.lon1.toFixed(6), pt.name2, pt.lat2.toFixed(6), pt.lon2.toFixed(6), `${value} ${unit}`];
+  }
+
+  function addDistanceDragRow(cells) {
+    const panel = document.getElementById("distanceDragTable");
+    const tbody = panel.querySelector("tbody");
+    const tr = document.createElement("tr");
+    cells.forEach((text) => {
+      const td = document.createElement("td");
+      td.textContent = text;
+      tr.appendChild(td);
+    });
+    const removeTd = document.createElement("td");
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "drag-table-row-remove";
+    removeBtn.textContent = "×";
+    removeBtn.setAttribute("aria-label", "Remove row");
+    removeBtn.addEventListener("click", () => {
+      tr.remove();
+      if (!tbody.querySelector("tr")) panel.classList.remove("has-rows");
+      positionSimpleDragTable();
+    });
+    removeTd.appendChild(removeBtn);
+    tr.appendChild(removeTd);
+    const heads = panel.querySelectorAll("thead th");
+    Array.from(tr.children).forEach((td, i) => {
+      if (heads[i] && heads[i].dataset.highlight === "1") td.classList.add("col-highlight");
+    });
+    tbody.appendChild(tr);
+    panel.classList.add("has-rows");
+    makeDragRowReorderable(tr, tbody);
+    positionSimpleDragTable();
+  }
+
+  function initDistanceDragTable() {
+    const panel = document.getElementById("distanceDragTable");
+    panel.querySelector("thead").addEventListener("dblclick", (e) => {
+      const th = e.target.closest("th");
+      if (!th) return;
+      toggleDragColumnHighlight(panel, Array.from(th.parentElement.children).indexOf(th));
+    });
+    bindCellHighlight(panel.querySelector("tbody"));
+    document.getElementById("distanceDragClearBtn").addEventListener("click", () => {
+      panel.querySelector("tbody").innerHTML = "";
+      panel.classList.remove("has-rows");
+      panel.querySelectorAll("thead th").forEach((th) => { delete th.dataset.highlight; th.classList.remove("col-highlight"); });
+      positionSimpleDragTable();
+    });
+    document.getElementById("distanceDragExportBtn").addEventListener("click", (e) => {
+      const btn = e.currentTarget, body = panel.querySelector("tbody");
+      if (!body.rows.length) return;
+      const rows = Array.from(body.rows).map((tr) => Array.from(tr.cells).slice(0, -1).map((td) => td.textContent));
+      const label = btn.textContent;
+      try {
+        downloadBlob(buildSimpleXlsx(DISTANCE_DRAG_HEADERS, rows), "geocalculator_distances.xlsx");
+        btn.textContent = "Saved";
+      } catch (err) {
+        console.error("Distance table export failed:", err);
+        btn.textContent = "Failed";
+      }
+      setTimeout(() => { btn.textContent = label; }, 1500);
+    });
     window.addEventListener("resize", () => {
       if (panel.classList.contains("has-rows")) positionSimpleDragTable();
     });
@@ -17477,7 +17577,7 @@
       if (d.dir && magnetic && oscar && oscar.magneticVariation) fields.push(["magnetic_variation", oscar.magneticVariation]);
       if (d.dir && magnetic) fields.push(["comment", "magnetic direction as published by the Channel Coastal Observatory - variation not applied"]);
       return {
-        name: at(d.name), units: at(d.units), decimals: d.decimals, fields,
+        name: at(d.name), units: at(d.units), decimals: d.decimals, fields, field: c.field, // (field: for the Series window's Export DLP)
         values: c.values.map((v) => (v === null || !Number.isFinite(v) ? null : v * (d.scale || 1))),
       };
     };
@@ -18193,13 +18293,13 @@
     }
     weatherSeriesWin = win;
     // What the window shows, for its Add button.
-    const curve = (label, unit, decimals, grid, circular) => ({ label, unit, decimals, circular, t0: grid.t0, step: grid.step, values: grid.values });
+    const curve = (label, unit, decimals, grid, circular, d) => ({ label, unit, decimals, circular, t0: grid.t0, step: grid.step, values: grid.values, field: WEATHER_DLP_CSV_FIELDS[d.csv] });
     weatherSeriesShown = {
       source: credit,
       curves: [
-        curve(def.label, def.unit, def.decimals ?? 1, primary, false),
-        overlay && curve(def.overlay.label, def.unit, def.decimals ?? 1, overlay, false),
-        secondary && curve(def.secondary.label, def.secondary.unit, 0, secondary, true),
+        curve(def.label, def.unit, def.decimals ?? 1, primary, false, def),
+        overlay && curve(def.overlay.label, def.unit, def.decimals ?? 1, overlay, false, def.overlay),
+        secondary && curve(def.secondary.label, def.secondary.unit, 0, secondary, true, def.secondary),
       ].filter(Boolean),
     };
     const periodTag = hours === null ? `${weatherWindowHours(series)}h` : hours % 24 === 0 && hours > 96 ? `${hours / 24}d` : `${hours}h`;
@@ -18212,6 +18312,7 @@
       ...weatherDlpColumns(ctx.sourceKey, "1h", primary.step / 60000, [[def, primary], [def.overlay, overlay], [def.secondary, secondary]]
         .filter(([d, grid]) => d && grid).map(([d, grid]) => ({ field: WEATHER_DLP_CSV_FIELDS[d.csv], values: grid.reported })), null, ctx.country),
     };
+    weatherSeriesShown.dlp = { ...dlp, t0: primary.t0, dt: primary.step };
     win.document.open();
     win.document.write(buildTideSeriesHtml({
       levels: primary.values, t0: primary.t0, dt: primary.step,
@@ -18237,11 +18338,15 @@
   // --- Saved series: a chart window's Add button keeps its curves here, for this page load only
   // (a reload starts with none); the Weather and Forecast tabs' Series buttons show them all on one
   // time axis, one y-axis per unit. A saved series: { id, key, color (palette index), name, label,
-  // unit, decimals, circular, t0, step (ms), values (null = gap), source }.
+  // unit, decimals, circular, t0, step (ms), values (null = gap), source, dlp?: { b, field } }.
+  // dlp: the chart's DLP header and columns (savedSeriesDlp[b] - kept once per Add: seriesDlpText's
+  // m with t0/dt and its params tagged with their report field) and this curve's field, for the
+  // Series window's Export DLP.
   const SAVED_SERIES_STORAGE_KEY = "geocalc.savedSeries";
   let weatherSeriesShown = null; // the chart window's curves: { source, curves: [{ label, unit, decimals, circular, t0, step, values }] }
   let savedSeriesWin = null;
   let savedSeries = [];
+  let savedSeriesDlp = {};
   // (Earlier versions kept the series in the browser's storage - that copy is dropped.)
   try { localStorage.removeItem(SAVED_SERIES_STORAGE_KEY); } catch {}
 
@@ -18249,13 +18354,14 @@
   // user may have renamed). Returns the message for the button.
   function addShownWeatherSeries(title) {
     if (!weatherSeriesShown) return "Nothing to add";
-    return addToSavedSeries(title, weatherSeriesShown.curves, weatherSeriesShown.source);
+    return addToSavedSeries(title, weatherSeriesShown.curves, weatherSeriesShown.source, weatherSeriesShown.dlp);
   }
   // Saves curves ({ label, unit, decimals, circular, t0, step, values }) under title, each once;
-  // returns the message for the Add button.
-  function addToSavedSeries(title, curves, source) {
+  // returns the message for the Add button. dlp: the chart's DLP (see savedSeries), if any.
+  function addToSavedSeries(title, curves, source, dlp) {
     if (!curves.length) return "Nothing to add";
     let added = 0;
+    const dlpId = dlp ? `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}` : null;
     for (const c of curves) {
       // (The source is part of it: the same place, quantity and hours from another source or
       // model is another series.)
@@ -18268,7 +18374,9 @@
         id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`, key, color,
         name: `${title} – ${c.label}`, label: c.label, unit: c.unit, decimals: c.decimals, circular: c.circular,
         t0: c.t0, step: c.step, values: c.values, source: c.source || source,
+        dlp: dlpId && c.field ? { b: dlpId, field: c.field } : null,
       });
+      if (dlpId && c.field) savedSeriesDlp[dlpId] = dlp;
       added++;
     }
     if (!added) return "Already added";
@@ -18295,7 +18403,11 @@
   }
 
   function writeSavedSeriesWin(win) {
-    writeMultiSeriesWin(win, { title: "Weather & Forecast", series: savedSeries, clearable: true });
+    // (Only the DLPs of series still saved.)
+    const keep = {};
+    savedSeries.forEach((x) => { if (x.dlp && savedSeriesDlp[x.dlp.b]) keep[x.dlp.b] = savedSeriesDlp[x.dlp.b]; });
+    savedSeriesDlp = keep;
+    writeMultiSeriesWin(win, { title: "Weather & Forecast", series: savedSeries, clearable: true, dlp: keep });
   }
 
   // A window of series on one time axis, one y-axis per unit (see savedSeriesPage). opts: { title,
@@ -18304,10 +18416,10 @@
   // everything) }], selected (index) } - a Period menu in the top-left corner: the chart shows that
   // span from the start), addable (an Add button right of Home: posts {type:"geocalc-multi-add",
   // title, ids (the ticked series)} to this page, which answers {type:"geocalc-series-added",
-  // message}) }.
+  // message}), dlp (the saved series' chart DLPs, savedSeriesDlp - an Export DLP button) }.
   function writeMultiSeriesWin(win, opts) {
     const periods = opts.periods || null;
-    const data = JSON.stringify({ series: opts.series, title: opts.title, clearable: !!opts.clearable, utc: !!opts.utc, periods }).replace(/</g, "\\u003c");
+    const data = JSON.stringify({ series: opts.series, title: opts.title, clearable: !!opts.clearable, utc: !!opts.utc, periods, dlp: opts.dlp || null }).replace(/</g, "\\u003c");
     win.document.open();
     win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeXml(opts.title)}</title><style>` +
       "html,body{margin:0;height:100%}" +
@@ -18344,8 +18456,9 @@
       `<h1>${escapeXml(opts.title)}</h1>` + '<div id="wrap"><div id="chart"></div><div id="tip"></div></div><div id="legend"></div>' +
       '<div class="foot"><p class="cap" id="cap"></p><div class="foot-buttons">' +
       '<button id="pngbtn" class="expbtn" type="button">Export PNG</button><button id="csvbtn" class="expbtn" type="button">Export CSV</button>' +
+      (opts.dlp ? '<button id="dlpbtn" class="expbtn" type="button" title="The ticked series in one DLP file (UTC), within the view">Export DLP</button>' : '') +
       (opts.clearable ? '<button id="clrbtn" class="expbtn" type="button">Clear all</button>' : '') + '</div></div>' +
-      `<script>(${savedSeriesPage.toString()})(${data});<\/script></body></html>`);
+      `<script>var seriesDlpText=${seriesDlpText.toString()};(${savedSeriesPage.toString()})(${data});<\/script></body></html>`);
     win.document.close();
   }
 
@@ -18635,6 +18748,97 @@
         L.push(part(d, "FullYear") + "-" + p2(part(d, "Month") + 1) + "-" + p2(part(d, "Date")) + " " + p2(part(d, "Hours")) + ":" + p2(part(d, "Minutes")) + "," + cells.join(","));
       });
       save(new Blob([L.join("\r\n")], { type: "text/csv" }), FILE + ".csv");
+    });
+    // DLP: the shown series within the view in one file (seriesDlpText, UTC), on the union of their
+    // times. A Weather chart's series carry its DLP (DATA.dlp[b]): its reported values (gaps the
+    // chart bridged are NaN), names, units and instrument / height fields - wind speed and direction
+    // from one chart stay one vector parameter when both are shown; its instruments are renumbered
+    // after those of the charts before it. Other series are written as plotted, with their label and
+    // unit. Station fields come from the chart when all series share one site; else every parameter
+    // names its site in a comment.
+    var dlpbtn = document.getElementById("dlpbtn");
+    if (dlpbtn) dlpbtn.addEventListener("click", function () {
+      var vis = shown();
+      if (!vis.length) return;
+      var B = DATA.dlp || {}, pad = function (x) { return x < 10 ? "0" + x : "" + x; };
+      var batchOf = function (s) { return s.dlp && B[s.dlp.b] ? B[s.dlp.b] : null; };
+      var findCol = function (b, f) {
+        for (var i = 0; i < b.params.length; i++) {
+          var q = b.params[i];
+          if (!q.vector && q.field === f) return { p: q };
+          if (q.vector) for (var k = 0; k < q.parts.length; k++) if (q.parts[k].field === f) return { p: q, k: k };
+        }
+        return null;
+      };
+      // Times: every shown series' steps within the view.
+      var tset = {};
+      vis.forEach(function (s) {
+        var b = batchOf(s), t0 = b ? b.t0 : s.t0, dt = b ? b.dt : s.step, n = s.values.length;
+        for (var i = 0; i < n; i++) { var t = t0 + i * dt; if (t >= vT0 - 1 && t <= vT1 + 1) tset[t] = 1; }
+      });
+      var times = Object.keys(tset).map(Number).sort(function (a, b) { return a - b; });
+      if (!times.length) return;
+      var column = function (vals, t0, dt) {
+        return times.map(function (t) { var i = Math.round((t - t0) / dt); var v = Math.abs(t - (t0 + i * dt)) < 1000 ? vals[i] : null; return v === undefined ? null : v; });
+      };
+      // Sites: one per chart (its header), or per series without one.
+      var siteOf = function (s) { var b = batchOf(s); return b ? b.siteName : String(s.name).split(" – ")[0]; };
+      var sites = []; vis.forEach(function (s) { var n = siteOf(s); if (sites.indexOf(n) < 0) sites.push(n); });
+      var many = sites.length > 1;
+      var instruments = [], offset = {}, used = [], params = [], done = {}, trail = [];
+      var withSite = function (fields, s) {
+        if (!many) return fields;
+        var b = batchOf(s), where = siteOf(s) + (b && isFinite(b.lat) && b.lat !== null ? " (" + b.lat + ", " + b.lon + ")" : "");
+        var out = fields.filter(function (f) { return f[0] !== "comment"; }), old = fields.filter(function (f) { return f[0] === "comment"; }).map(function (f) { return f[1]; });
+        out.push(["comment", ["site: " + where].concat(old).join("; ")]);
+        return out;
+      };
+      var renum = function (fields, b) {
+        return fields.map(function (f) { return f[0] === "instrument_nr" ? [f[0], f[1] + offset[b]] : f; });
+      };
+      vis.forEach(function (s) {
+        var b = batchOf(s), c = b && findCol(b, s.dlp.field);
+        if (!c) {
+          params.push({ name: s.label, units: s.unit, decimals: s.decimals, fields: withSite([], s), values: column(s.values, s.t0, s.step) });
+          trail.push("Parameter " + params.length + " (" + s.name + "): as plotted, from " + s.source + ".");
+          return;
+        }
+        var id = s.dlp.b;
+        if (offset[id] === undefined) {
+          offset[id] = instruments.length; used.push(id);
+          b.instruments.forEach(function (f) { instruments.push(f); });
+        }
+        if (!c.p.vector) {
+          params.push({ name: c.p.name, units: c.p.units, decimals: c.p.decimals, fields: withSite(renum(c.p.fields, id), s), values: column(c.p.values, b.t0, b.dt) });
+          return;
+        }
+        var key = id + "|" + c.p.name;
+        if (done[key]) return;
+        var both = c.p.parts.every(function (q) { return vis.some(function (x) { return x.dlp && x.dlp.b === id && x.dlp.field === q.field; }); });
+        var part = function (q, extra) { return { name: q.name, units: q.units, decimals: q.decimals, fields: extra.concat(q.fields), values: column(q.values, b.t0, b.dt) }; };
+        if (both) {
+          done[key] = true;
+          params.push({ vector: true, name: c.p.name, fields: withSite(renum(c.p.fields, id), s), parts: c.p.parts.map(function (q) { return part(q, []); }) });
+        } else {
+          var q = part(c.p.parts[c.k], renum(c.p.fields, id));
+          q.fields = withSite(q.fields, s);
+          params.push(q);
+        }
+      });
+      var d = new Date(), heads = used.map(function (id) { return B[id]; }), first = heads[0] || null;
+      var uniq = function (f) { var o = []; heads.forEach(function (h) { var v = h[f]; if (v && o.indexOf(v) < 0) o.push(v); }); return o; };
+      var audit = ["Exported from Geocalculator (Series window) on " + d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()) + " " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + " UTC: " + vis.length + " series, rows at the union of their times."];
+      heads.forEach(function (h) { h.auditTrail.slice(1).forEach(function (l) { if (audit.indexOf(l) < 0) audit.push(l); }); });
+      trail.forEach(function (l) { audit.push(l); });
+      var m = {
+        times: times, auditTrail: audit, params: params, instruments: instruments,
+        dataOwner: uniq("dataOwner").join("; ") || null,
+        siteName: many ? "Multiple sites" : sites[0], locationName: many ? sites.join("; ") : first ? first.locationName : sites[0],
+        lat: !many && first ? first.lat : null, lon: !many && first ? first.lon : null,
+        country: uniq("country").length === 1 && !(many && heads.length < vis.length) ? uniq("country")[0] : null,
+        deploymentName: uniq("deploymentName").join("; ") || "Geocalculator series",
+      };
+      save(new Blob([seriesDlpText(m)], { type: "text/plain" }), FILE + ".dlp");
     });
     // PNG: the title, the chart as drawn (zoom included) and a legend of the shown series.
     document.getElementById("pngbtn").addEventListener("click", function () {
@@ -28141,7 +28345,7 @@
     document.querySelector(".sheet-wrap").classList.toggle("weather-tab", tabName === "weather");
     // The breakdown section sits inline below the calculator, so it needs no per-tab handling.
     // Keep the Depth/Declination drag table glued to whatever panel is now visible.
-    if (document.getElementById("simpleDragTable").classList.contains("has-rows")) positionSimpleDragTable();
+    if (document.getElementById("simpleDragTable").classList.contains("has-rows") || document.getElementById("distanceDragTable").classList.contains("has-rows")) positionSimpleDragTable();
     if (document.getElementById("tidesDragTable").classList.contains("has-rows")) positionTidesDragTable();
   }
 
@@ -28323,6 +28527,7 @@
     initUnitConverter();
     initParametersTab();
     initSimpleDragTable();
+    initDistanceDragTable();
     initTidesDragTable();
     initSeasonSelect(WAVES_TAB);
     initModelSelect(WAVES_TAB);
