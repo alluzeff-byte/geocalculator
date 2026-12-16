@@ -7506,6 +7506,12 @@
     return L.join("\n") + "\n";
   }
 
+  // The chart windows' text scale --k: 1 at their usual size or larger, down to 0.65 in a smaller
+  // window (a small screen or a high display scaling leaves fewer CSS pixels than asked for, and
+  // fixed-size text would crowd the chart); set before the chart is drawn, and on resizing.
+  const SERIES_FONT_SCALE_SCRIPT = '<script>(function(){function f(){var k=Math.max(0.65,Math.min(1,innerWidth/1040,innerHeight/600));' +
+    'document.documentElement.style.setProperty("--k",k.toFixed(3));}f();addEventListener("resize",f);})();<\/script>';
+
   function buildTideSeriesHtml(o) {
     const hasSecondary = !!(o.secondary && o.secondary.values);
     const data = JSON.stringify({
@@ -7576,43 +7582,43 @@
 'html,body{margin:0;height:100%}' +
 'body{position:relative;display:flex;flex-direction:column;box-sizing:border-box;padding:16px 22px;' +
 'font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#fff;color:#17262a}' +
-'h1{margin:0 0 8px;text-align:center;font-weight:700;font-size:calc(2.3rem - 6px)}' +
+'h1{margin:0 0 8px;text-align:center;font-weight:700;font-size:calc((2.3rem - 6px)*var(--k))}' +
 '#zbtns{position:absolute;top:12px;right:16px;display:flex;gap:5px;z-index:4}' +
-'#pdwrap{position:absolute;top:12px;left:16px;display:flex;align-items:center;gap:8px;z-index:4;font:600 12px/1 -apple-system,Segoe UI,Roboto,sans-serif}' +
-'#pdsel,#dpsel{height:30px;font:600 13px/1 -apple-system,Segoe UI,Roboto,sans-serif;border:1px solid #9fb4b0;border-radius:6px;background:#fff;color:#17262a;padding:0 6px;cursor:pointer}' +
+'#pdwrap{position:absolute;top:12px;left:16px;display:flex;align-items:center;gap:8px;z-index:4;font:600 calc(12px*var(--k))/1 -apple-system,Segoe UI,Roboto,sans-serif}' +
+'#pdsel,#dpsel{height:30px;font:600 calc(13px*var(--k))/1 -apple-system,Segoe UI,Roboto,sans-serif;border:1px solid #9fb4b0;border-radius:6px;background:#fff;color:#17262a;padding:0 6px;cursor:pointer}' +
 '#pdmsg{font-weight:400;color:#55696d}' +
-'#zbtns button{width:30px;height:30px;font:700 17px/1 -apple-system,Segoe UI,Roboto,sans-serif;border:1px solid #9fb4b0;' +
+'#zbtns button{width:30px;height:30px;font:700 calc(17px*var(--k))/1 -apple-system,Segoe UI,Roboto,sans-serif;border:1px solid #9fb4b0;' +
 'background:#fff;color:#17262a;border-radius:6px;cursor:pointer;' +
 'display:inline-flex;align-items:center;justify-content:center;padding:0}' +
 '#zbtns button:hover{background:#f3f8f7}' +
-'#zbtns #zadd{width:auto;min-width:46px;padding:0 10px;font-size:13px}' +
-'#pklbl{display:inline-flex;align-items:center;gap:5px;height:30px;margin-right:15px;font:600 12px/1 -apple-system,Segoe UI,Roboto,sans-serif;' +
+'#zbtns #zadd{width:auto;min-width:46px;padding:0 10px;font-size:calc(13px*var(--k))}' +
+'#pklbl{display:inline-flex;align-items:center;gap:5px;height:30px;margin-right:15px;font:600 calc(12px*var(--k))/1 -apple-system,Segoe UI,Roboto,sans-serif;' +
 'color:#17262a;cursor:pointer;user-select:none}' +
 '#pklbl input{margin:0;cursor:pointer}' +
 'h1[contenteditable="true"]{outline:2px solid #2b6cb0;outline-offset:3px;border-radius:4px}' +
 '.pkhi{fill:#d43d3d;stroke:#fff;stroke-width:1.4;pointer-events:none}' +
 '.pklo{fill:#2f7a3d;stroke:#fff;stroke-width:1.4;pointer-events:none}' +
-'.pklab{fill:#17262a;font-size:12px;font-weight:700;pointer-events:none}' +
+'.pklab{fill:#17262a;font-size:calc(12px*var(--k));font-weight:700;pointer-events:none}' +
 '#charts{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px}' +
 '#chart,#chart2{position:relative;flex:1 1 0;min-height:0}' +
 '#chart svg,#chart2 svg{width:100%;height:100%;display:block}' +
 '#sb{flex:0 0 auto;height:16px;overflow-x:auto;overflow-y:hidden;margin-top:4px;display:none}' +
 '#sbi{height:1px}' +
 '.foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px}' +
-'.cap{margin:0;text-align:left;color:#55696d;font-size:.9rem}' +
+'.cap{margin:0;text-align:left;color:#55696d;font-size:calc(.9rem*var(--k))}' +
 '.foot-buttons{flex:0 0 auto;display:flex;gap:8px}' +
-'.expbtn{font:600 13px/1 -apple-system,Segoe UI,Roboto,sans-serif;padding:6px 14px;border:1px solid #9fb4b0;' +
+'.expbtn{font:600 calc(13px*var(--k))/1 -apple-system,Segoe UI,Roboto,sans-serif;padding:6px 14px;border:1px solid #9fb4b0;' +
 'background:#fff;color:#17262a;border-radius:6px;cursor:pointer}.expbtn:hover{background:#f3f8f7}' +
 '.gl{stroke:#e2eae8;stroke-width:1}.axis{stroke:#9fb4b0;stroke-width:1.2}' +
 '.zero{stroke:#a5382f;stroke-width:1.6;stroke-dasharray:5 3}' +
-'.tl{fill:#55696d;font-size:12px}.axl{fill:#55696d;font-size:13px}' +
+'.tl{fill:#55696d;font-size:calc(12px*var(--k))}.axl{fill:#55696d;font-size:calc(13px*var(--k))}' +
 '.curve{fill:none;stroke:#2b5f9e;stroke-width:1.8}.mk{fill:#2b5f9e;pointer-events:none}' +
 '.curve3{fill:none;stroke:#d97706;stroke-width:1.8}.mk3{fill:#d97706;pointer-events:none}' +
 '.lgbg{fill:#fff;fill-opacity:.85}' +
 '#hoverdot{fill:#2b5f9e;stroke:#fff;stroke-width:1.5}' +
 '#zline1,#zline2{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #eab308;' +
 'pointer-events:none;display:none;z-index:1}' +
-'#tip{position:absolute;pointer-events:none;background:#1b1f24;color:#e8eaed;font-size:12px;' +
+'#tip{position:absolute;pointer-events:none;background:#1b1f24;color:#e8eaed;font-size:calc(12px*var(--k));' +
 'padding:4px 8px;border-radius:5px;white-space:nowrap;transform:translate(-50%,-135%);display:none;z-index:2}' +
 '@media(prefers-color-scheme:dark){body{background:#16262a;color:#e8efed}.cap{color:#93a7a4}' +
 '.tl,.axl{fill:#93a7a4}.gl{stroke:#2a3d40}.axis{stroke:#3e5458}.curve{stroke:#7fb0e0}.mk{fill:#7fb0e0}' +
@@ -7625,7 +7631,7 @@
     // An overlay's own colour, when it has one (e.g. max temperature in red over min in blue).
     (overlay && overlay.color ? `.curve3{stroke:${overlay.color}}.mk3{fill:${overlay.color}}` +
       `@media(prefers-color-scheme:dark){.curve3{stroke:${overlay.colorDark || overlay.color}}.mk3{fill:${overlay.colorDark || overlay.color}}}` : "") +
-'</style></head><body>' +
+':root{--k:1}</style></head><body>' + SERIES_FONT_SCALE_SCRIPT +
 (periods || depths
   ? '<div id="pdwrap">' + (periods ? '<label for="pdsel">Period</label><select id="pdsel">' +
     periods.options.map((p) => `<option value="${p.hours}"${p.hours === periods.selected ? " selected" : ""}>${escapeXml(p.label)}</option>`).join("") + '</select>' : '') +
@@ -18430,29 +18436,29 @@
     win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeXml(opts.title)}</title><style>` +
       "html,body{margin:0;height:100%}" +
       "body{position:relative;display:flex;flex-direction:column;box-sizing:border-box;padding:16px 22px;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#fff;color:#17262a}" +
-      "h1{margin:0 0 8px;text-align:center;font-weight:700;font-size:calc(2.3rem - 6px)}" +
+      "h1{margin:0 0 8px;text-align:center;font-weight:700;font-size:calc((2.3rem - 6px)*var(--k))}" +
       "#zbtns{position:absolute;top:12px;right:16px;display:flex;gap:5px;z-index:4}" +
-      "#zbtns button{width:30px;height:30px;font:700 17px/1 -apple-system,Segoe UI,Roboto,sans-serif;border:1px solid #9fb4b0;background:#fff;color:#17262a;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}" +
-      "#zbtns button:hover{background:#f3f8f7}#zbtns #zadd{width:auto;min-width:46px;padding:0 10px;font-size:13px}" +
-      "#pdwrap{position:absolute;top:12px;left:16px;display:flex;align-items:center;gap:8px;z-index:4;font:600 12px/1 -apple-system,Segoe UI,Roboto,sans-serif}" +
-      "#pdsel{height:30px;font:600 13px/1 -apple-system,Segoe UI,Roboto,sans-serif;border:1px solid #9fb4b0;border-radius:6px;background:#fff;color:#17262a;padding:0 6px;cursor:pointer}" +
+      "#zbtns button{width:30px;height:30px;font:700 calc(17px*var(--k))/1 -apple-system,Segoe UI,Roboto,sans-serif;border:1px solid #9fb4b0;background:#fff;color:#17262a;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}" +
+      "#zbtns button:hover{background:#f3f8f7}#zbtns #zadd{width:auto;min-width:46px;padding:0 10px;font-size:calc(13px*var(--k))}" +
+      "#pdwrap{position:absolute;top:12px;left:16px;display:flex;align-items:center;gap:8px;z-index:4;font:600 calc(12px*var(--k))/1 -apple-system,Segoe UI,Roboto,sans-serif}" +
+      "#pdsel{height:30px;font:600 calc(13px*var(--k))/1 -apple-system,Segoe UI,Roboto,sans-serif;border:1px solid #9fb4b0;border-radius:6px;background:#fff;color:#17262a;padding:0 6px;cursor:pointer}" +
       "@media(prefers-color-scheme:dark){#pdsel{background:#16262a;color:#e8efed;border-color:#3e5458}}" +
-      "#mklbl{display:inline-flex;align-items:center;gap:5px;height:30px;margin-right:15px;font:600 12px/1 -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;user-select:none}#mklbl input{margin:0;cursor:pointer}" +
+      "#mklbl{display:inline-flex;align-items:center;gap:5px;height:30px;margin-right:15px;font:600 calc(12px*var(--k))/1 -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;user-select:none}#mklbl input{margin:0;cursor:pointer}" +
       "#wrap{position:relative;flex:1 1 auto;min-height:0}#chart{position:absolute;inset:0;cursor:crosshair}#chart svg{display:block;width:100%;height:100%}" +
       ".empty{margin:0;position:absolute;top:45%;width:100%;text-align:center;color:#55696d}" +
-      "#tip{position:absolute;pointer-events:none;background:#1b1f24;color:#e8eaed;font-size:12px;line-height:1.55;padding:6px 9px;border-radius:5px;white-space:nowrap;display:none;z-index:2}" +
+      "#tip{position:absolute;pointer-events:none;background:#1b1f24;color:#e8eaed;font-size:calc(12px*var(--k));line-height:1.55;padding:6px 9px;border-radius:5px;white-space:nowrap;display:none;z-index:2}" +
       "#tip i{display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px}" +
-      "#legend{flex:0 0 auto;max-height:26%;overflow:auto;margin-top:8px;display:grid;grid-template-columns:1fr;gap:3px 18px;font-size:13px}" +
+      "#legend{flex:0 0 auto;max-height:26%;overflow:auto;margin-top:8px;display:grid;grid-template-columns:1fr;gap:3px 18px;font-size:calc(13px*var(--k))}" +
       ".lg{display:flex;align-items:center;gap:7px;min-width:0}.lg input{margin:0;cursor:pointer}" +
       ".sw{flex:0 0 22px;height:3px;border-radius:2px}.nm{white-space:nowrap;font-weight:600}" +
-      ".rg{flex:1 1 auto;min-width:0;color:#55696d;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-      ".rm{flex:0 0 auto;border:none;background:none;color:#a5382f;font:700 17px/1 -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;padding:0 4px}" +
-      ".foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px}.cap{margin:0;color:#55696d;font-size:.9rem}" +
+      ".rg{flex:1 1 auto;min-width:0;color:#55696d;font-size:calc(11.5px*var(--k));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      ".rm{flex:0 0 auto;border:none;background:none;color:#a5382f;font:700 calc(17px*var(--k))/1 -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;padding:0 4px}" +
+      ".foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px}.cap{margin:0;color:#55696d;font-size:calc(.9rem*var(--k))}" +
       ".foot-buttons{flex:0 0 auto;display:flex;gap:8px}" +
-      ".expbtn{font:600 13px/1 -apple-system,Segoe UI,Roboto,sans-serif;padding:6px 14px;border:1px solid #9fb4b0;background:#fff;color:#17262a;border-radius:6px;cursor:pointer}.expbtn:hover{background:#f3f8f7}" +
+      ".expbtn{font:600 calc(13px*var(--k))/1 -apple-system,Segoe UI,Roboto,sans-serif;padding:6px 14px;border:1px solid #9fb4b0;background:#fff;color:#17262a;border-radius:6px;cursor:pointer}.expbtn:hover{background:#f3f8f7}" +
       "@media(prefers-color-scheme:dark){body{background:#16262a;color:#e8efed}.cap,.rg,.empty{color:#93a7a4}" +
       "#zbtns button,.expbtn{background:#16262a;color:#e8efed;border-color:#3e5458}#zbtns button:hover,.expbtn:hover{background:#1b2c30}.rm{color:#f08a80}}" +
-      "</style></head><body>" +
+      ":root{--k:1}</style></head><body>" + SERIES_FONT_SCALE_SCRIPT +
       (periods ? '<div id="pdwrap"><label for="pdsel">Period</label><select id="pdsel">' +
         periods.options.map((o, k) => `<option value="${k}"${k === periods.selected ? " selected" : ""}>${escapeXml(o.label)}</option>`).join("") + "</select></div>" : "") +
       '<div id="zbtns"><label id="mklbl" title="Show each value as a point on the line"><input type="checkbox" id="mkchk">Markers</label>' +
@@ -18493,7 +18499,9 @@
     mkchk.checked = list.every(function (s) { return s.values.length <= 400; });
     mkchk.addEventListener("change", function () { draw(); });
     var measure = document.createElement("canvas").getContext("2d");
-    measure.font = "12px -apple-system,Segoe UI,Roboto,sans-serif";
+    // (Text sizes follow the window's --k - see SERIES_FONT_SCALE_SCRIPT.)
+    function K() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--k")) || 1; }
+    measure.font = (12 * K()) + "px -apple-system,Segoe UI,Roboto,sans-serif";
     function color(s) { return COLORS[s.color % COLORS.length]; }
     function p2(x) { return x < 10 ? "0" + x : "" + x; }
     function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -18594,7 +18602,7 @@
         var lab = names.join(" / ");
         if (lab.length > 42) lab = lab.slice(0, 40) + "…";
         var lx = u.left ? u.x - 7 - u.tw - 14 : u.x + 7 + u.tw + 18, ly = mT + ph / 2;
-        out.push('<text x="' + lx + '" y="' + ly + '" transform="rotate(-90 ' + lx + " " + ly + ')" text-anchor="middle" font-size="13" fill="' + u.col + '">' + esc(lab + " [" + u.unit + "]") + "</text>");
+        out.push('<text x="' + lx + '" y="' + ly + '" transform="rotate(-90 ' + lx + " " + ly + ')" text-anchor="middle" font-size="' + (13 * K()) + '" fill="' + u.col + '">' + esc(lab + " [" + u.unit + "]") + "</text>");
       });
       // (0 °C - air or sea temperature, dew point - as a dashed line, where the range reaches it.)
       units.forEach(function (u) {
@@ -18624,7 +18632,7 @@
       });
       out.push('<line id="hl" x1="0" y1="' + mT + '" x2="0" y2="' + (mT + ph) + '" stroke="' + MUTED + '" stroke-dasharray="4 3" style="display:none"/>');
       out.push('<g id="dots"></g><rect id="sel" x="0" y="' + mT + '" width="0" height="' + ph + '" fill="#eab308" fill-opacity="0.18" stroke="#eab308" style="display:none"/>');
-      chart.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H + '" font-family="' + FONT + '" font-size="12">' +
+      chart.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H + '" font-family="' + FONT + '" font-size="' + (12 * K()) + '">' +
         '<rect width="' + W + '" height="' + H + '" fill="' + BG + '"/>' + out.join("") + "</svg>";
       geo = { mL: mL, pw: pw, mT: mT, ph: ph, units: units, vis: vis, xOf: xOf };
     }
@@ -27473,7 +27481,7 @@
   }
   // A Help button and its panel for an image window (the animation window has its own).
   const SAT_HELP_CSS = "#help{position:absolute;top:38px;right:12px;width:min(520px,calc(100% - 24px));max-height:calc(100% - 58px);overflow:auto;background:#22272e;border:1px solid #555;border-radius:6px;padding:4px 16px 10px;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.5);line-height:1.45;font-size:13px;white-space:normal}" +
-    "#help h3{font-size:14px;margin:12px 0 4px}#help p{margin:4px 0}#help[hidden]{display:none}#help b{color:#6cb6ff}";
+    "#help h3{font-size:14px;margin:12px 0 4px;color:#6cb6ff}#help p{margin:4px 0}#help[hidden]{display:none}#help b{color:#6cb6ff}";
   const satHelpPanel = (title, html) => `<div id="help" hidden><h3>${escapeXml(title)}</h3>${html}</div>`;
   // (The panel's width: the room right of the image shown whole - 240 to 520 px - else 360 px; set
   // as it opens. Also in the animation window, beside its own toggle.)
@@ -27579,7 +27587,7 @@
         SAT_LOC_CSS + SAT_HELP_CSS +
         "#v{height:calc(100% - 30px);position:relative}#v img.main{display:block;width:100%;height:100%;object-fit:contain}#v svg.hl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}.leg{position:fixed;right:10px;bottom:10px;width:320px;background:#fff;border-radius:4px}" +
         `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b>${boxes}<span class="cr">${escapeXml(credit)} · Wheel zooms${grid ? ` · double-click opens the original resolution${source === "hires" ? " · click a label to highlight its image, double-click it to open it" : ""}` : ""} · right-click copies or saves · Esc closes</span>` +
-        '<span class="btns"><button type="button" id="helpBtn" title="What this image shows and how to read it">Help</button><button type="button" onclick="window.close()">Close</button></span></div>' + body + helpPanel + SAT_HELP_SCRIPT +
+        '<span class="btns"><button type="button" id="helpBtn" title="What this image shows and how to read it">Help</button></span></div>' + body + helpPanel + SAT_HELP_SCRIPT +
         '<script>document.addEventListener("keydown",function(e){if(e.key==="Escape")window.close();});' +
         // (A box: the tab's own is ticked and the image drawn again - all the boxes wait meanwhile.)
         'document.querySelectorAll(".ov input[data-id]").forEach(function(b){b.addEventListener("change",function(){if(!window.opener||!window.opener.__satFullToggle)return;' +
@@ -27906,7 +27914,7 @@
         `<label title="Natural Earth coastlines and borders over the image"><input type="checkbox" id="coast"${coast ? " checked" : ""}> Coastlines &amp; borders</label>` +
         satLocLabel(O.locs.length) +
         `<span class="cr">${escapeXml(note + credit)} \u00b7 wheel zooms, drag moves${frame ? ", double-click or 0 goes back to the first view (zoom out for the whole image)" : ", click a label to highlight its image, double-click it to open it, double-click elsewhere or 0 shows all"} \u00b7 Esc closes</span>` +
-        '<button id="helpBtn" title="What this image shows and how to read it">Help</button><button id="save" title="Save the part in view, as loaded">Save view</button><button onclick="window.close()">Close</button></div>' +
+        '<button id="helpBtn" title="What this image shows and how to read it">Help</button><button id="save" title="Save the part in view, as loaded">Save view</button></div>' +
         `<div id="st"><img id="pv" alt=""${preview ? ` src="${preview}"` : ' style="display:none"'}><img id="dt" alt=""><svg id="hl" preserveAspectRatio="none" style="overflow:visible"></svg></div>` +
         satHelpPanel(caption, satHelpHtml(satSource(), product)) + SAT_HELP_SCRIPT +
         `<script>${SAT_LOC_MAKE};(${satDetailPage.toString()})(${satLocJson(O)});<\/script></body></html>`);
@@ -28187,15 +28195,14 @@
       "#stage{position:relative;height:calc(100% - 30px);background:#1b1f24}#stage img.f{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}#stage img.f.on{visibility:visible}" +
       "#legend{position:absolute;right:10px;bottom:10px;width:320px;background:#fff;border-radius:4px;z-index:2}" + SAT_LOC_CSS + ".bar label:has(#loc){display:flex;align-items:center;gap:3px;cursor:pointer}.bar #loc{margin:0;width:12px;height:12px}" +
       "#help{position:absolute;top:38px;right:12px;width:min(520px,calc(100% - 24px));max-height:calc(100% - 58px);overflow:auto;background:#22272e;border:1px solid #555;border-radius:6px;padding:4px 16px 10px;z-index:3;box-shadow:0 6px 24px rgba(0,0,0,.5);line-height:1.45}" +
-      "#help h3{font-size:14px;margin:12px 0 4px}#help p{margin:4px 0}#help .cr{opacity:.6}#help[hidden]{display:none}#help b{color:#6cb6ff}" +
+      "#help h3{font-size:14px;margin:12px 0 4px;color:#6cb6ff}#help p{margin:4px 0}#help .cr{opacity:.6}#help[hidden]{display:none}#help b{color:#6cb6ff}" +
       `</style></head><body><div class="bar"><b>${escapeXml(title)}</b>` +
       '<button id="prev" title="Previous frame (left arrow)">&#9664;</button><button id="play" title="Play / pause (space)">Pause</button><button id="next" title="Next frame (right arrow)">&#9654;</button>' +
       '<select id="spd" title="Time per frame"><option value="200">Fast</option><option value="450" selected>Normal</option><option value="1000">Slow</option></select>' +
       '<label title="How far back the animation goes from the shown image">Period <select id="per"></select></label>' +
       '<input type="range" id="t" min="0" value="0"><span id="lab"></span><span id="msg"></span>' + (box ? satLocLabel(satLocsIn(box.bbox).length) : "") +
       `<span class="cr">${escapeXml(credit)}</span><button id="helpBtn" title="What the images show, and the controls">Help</button>` +
-      '<button id="save" title="Save the animation as a GIF file (up to 1200 px wide, at the chosen speed)">Save</button>' +
-      '<button onclick="window.close()">Close</button></div>' +
+      '<button id="save" title="Save the animation as a GIF file (up to 1200 px wide, at the chosen speed)">Save</button></div>' +
       `<div id="stage">${legend ? `<img id="legend" src="${escapeXml(legend)}" alt="Wind speed, m/s">` : ""}</div><div id="help" hidden>${help}</div>` +
       `<script>var satComposeParts = ${satComposeParts.toString()};\n(${popupImageViewer.toString()})(${JSON.stringify({ box: "#stage", sel: "#stage img.f", cur: "#stage img.f.on", prefix: name })});\n(${satAnimationPage.toString()})(${JSON.stringify(frames).replace(/</g, "\\u003c")}, ` +
       `${JSON.stringify({ name, encoder: GIFENC_URL, periods, period, rain, scale, who }).replace(/</g, "\\u003c")});<\/script>` +
