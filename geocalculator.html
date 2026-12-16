@@ -27090,8 +27090,52 @@
       var ctx = c.getContext("2d"), Wd = c.width, Ht = c.height;
       layers.forEach(function (b) { if (b) { ctx.drawImage(b, 0, 0, Wd, Ht); if (b.close) b.close(); } });
       var fs = Math.max(12, Math.round(Wd / 62)), pad = Math.round(fs * 0.45);
+      // The Lat/lon grid's labels: EUMETView draws the lines (graticules-light) every 2, 5, 10, 20 or
+      // 30 degrees by the request's scale (none finer than 1:3M, ~0.84 km per pixel); each line is
+      // labelled where it meets the edge - longitudes along the bottom, latitudes along the left.
+      var gu = parts.filter(function (u) { return typeof u === "string" && u.indexOf("graticules-light") >= 0; })[0];
+      var gm = gu && /BBOX=([-\d.,]+)/.exec(gu), gw = gu && /WIDTH=(\d+)/.exec(gu);
+      if (gm && gw) {
+        var gb = gm[1].split(",").map(Number), kmpx = (gb[2] - gb[0]) / Number(gw[1]) / 1000;
+        var gstep = kmpx < 0.84 ? 0 : kmpx < 1.4 ? 2 : kmpx < 2.8 ? 5 : kmpx < 8.4 ? 10 : kmpx < 28 ? 20 : 30;
+        var gfs = Math.max(10, Math.round(Wd / 95)), gpad = Math.round(gfs * 0.4);
+        ctx.font = "600 " + gfs + "px -apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+        ctx.lineJoin = "round"; ctx.lineWidth = Math.max(2, gfs / 4);
+        var gfmt = function (v, lat) { v = Math.round(v); return v === 0 ? "0°" : Math.abs(v) + "°" + (lat ? (v > 0 ? "N" : "S") : (v > 0 ? "E" : "W")); };
+        var glabel = function (t, x, y, align, base) {
+          ctx.textAlign = align; ctx.textBaseline = base;
+          ctx.strokeStyle = "rgba(0,0,0,0.85)"; ctx.strokeText(t, x, y);
+          ctx.fillStyle = "#fff"; ctx.fillText(t, x, y);
+        };
+        // (Walks one edge - at(f): its LAEA point at fraction f - and calls put(value, f) where the
+        // lon (idx 1) or lat (idx 0) passes a multiple of the step.)
+        var gscan = function (at, idx, put) {
+          var prev = null, n = 400;
+          for (var k = 0; k <= n; k++) {
+            var p = at(k / n), v = laeaInv(p[0], p[1])[idx] / gstep;
+            if (prev !== null && Math.abs(v - prev) < 1 && Math.floor(v) !== Math.floor(prev)) {
+              var line = Math.max(Math.floor(v), Math.floor(prev));
+              put(line * gstep, (k - 1 + (line - prev) / (v - prev)) / n);
+            }
+            prev = v;
+          }
+        };
+        if (gstep) {
+          var lastX = -1e9, lastY = -1e9;
+          gscan(function (f) { return [gb[0] + f * (gb[2] - gb[0]), gb[1]]; }, 1, function (v, f) {
+            var t = gfmt(v, false), w = ctx.measureText(t).width, x = Math.max(w / 2 + gpad, Math.min(Wd - w / 2 - gpad, f * Wd));
+            if (x - lastX < w + gfs) return;
+            lastX = x; glabel(t, x, Ht - gpad, "center", "bottom");
+          });
+          gscan(function (f) { return [gb[0], gb[3] - f * (gb[3] - gb[1])]; }, 0, function (v, f) {
+            var y = Math.max(gfs / 2 + gpad, Math.min(Ht - gfs * 2 - gpad, f * Ht));
+            if (y - lastY < gfs * 1.5) return;
+            lastY = y; glabel(gfmt(v, true), gpad, y, "left", "middle");
+          });
+        }
+      }
       ctx.font = "600 " + fs + "px -apple-system,'Segoe UI',Roboto,Arial,sans-serif";
-      ctx.textBaseline = "middle";
+      ctx.textBaseline = "middle"; ctx.textAlign = "start";
       if (opts.stamp) {
         var tw = ctx.measureText(opts.stamp).width, bw = tw + 2 * pad, bh = fs + 2 * pad;
         box(ctx, Wd - bw - pad, Ht - bh - pad, bw, bh);
@@ -27341,6 +27385,100 @@
     }
   }
 
+  // --- The image windows' Help: what the shown product is and how to read it ---
+  // SAT_HELP_SAT: the satellite / instrument behind a group of products; SAT_HELP: each product's
+  // own text (HTML); satHelpHtml puts them together with the notes on the overlays.
+  const SAT_HELP_SAT = {
+    mtg: "<p><b>Meteosat-12 (MTG-I1)</b>, EUMETSAT's first Meteosat Third Generation imager, sits 36 000 km above the equator at 0° and scans the whole Earth disc every 10 minutes with its FCI camera: pixels 1 km (visible) and 2 km (infrared) below the satellite, but stretched to roughly 2-3 km north-south over the northern North Sea because it looks at it at a low angle - and further north the view gets ever more oblique (above about 75° N the images are of little use). The scan runs from south to north, so the northern rows are a few minutes later than the stamped time.</p>" +
+      "<p><b>Parallax:</b> seen at that slant, a high cloud top appears displaced away from the satellite - northward, by roughly 10-20 km for a 10 km high top at 55-62° N - while low cloud and the coastlines are nearly in place.</p>",
+    msg: "<p><b>Meteosat Second Generation</b> (SEVIRI, at 0° over the equator) scans the disc every 15 minutes with 3 km pixels below the satellite - about 5-7 km over the North Sea - so details are coarser than MTG's. Its composite (RGB) products follow EUMETSAT's standard recipes, and the forecasters' guides on them apply directly. Parallax as for MTG: high cloud tops appear shifted northward by 10-20 km.</p>",
+    polar: "<p>A <b>polar-orbiting</b> satellite passes 800 km up, so it sees much finer detail than Meteosat and no parallax to speak of, but each place only once or twice a day; the image is a mosaic of that day's passes (strips), with joins where they meet. Clouds move between neighbouring passes, so a feature may be cut or repeated at a join.</p>",
+  };
+  const SAT_IR_SCALE = "<p><b>Reading it:</b> the grey shade is the temperature the satellite sees: white is cold - high cloud tops (cirrus, the anvils of thunderstorms at -40 to -60 °C, the cloud of fronts and lows); grey middle cloud; dark the warm sea and ground. Low cloud and fog are about as warm as the sea, so they hardly show - use Fog / low cloud or (by day) Visible for them. In winter cold land and snow can look as light as low cloud. Typical North Sea patterns: long white bands are fronts, a comma or spiral a low, a field of small grey-white cells showers in cold air behind a front (open cells, gusty, often with hail and lightning in winter); bright round blobs with sharp edges thunderstorms.</p>";
+  const SAT_HELP = {
+    mtg_geocolour: "<p><b>GeoColour</b> (MTG): by day a natural-looking colour picture; at night the infrared image in grey, with <b>low cloud and fog tinted light blue</b> (from the difference between two infrared channels) and the <b>city lights from a fixed background map</b> - they are not observed that night.</p>" +
+      "<p><b>Reading it:</b> by day clouds are white to grey (thicker = brighter), thin cirrus semi-transparent, the sea dark blue, land green or brown, snow white (it doesn't move, cloud does). Sun glint can make a patch of sea bright. At night white = high, cold cloud; blue patches = low stratus or fog (cannot be seen where higher cloud lies above). Around dawn and dusk the day and night pictures are blended along the terminator.</p>",
+    mtg_ir: "<p><b>Infrared 10.5 µm</b> (MTG): the heat the cloud tops, sea and ground give off - works the same by day and night.</p>" + SAT_IR_SCALE,
+    msg_ir: "<p><b>Infrared 10.8 µm</b> (MSG): the heat the cloud tops, sea and ground give off - works the same by day and night.</p>" + SAT_IR_SCALE,
+    mtg_li: "<p><b>Infrared + lightning</b> (MTG): the 10.5 µm infrared image (see Infrared) with the area lit by lightning flashes, as MTG's <b>Lightning Imager</b> saw them in the minutes before the image time, in colour on top.</p>" +
+      "<p><b>Reading it:</b> coloured patches mark active thunderstorms (cumulonimbus) - lightning, heavy showers, hail, sudden gusts and squalls, hazards for flying and lifting operations offshore. The Imager sees flashes inside the cloud as well as to the ground, day and night, but misses some weak ones, and its view gets oblique far north. Storms move: watch an animation to see where they go.</p>",
+    mtg_vis: "<p><b>Visible 0.6 µm</b> (MTG): the sunlight reflected - a black-and-white photograph, 1 km pixels. Dark at night, and in midwinter north of about 60° N the low sun leaves it dim or dark all day.</p>" +
+      "<p><b>Reading it:</b> brightness is thickness: thick cloud white, thin cloud grey, the sea black. Fog and stratus are smooth, flat and featureless with sharp edges (often following coasts); cumulus and showers lumpy; at low sun high clouds cast shadows. Snow is white too but fixed to the ground. Use with Infrared to tell low (dark in IR) from high cloud (white in IR).</p>",
+    msg_vis: "<p><b>Visible 0.6 µm</b> (MSG): the sunlight reflected - a black-and-white photograph (daylight only; dim in the northern winter).</p>" +
+      "<p><b>Reading it:</b> thick cloud white, thin cloud grey, the sea black; fog and stratus smooth and flat, showers lumpy. Use with Infrared to tell low from high cloud.</p>",
+    mtg_true: "<p><b>True colour</b> (MTG): the colours the eye would see from space, daylight only.</p>" +
+      "<p><b>Reading it:</b> cloud white, sea dark, land green or brown; snow and cloud are both white - snow stays put, has sharp edges along valleys and coasts, and is often seen through gaps. Dust and smoke show as a brownish haze, sediment and algae as lighter colours in the sea near coasts. Sun glint brightens the sea opposite the sun.</p>",
+    mtg_cloudtype: "<p><b>Cloud type</b> (MTG, EUMETSAT's Cloud Type RGB: red 1.38 µm, green 0.64 µm, blue 1.61 µm): separates the height and phase of clouds, daylight only.</p>" +
+      "<p><b>Reading it:</b> <b>red to dark red</b> - thin high ice cloud (cirrus), only the 1.38 µm channel sees it; <b>yellow</b> - thick high ice cloud (fronts, thunderstorm anvils); <b>cyan / light blue</b> - low water cloud (stratus, stratocumulus, fog); <b>white</b> - thick water or mixed cloud at middle levels; <b>green</b> - snow and sea ice; sea and land dark. Useful for telling a cloud deck at low level (cyan, possibly fog or low ceilings) from harmless cirrus (red).</p>",
+    mtg_cloudphase: "<p><b>Cloud phase</b> (MTG, red 1.61 µm, green 2.25 µm, blue 0.64 µm): ice clouds absorb the two near-infrared channels, water clouds reflect them - daylight only.</p>" +
+      "<p><b>Reading it:</b> <b>white to pinkish</b> - water cloud (the larger the droplets, the more magenta); <b>blue to cyan</b> - ice cloud (dark blue: large ice crystals, e.g. old anvils); snow and sea ice also show blue (they absorb like ice) but don't move. Supercooled water looks like any other water cloud here: a water cloud (white-pink) whose tops are colder than 0 °C in Infrared can hold supercooled droplets - an icing risk.</p>",
+    mtg_fog: "<p><b>Fog / low cloud</b> (MTG, night-microphysics recipe: infrared channel differences): made to find fog and low stratus at night, where the infrared image can't.</p>" +
+      "<p><b>Reading it (night):</b> <b>pale aqua to greenish-white</b> - fog and low stratus; <b>red to brown</b> - thick, cold high cloud; <b>dark blue to black</b> - thin cirrus; <b>pinkish-grey</b> - clear land and sea (dark purple when very cold). Fog can't be seen under higher cloud. By day the colours change and the recipe is less reliable - use Visible or Cloud type then. Noise (speckle) appears in very cold, clear areas.</p>",
+    msg_fog: "<p><b>Fog / low cloud</b> (MSG, night-microphysics recipe: infrared channel differences): made to find fog and low stratus at night.</p>" +
+      "<p><b>Reading it (night):</b> <b>pale aqua to greenish-white</b> - fog and low stratus; <b>red to brown</b> - thick high cloud; <b>dark blue to black</b> - thin cirrus; <b>pinkish-grey</b> - clear land and sea. Fog under higher cloud can't be seen; by day the colours change - use Visible then. With MSG's coarser pixels, small fog patches in fjords and valleys are missed.</p>",
+    mtg_snow: "<p><b>Snow</b> (MTG, daylight): separates snow and ice from cloud, which look alike in Visible and True colour.</p>" +
+      "<p><b>Reading it:</b> <b>red</b> - snow and sea ice on the ground; <b>white to yellowish</b> - water cloud; <b>pinkish/orange</b> - ice cloud; dark - snow-free land and open sea. Snow stays put between frames; cloud moves.</p>",
+    msg_airmass: "<p><b>Airmass</b> (MSG, from water vapour, ozone and infrared channels): shows the character of the air in the upper troposphere - a tool for following fronts, jet streams and lows, day and night.</p>" +
+      "<p><b>Reading it:</b> <b>green</b> - warm, moist (sub)tropical air; <b>blue to violet</b> - cold polar air; <b>red to dark red / orange</b> - very dry air sinking from the stratosphere (a 'dry intrusion': behind cold fronts, around rapidly deepening lows - strong winds can follow); <b>white</b> - thick cold high cloud (fronts, anvils); <b>ochre</b> - thick mid-level cloud. The <b>jet stream</b> runs along the sharp edge between green and red/blue. A dark red tongue wrapping into a cloud hook marks a deepening low. Far north the colours shift towards violet and blue just from the slanted view - compare shapes, not shades.</p>",
+    msg_wv: "<p><b>Water vapour 6.2 µm</b> (MSG): the moisture in the middle and upper troposphere (about 300-600 hPa); it does not see the sea or low cloud. Day and night.</p>" +
+      "<p><b>Reading it:</b> white = moist air or high cloud, grey = moderate, <b>dark = dry, sinking air</b>. Dark streaks and bands show dry intrusions and the flow aloft; the edge of a moist plume often marks the jet stream; a dark slot wrapping into a low marks it deepening. Swirls and waves in the pattern show troughs and ridges of the upper flow that lead the weather at the surface.</p>",
+    msg_natural: "<p><b>Natural colour</b> (MSG, enhanced: red 1.6 µm, green 0.8 µm, blue 0.6 µm), daylight only.</p>" +
+      "<p><b>Reading it:</b> <b>cyan</b> - ice cloud, snow and sea ice; <b>white</b> - water cloud (low and middle); <b>green</b> - vegetation; <b>brown</b> - bare ground; <b>black</b> - the sea. So snow (cyan, fixed) is easy to tell from low cloud (white, moving), and glaciated shower tops (cyan) from water cloud.</p>",
+    msg_convection: "<p><b>Convection</b> (MSG, severe-storms recipe), daylight only: for thunderstorms.</p>" +
+      "<p><b>Reading it:</b> <b>bright yellow</b> - tops of strong updrafts with small ice particles - active, possibly severe thunderstorms; <b>orange to red</b> - thick ice cloud with larger particles (weaker or older storms, anvils); <b>blue</b> - low water cloud; dark - clear. In the low winter sun of the north the colours dim and the recipe is less useful.</p>",
+    msg_micro: "<p><b>Day microphysics</b> (MSG: 0.8 µm, 3.9 µm reflected part, 10.8 µm), daylight only: for the size and phase of cloud particles.</p>" +
+      "<p><b>Reading it:</b> <b>white to pale pink</b> - water cloud with small droplets (fog, stratus, fresh cumulus); <b>pink to magenta</b> - water cloud with larger droplets; <b>red / orange</b> - ice cloud; <b>green</b> - land; dark blue - the sea. Small droplets that stay small point to stable, persistent fog and stratus. Best in summer; the winter sun is too low in the north.</p>",
+    ascat: "<p><b>ASCAT ocean winds</b>: the radar scatterometers of Metop-B and Metop-C measure how rough the sea surface is and turn it into the wind 10 m above the sea - an observation, not a model. Each pass sees two strips about 550 km wide, with a gap between them; over Europe the passes come around 08-11 and 19-22 UTC. Frames show all passes of the 12 hours up to their time, so neighbouring strips may be hours apart.</p>" +
+      "<p><b>Reading it:</b> each arrow points <b>where the wind blows to</b> (opposite of the meteorological 'from' direction), coloured by speed in m/s (see the key). Look for wind shifts along fronts and the strongest winds round lows. Within about 25 km of land there are no values; heavy rain can disturb the measurement (speeds too high, directions noisy); speeds above about 25-30 m/s are less certain.</p>",
+    radar_map: "<p><b>Met Office radar rain rate</b>: precipitation falling now, from the UK and Irish weather radars, in mm/h, every 15 minutes, 1 km cells, on a grey map.</p>" +
+      "<p><b>Reading it:</b> blue - light (under 1 mm/h: drizzle, light rain or snow); green to yellow - moderate (2-8 mm/h); orange and red - heavy; magenta - very heavy, possibly hail (over 32 mm/h). Showers are blobs that move with the wind; fronts long bands. Snow reads lower than its water content. Far from the radars (over the central and northern North Sea) the beam passes above shallow showers and drizzle, so they are missed or too weak; steady spots over the sea can be ships or wind farms, not rain. Shaded areas are beyond the radars' reach.</p>",
+    radar_ir: "<p><b>Met Office radar rain rate over the infrared image</b>: precipitation from the UK and Irish weather radars (mm/h, 15-minute steps) on top of MTG's infrared picture at the same time - white is cold, high cloud.</p>" +
+      "<p><b>Reading it:</b> the colours as on the radar map (blue light, green-yellow moderate, orange-red heavy, magenta very heavy). The satellite shows the cloud also where the radars don't reach; cloud with no rain under it is mostly high or thin. Far out over the North Sea the radars miss shallow showers. Shaded areas are beyond the radars' reach.</p>",
+    s3_olci: "<p><b>Sentinel-3 OLCI true colour</b>: the colours the eye would see, from the OLCI cameras of Copernicus Sentinel-3A and -3B, all of the day's daylight passes (strips about 1270 km wide, mostly 09-12 UTC over Europe), about 1 km here (300 m when zoomed in, through Copernicus Data Space).</p>" +
+      "<p><b>Reading it:</b> cloud white, the sea dark, land green or brown; snow white and fixed. In the sea, plankton blooms show as turquoise or green swirls, river sediment as brown plumes. Black: no daylight pass yet that day, or polar night.</p>",
+    viirs_n20_true: "<p><b>VIIRS true colour</b> (NOAA-20, 250 m): the colours the eye would see, the day's daylight passes around 11-13 UTC over Europe.</p>" +
+      "<p><b>Reading it:</b> cloud white, sea dark, land green or brown, snow white and fixed; ship tracks (long thin lines in low cloud), smoke and dust plumes and plankton blooms show well at this resolution. Black: no daylight pass - in midwinter north of about 60° N.</p>",
+    viirs_n21_true: "<p><b>VIIRS true colour</b> (NOAA-21, 250 m): as NOAA-20's, about 50 minutes apart in the same orbit, so its strips fall elsewhere and fill gaps.</p>" +
+      "<p><b>Reading it:</b> cloud white, sea dark, land green or brown, snow white and fixed. Comparing with NOAA-20 shows how the cloud moved in that time.</p>",
+    viirs_n20_dnb: "<p><b>VIIRS Day/Night Band</b> (NOAA-20, 750 m): visible light at night - the night's passes around 01-03 UTC over Europe.</p>" +
+      "<p><b>Reading it:</b> bright dots and patches are lights: towns, ships and fishing fleets, <b>oil and gas platforms and flares</b> (steady bright points offshore), fires; arcs and curtains in the north the aurora. Cloud and snow show only when the moon lights them - best around full moon, almost black near new moon. Lights seen through thin cloud are blurred.</p>",
+    viirs_n20_i5: "<p><b>VIIRS infrared 11.5 µm</b> (NOAA-20, 375 m, night passes around 01-03 UTC over Europe): temperature of cloud tops, sea and ground - works in the polar night.</p>" +
+      "<p><b>Reading it:</b> <b>pale pink</b> - warm (the sea, low cloud); <b>purple and blue</b> - colder, higher cloud. Much sharper than Meteosat's infrared in the north: shower cells, sea-ice edges and leads, fog edges along coasts.</p>",
+    s2_true: "<p><b>Sentinel-2 true colour</b> (10 m): Copernicus Sentinel-2A/B/C, each place every 2-5 days around 10-12 UTC, land and coastal waters only.</p>" +
+      "<p><b>Reading it:</b> as a photograph: fields, towns, roads; at sea ships and their wakes, sediment plumes, sea ice. Cloud white, with its shadow beside it. Each tile can be from a different day (see the labels).</p>",
+  };
+  const SAT_HELP_METNO = {
+    rgb: "<p><b>Colour composite</b> (AVHRR channels 1, 2 and 4): by day a colour picture - cloud white, sea dark, land green-brown, snow white; at night the infrared channel in grey (white = cold, high cloud).</p>",
+    ch4: "<p><b>Infrared 10.8 µm</b> (AVHRR channel 4), day and night.</p>" + SAT_IR_SCALE,
+    ch2: "<p><b>Near-infrared 0.9 µm</b> (AVHRR channel 2), daylight only: reflected sunlight - cloud and snow bright, the sea very dark (water absorbs it), land mid-grey; coastlines and ice edges stand out sharply.</p>",
+  };
+  // The help for the product shown (source: satSource(); product: satProduct(); channel: MET
+  // Norway's channel key) - HTML.
+  function satHelpHtml(source, product, channel) {
+    let h = "";
+    if (source === "metno") {
+      h = (SAT_HELP_METNO[channel] || "") + "<p>From MET Norway: the AVHRR imager of the polar-orbiting <b>NOAA and Metop</b> satellites, received directly in Norway - one image per pass (about 1 km pixels), each showing the strip that pass saw; the rest is blank. The time written in the image is Norwegian local time.</p>";
+    } else {
+      const key = product && product.key;
+      h = SAT_HELP[key] || `<p>${escapeXml((product && product.info) || "")}</p>`;
+      if (/^mtg_/.test(key) || (product && product.radar && product.ir)) h += SAT_HELP_SAT.mtg;
+      else if (/^msg_/.test(key)) h += SAT_HELP_SAT.msg;
+      else if (product && product.daily) h += SAT_HELP_SAT.polar;
+      h += "<h3>On the image</h3><p>The stamp at the bottom right is the image time in <b>UTC</b>. <b>Coastlines &amp; borders</b>: Natural Earth lines. " +
+        "<b>Lat/lon grid</b>: dashed lines every 2°, 5°, 10° or 20° depending on the scale (none when zoomed in finer than about 0.8 km per pixel), labelled along the bottom (longitude) and left (latitude). " +
+        "<b>DWD fronts &amp; isobars</b>: the Deutscher Wetterdienst's surface analysis nearest the image time - fronts and isobars (hPa); <b>ICON isobars</b>: the DWD ICON model's mean sea-level pressure for that time. " +
+        "<b>Location</b>: the chosen platforms as red circles, Aberdeen in blue.</p>";
+    }
+    return h;
+  }
+  // A Help button and its panel for an image window (the animation window has its own).
+  const SAT_HELP_CSS = "#help{position:absolute;top:38px;right:12px;width:min(520px,calc(100% - 24px));max-height:calc(100% - 58px);overflow:auto;background:#22272e;border:1px solid #555;border-radius:6px;padding:4px 16px 10px;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.5);line-height:1.45;font-size:13px;white-space:normal}" +
+    "#help h3{font-size:14px;margin:12px 0 4px}#help p{margin:4px 0}#help[hidden]{display:none}";
+  const satHelpPanel = (title, html) => `<div id="help" hidden><h3>${escapeXml(title)}</h3>${html}</div>`;
+  // (Esc closes the help first, then the window.)
+  const SAT_HELP_SCRIPT = '<script>(function(){var hp=document.getElementById("help"),b=document.getElementById("helpBtn");if(!hp||!b)return;b.onclick=function(){hp.hidden=!hp.hidden;};' +
+    'window.addEventListener("keydown",function(e){if(e.key==="Escape"&&!hp.hidden){hp.hidden=true;e.stopImmediatePropagation();e.preventDefault();}},true);})();<\/script>';
+
   // The shown image in a window of its own, filling the screen: EUMETSAT's and the radar's drawn
   // afresh at the screen's size, MET Norway's as it is. One window, reused; Esc closes it.
   // The overlay boxes, also in the full-screen window's bar: ticking one there ticks the tab's own
@@ -27358,10 +27496,16 @@
     "Shearwater": "Shearwater", "Jackdaw": "Jackdaw", "Pensacola": "Pensacola", "Crosgan": "Crosgan", "Victory": "Victory",
     "Rosebank": "Rosebank", "Tornado": "Tornado", "Tobermory": "Tobermory",
   };
-  // Those of them in BBOX (LAEA m) as { n: name shown, x, y: LAEA m }.
+  // Places always shown, in their own colour: { name, lat, lon, c }.
+  const SAT_LOC_EXTRA = [{ name: "Aberdeen", lat: 57.1497, lon: -2.0943, c: "#1e6fff" }];
+  // Those of them in BBOX (LAEA m) as { n: name shown, x, y: LAEA m, c?: colour (else red) }.
   function satLocsIn(bbox) {
     const out = [];
     if (!bbox) return out;
+    SAT_LOC_EXTRA.forEach((l) => {
+      const [x, y] = satLaea(l.lat, l.lon);
+      if (x >= bbox[0] && x <= bbox[2] && y >= bbox[1] && y <= bbox[3]) out.push({ n: l.name, x: Math.round(x), y: Math.round(y), c: l.c });
+    });
     (typeof savedLocations !== "undefined" ? savedLocations : []).forEach((l) => {
       const n = Object.prototype.hasOwnProperty.call(SAT_LOC_NAMES, l.name) ? SAT_LOC_NAMES[l.name] : null;
       if (!n || !Number.isFinite(l.lat) || !Number.isFinite(l.lon) || Math.abs(l.lat) > 85) return;
@@ -27371,20 +27515,22 @@
     return out;
   }
   // ... and as fractions of an image of BBOX from its top left: { n, fx, fy }.
-  const satLocFracs = (bbox) => satLocsIn(bbox).map((l) => ({ n: l.n, fx: (l.x - bbox[0]) / (bbox[2] - bbox[0]), fy: (bbox[3] - l.y) / (bbox[3] - bbox[1]) }));
+  const satLocFracs = (bbox) => satLocsIn(bbox).map((l) => ({ n: l.n, c: l.c, fx: (l.x - bbox[0]) / (bbox[2] - bbox[0]), fy: (bbox[3] - l.y) / (bbox[3] - bbox[1]) }));
   // (JSON for a script in the page.)
   const satLocJson = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
   // A window's Location box, circles and style. satLocScript: for images shown with object-fit:
   // contain in BOX (the one in view picked by IMG) - the circles (P: satLocFracs) kept on their
-  // places wherever zooming and dragging put the image, at their own size.
+  // places wherever zooming and dragging put the image; their size follows the image's shown width
+  // (locSize: 0.6% of it, at least 3 px), not the screen's.
   const SAT_LOC_CSS = ".locm{position:absolute;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#ff3b30;pointer-events:none;display:none;z-index:2}";
-  const satLocLabel = (count) => `<label title="${count ? `Red circles on the platforms (from Location_Geo.xlsx) in this image: ${count}` : (typeof savedLocations !== "undefined" && savedLocations.length ? "None of the platforms (from Location_Geo.xlsx) is in this image" : "The saved locations (Location_Geo.xlsx) aren't loaded")}"><input type="checkbox" id="loc"${satFullLoc ? " checked" : ""}> Location</label>`;
+  const satLocLabel = (count) => `<label title="${count ? `Circles on the platforms (red, from Location_Geo.xlsx) and Aberdeen (blue) in this image: ${count}` : (typeof savedLocations !== "undefined" && savedLocations.length ? "None of the platforms (from Location_Geo.xlsx) is in this image" : "The saved locations (Location_Geo.xlsx) aren't loaded")}"><input type="checkbox" id="loc"${satFullLoc ? " checked" : ""}> Location</label>`;
   // (The circles' elements, made in the window: SAT_LOC_MAKE(P) - P with .el.)
-  const SAT_LOC_MAKE = 'function locMake(P,v){P.forEach(function(l){var d=document.createElement("div");d.className="locm";v.appendChild(d);l.el=d;});}' +
+  const SAT_LOC_MAKE = 'function locMake(P,v){P.forEach(function(l){var d=document.createElement("div");d.className="locm";if(l.c)d.style.background=l.c;v.appendChild(d);l.el=d;});}' +
+    'function locSize(P,w){var d=Math.max(3,Math.round(w*0.006*2)/2);P.forEach(function(l){l.el.style.width=l.el.style.height=d+"px";l.el.style.margin=(-d/2)+"px 0 0 "+(-d/2)+"px";});}' +
     'function locTell(on){var o=window.opener;for(var k=0;o&&k<6;k++){try{if(o.__satFullLoc){o.__satFullLoc(on);break;}o=o.opener;}catch(e){break;}}}';
   const satLocScript = (P, box, img) => `<script>(function(){${SAT_LOC_MAKE}var P=${satLocJson(P)},cb=document.getElementById("loc"),v=document.querySelector(${JSON.stringify(box)});locMake(P,v);` +
     `function f(){var im=document.querySelector(${JSON.stringify(img)}),on=!!(cb.checked&&im&&im.naturalWidth);if(on){var r=im.getBoundingClientRect(),q=v.getBoundingClientRect(),k=Math.min(r.width/im.naturalWidth,r.height/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,x0=r.left+(r.width-w)/2-q.left,y0=r.top+(r.height-h)/2-q.top;` +
-    'var key=[x0,y0,w].join();if(key!==last){last=key;P.forEach(function(l){l.el.style.left=(x0+l.fx*w)+"px";l.el.style.top=(y0+l.fy*h)+"px";});}}else last=null;' +
+    'var key=[x0,y0,w].join();if(key!==last){last=key;locSize(P,w);P.forEach(function(l){l.el.style.left=(x0+l.fx*w)+"px";l.el.style.top=(y0+l.fy*h)+"px";});}}else last=null;' +
     'P.forEach(function(l){l.el.style.display=on?"block":"none";});requestAnimationFrame(f);}var last=null;f();' +
     'cb.addEventListener("change",function(){locTell(cb.checked);});})();<\/script>';
   window.__satFullToggle = (id, on) => {
@@ -27414,6 +27560,8 @@
     const boxes = grid ? '<span class="ov">' + SAT_FULL_BOXES.filter(([id]) => id !== "satFrames" || source === "hires").map(([id, label]) =>
       `<label><input type="checkbox" data-id="${id}"${document.getElementById(id).checked ? " checked" : ""}> ${escapeXml(label)}</label>`).join("") +
       satLocLabel(locs.length) + "</span>" : "";
+    // (Help: the product's text; MET Norway's channel from the tab's menu.)
+    const helpPanel = satHelpPanel(caption, satHelpHtml(source, grid ? satProduct() : null, document.getElementById("satProduct").value));
     const page = (body) => {
       win.document.open();
       win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeXml(caption)}</title><style>` +
@@ -27423,10 +27571,10 @@
         ".bar{gap:12px;font-size:11px}.bar b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto}" +
         ".bar .ov{opacity:1;display:flex;gap:10px;font-size:11px;flex:none}.bar .ov label{display:flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}.bar .ov input{margin:0;width:12px;height:12px;cursor:pointer}" +
         ".bar>span:last-child{display:flex;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar>span:last-child button{flex:none;font-size:11px;padding:2px 8px}" +
-        SAT_LOC_CSS +
+        SAT_LOC_CSS + SAT_HELP_CSS +
         "#v{height:calc(100% - 30px);position:relative}#v img.main{display:block;width:100%;height:100%;object-fit:contain}#v svg.hl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}.leg{position:fixed;right:10px;bottom:10px;width:320px;background:#fff;border-radius:4px}" +
         `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b>${boxes}<span>${escapeXml(credit)} · Wheel zooms${grid ? ` · double-click opens the original resolution${source === "hires" ? " · click a label to highlight its image, double-click it to open it" : ""}` : ""} · right-click copies or saves · Esc closes` +
-        '<button type="button" onclick="window.close()">Close</button></span></div>' + body +
+        '<button type="button" id="helpBtn" title="What this image shows and how to read it">Help</button><button type="button" onclick="window.close()">Close</button></span></div>' + body + helpPanel + SAT_HELP_SCRIPT +
         '<script>document.addEventListener("keydown",function(e){if(e.key==="Escape")window.close();});' +
         // (A box: the tab's own is ticked and the image drawn again - all the boxes wait meanwhile.)
         'document.querySelectorAll(".ov input[data-id]").forEach(function(b){b.addEventListener("change",function(){if(!window.opener||!window.opener.__satFullToggle)return;' +
@@ -27748,13 +27896,14 @@
         ".bar b{font-size:11.5px;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}#msg{font-weight:600;color:#7ff2ff}#busy{opacity:.75}.bar .cr{opacity:.6;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto;text-align:right}" +
         ".bar button{font-family:inherit;font-size:10.5px;font-weight:600;padding:2px 8px;border:1px solid #555;border-radius:4px;background:#2a2f36;color:#e8eaed;cursor:pointer;flex:none}" +
         "#st{position:relative;height:calc(100% - 30px);overflow:hidden;cursor:grab;user-select:none;background:#000}#st img,#st svg{position:absolute;max-width:none;-webkit-user-drag:none;pointer-events:none}#dt{display:none}" +
-        ".bar label{display:flex;align-items:center;gap:3px;cursor:pointer;flex:none}.bar label input{margin:0;width:12px;height:12px;cursor:pointer}" + SAT_LOC_CSS +
+        ".bar label{display:flex;align-items:center;gap:3px;cursor:pointer;flex:none}.bar label input{margin:0;width:12px;height:12px;cursor:pointer}" + SAT_LOC_CSS + SAT_HELP_CSS +
         `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b><span id="msg"></span><span id="busy"></span>` +
         `<label title="Natural Earth coastlines and borders over the image"><input type="checkbox" id="coast"${coast ? " checked" : ""}> Coastlines &amp; borders</label>` +
         satLocLabel(O.locs.length) +
         `<span class="cr">${escapeXml(note + credit)} \u00b7 wheel zooms, drag moves${frame ? ", double-click or 0 goes back to the first view (zoom out for the whole image)" : ", click a label to highlight its image, double-click it to open it, double-click elsewhere or 0 shows all"} \u00b7 Esc closes</span>` +
-        '<button id="save" title="Save the part in view, as loaded">Save view</button><button onclick="window.close()">Close</button></div>' +
+        '<button id="helpBtn" title="What this image shows and how to read it">Help</button><button id="save" title="Save the part in view, as loaded">Save view</button><button onclick="window.close()">Close</button></div>' +
         `<div id="st"><img id="pv" alt=""${preview ? ` src="${preview}"` : ' style="display:none"'}><img id="dt" alt=""><svg id="hl" preserveAspectRatio="none" style="overflow:visible"></svg></div>` +
+        satHelpPanel(caption, satHelpHtml(satSource(), product)) + SAT_HELP_SCRIPT +
         `<script>${SAT_LOC_MAKE};(${satDetailPage.toString()})(${satLocJson(O)});<\/script></body></html>`);
       win.document.close();
       win.focus();
@@ -27806,6 +27955,7 @@
     locMake(O.locs, st);
     function locDraw() {
       var e = edges();
+      locSize(O.locs, st.clientWidth);
       O.locs.forEach(function (l) {
         var on = lc.checked && l.x >= e[0] && l.x <= e[2] && l.y >= e[1] && l.y <= e[3];
         if (on) { l.el.style.left = (l.x - e[0]) / view.m + "px"; l.el.style.top = (e[3] - l.y) / view.m + "px"; }
@@ -28009,8 +28159,12 @@
     }
     const loop = parseFloat(document.getElementById("satLoop").value);
     const period = periods.includes(loop) ? loop : periods.find((p) => p >= loop) || periods[periods.length - 1];
+    // (The product's help, as in the other image windows; ASCAT's frames add their own note.)
+    const helpBody = satHelpHtml(satSource(), satSource() === "metno" ? null : satProduct(), document.getElementById("satProduct").value) +
+      (satSource() !== "metno" && satProduct().ascat ? "<p>Each frame shows the passes of the 12 hours up to its time, so frames ~100 min apart share most of their passes.</p>" : "") +
+      (satSource() === "metno" ? "<p>One frame per pass over the area, so the frames don't follow on evenly.</p>" : "");
     const help =
-      `<h3>${escapeXml(title)}</h3><p>${escapeXml(info)}</p>` +
+      `<h3>${escapeXml(title)}</h3>${helpBody || `<p>${escapeXml(info)}</p>`}` +
       "<h3>Controls</h3><p>The animation ends at the image shown in the Satellite tab and runs over the chosen <b>period</b> before it, " +
       "oldest first, pausing on the newest. Long periods are thinned to at most about 72 frames (the step is shown next to the frame count). " +
       "<b>&#9664; / &#9654;</b> or the arrow keys step one frame, <b>Pause / Play</b> or the space bar stop and start it, the slider jumps to any frame, " +
