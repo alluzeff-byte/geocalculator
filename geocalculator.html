@@ -18280,8 +18280,8 @@
       else try { weatherSeriesWin.postMessage({ type: "geocalc-series-error", message }, "*"); } catch {}
       return;
     }
-    const lastT = primary.t0 + (primary.values.length - 1) * primary.step;
-    const range = `${formatWeatherTime(new Date(primary.t0).toISOString())} to ${formatWeatherTime(new Date(lastT).toISOString())} (chart times in your local time zone)`;
+    // (The caption's last part: the period is on the time axis and in the Period menu.)
+    const range = "chart times in your local time zone";
     const filled = primary.filled + (secondary ? secondary.filled : 0) + (overlay ? overlay.filled : 0);
     const gapSteps = primary.missing - primary.filled;
     const stepH = primary.step / WEATHER_HOUR_MS;
