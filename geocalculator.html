@@ -27481,7 +27481,7 @@
   }
   // A Help button and its panel for an image window (the animation window has its own).
   const SAT_HELP_CSS = "#help{position:absolute;top:38px;right:12px;width:min(520px,calc(100% - 24px));max-height:calc(100% - 58px);overflow:auto;background:#22272e;border:1px solid #555;border-radius:6px;padding:4px 16px 10px;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.5);line-height:1.45;font-size:13px;white-space:normal}" +
-    "#help h3{font-size:14px;margin:12px 0 4px;color:#6cb6ff}#help p{margin:4px 0}#help[hidden]{display:none}#help b{color:#6cb6ff}";
+    "#help h3{font-size:14px;margin:12px 0 4px;color:#6fdc8c}#help p{margin:4px 0}#help[hidden]{display:none}#help b{color:#6cb6ff}";
   const satHelpPanel = (title, html) => `<div id="help" hidden><h3>${escapeXml(title)}</h3>${html}</div>`;
   // (The panel's width: the room right of the image shown whole - 240 to 520 px - else 360 px; set
   // as it opens. Also in the animation window, beside its own toggle.)
@@ -28195,7 +28195,7 @@
       "#stage{position:relative;height:calc(100% - 30px);background:#1b1f24}#stage img.f{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}#stage img.f.on{visibility:visible}" +
       "#legend{position:absolute;right:10px;bottom:10px;width:320px;background:#fff;border-radius:4px;z-index:2}" + SAT_LOC_CSS + ".bar label:has(#loc){display:flex;align-items:center;gap:3px;cursor:pointer}.bar #loc{margin:0;width:12px;height:12px}" +
       "#help{position:absolute;top:38px;right:12px;width:min(520px,calc(100% - 24px));max-height:calc(100% - 58px);overflow:auto;background:#22272e;border:1px solid #555;border-radius:6px;padding:4px 16px 10px;z-index:3;box-shadow:0 6px 24px rgba(0,0,0,.5);line-height:1.45}" +
-      "#help h3{font-size:14px;margin:12px 0 4px;color:#6cb6ff}#help p{margin:4px 0}#help .cr{opacity:.6}#help[hidden]{display:none}#help b{color:#6cb6ff}" +
+      "#help h3{font-size:14px;margin:12px 0 4px;color:#6fdc8c}#help p{margin:4px 0}#help .cr{opacity:.6}#help[hidden]{display:none}#help b{color:#6cb6ff}" +
       `</style></head><body><div class="bar"><b>${escapeXml(title)}</b>` +
       '<button id="prev" title="Previous frame (left arrow)">&#9664;</button><button id="play" title="Play / pause (space)">Pause</button><button id="next" title="Next frame (right arrow)">&#9654;</button>' +
       '<select id="spd" title="Time per frame"><option value="200">Fast</option><option value="450" selected>Normal</option><option value="1000">Slow</option></select>' +
