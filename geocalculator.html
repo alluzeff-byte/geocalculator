@@ -27570,11 +27570,11 @@
         ".bar span{opacity:.75}.bar button{margin-left:12px;font:600 12px -apple-system,Segoe UI,Roboto,sans-serif;padding:3px 10px;border:1px solid #555;border-radius:4px;background:#2a2f36;color:#e8eaed;cursor:pointer}" +
         ".bar{gap:12px;font-size:11px}.bar b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto}" +
         ".bar .ov{opacity:1;display:flex;gap:10px;font-size:11px;flex:none}.bar .ov label{display:flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}.bar .ov input{margin:0;width:12px;height:12px;cursor:pointer}" +
-        ".bar>span:last-child{display:flex;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar>span:last-child button{flex:none;font-size:11px;padding:2px 8px}" +
+        ".bar .cr{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}.bar .btns{flex:none;display:flex;opacity:1}.bar .btns button{font-size:11px;padding:2px 8px}" +
         SAT_LOC_CSS + SAT_HELP_CSS +
         "#v{height:calc(100% - 30px);position:relative}#v img.main{display:block;width:100%;height:100%;object-fit:contain}#v svg.hl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}.leg{position:fixed;right:10px;bottom:10px;width:320px;background:#fff;border-radius:4px}" +
-        `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b>${boxes}<span>${escapeXml(credit)} · Wheel zooms${grid ? ` · double-click opens the original resolution${source === "hires" ? " · click a label to highlight its image, double-click it to open it" : ""}` : ""} · right-click copies or saves · Esc closes` +
-        '<button type="button" id="helpBtn" title="What this image shows and how to read it">Help</button><button type="button" onclick="window.close()">Close</button></span></div>' + body + helpPanel + SAT_HELP_SCRIPT +
+        `</style></head><body><div class="bar"><b>${escapeXml(caption)}</b>${boxes}<span class="cr">${escapeXml(credit)} · Wheel zooms${grid ? ` · double-click opens the original resolution${source === "hires" ? " · click a label to highlight its image, double-click it to open it" : ""}` : ""} · right-click copies or saves · Esc closes</span>` +
+        '<span class="btns"><button type="button" id="helpBtn" title="What this image shows and how to read it">Help</button><button type="button" onclick="window.close()">Close</button></span></div>' + body + helpPanel + SAT_HELP_SCRIPT +
         '<script>document.addEventListener("keydown",function(e){if(e.key==="Escape")window.close();});' +
         // (A box: the tab's own is ticked and the image drawn again - all the boxes wait meanwhile.)
         'document.querySelectorAll(".ov input[data-id]").forEach(function(b){b.addEventListener("change",function(){if(!window.opener||!window.opener.__satFullToggle)return;' +
