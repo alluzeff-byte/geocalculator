@@ -3472,6 +3472,7 @@
         <div class="segmented format-segmented" id="formatGroupOcean" role="group" aria-label="Coordinate format"></div>
       </div>
       <div class="control-group route-control-group">
+        <button type="button" class="route-btn" id="statsOceanBtn" title="Monthly statistics of the selected parameter in a window of their own">Statistics</button>
         <button type="button" class="route-btn" id="profileOceanBtn">Profile</button>
         <button type="button" class="route-btn" id="routeOceanBtn">Route</button>
       </div>
@@ -6404,6 +6405,172 @@
       btn.disabled = false;
       loading.hidden = true;
     }
+  }
+
+  // --- Ocean tab Statistics window ---
+  // Statistics opens a window with checkboxes for the periods (each calendar month, pooled over
+  // every year of Start-End, and the Total) and the statistics (min, mean, max, standard
+  // deviation, range); its Calculate asks this page (window.__oceanStats) for the Ocean tab's
+  // current point, years and parameter - one fetch of the whole range, then every period reduced
+  // in memory - and fills its table with the ticked rows and columns. Current direction is
+  // circular: its mean is the circular mean of the daily directions and its spread the circular
+  // standard deviation; min, max and range don't apply.
+  let oceanStatsWin = null;
+
+  // { n, min, mean, max, std (sample, n-1), range } of one period (season: { months } or null).
+  function oceanBucketStats(source, season) {
+    if (source.kind === "direction") {
+      const vByDate = new Map(source.voSeries.times.map((t, i) => [t, source.voSeries.values[i]]));
+      let se = 0, sn = 0, n = 0;
+      seasonFilterIndices(source.uoSeries.times, season).forEach((i) => {
+        const t = source.uoSeries.times[i], e = source.uoSeries.values[i], nn = vByDate.get(t);
+        if (!Number.isFinite(e) || !Number.isFinite(nn)) return;
+        const sp = Math.hypot(e, nn);
+        if (!sp) return;
+        se += e / sp; sn += nn / sp; n++;
+      });
+      if (!n) return { n: 0 };
+      const R = Math.min(1, Math.hypot(se, sn) / n);
+      return { n, mean: bearingDeg(se, sn), std: R > 0 ? (Math.sqrt(-2 * Math.log(R)) * 180) / Math.PI : null, min: null, max: null, range: null };
+    }
+    if (source.kind !== "series") return { n: 0 };
+    const vals = seasonFilterIndices(source.series.times, season).map((i) => source.series.values[i]).filter(Number.isFinite);
+    const n = vals.length;
+    if (!n) return { n: 0 };
+    let min = Infinity, max = -Infinity, sum = 0;
+    vals.forEach((v) => { if (v < min) min = v; if (v > max) max = v; sum += v; });
+    const mean = sum / n;
+    let ss = 0;
+    vals.forEach((v) => { ss += (v - mean) * (v - mean); });
+    return { n, min, mean, max, std: n > 1 ? Math.sqrt(ss / (n - 1)) : null, range: max - min };
+  }
+
+  // (Called by the Statistics window: every month and the Total for the tab's current settings.)
+  window.__oceanStats = async () => {
+    const tab = OCEAN_TAB;
+    const lat = normalizeCoordinate("lat" + tab.coordKey, false), lon = normalizeCoordinate("lon" + tab.coordKey, false);
+    if (lat === null || lon === null) throw new Error("Enter valid coordinates in the Ocean tab first.");
+    const { startYear, endYear } = getSelectedYears(tab);
+    const param = getSelectedParameter(tab);
+    const source = await fetchClimateSource(lat, lon, startYear, endYear, param);
+    const buckets = MONTH_NAMES.map((name, i) => ({ label: name, season: { id: "m" + (i + 1), label: name, months: [i + 1] } }));
+    buckets.push({ label: "Total", season: null, total: true });
+    const rows = buckets.map((b) => ({ label: b.label, total: !!b.total, ...oceanBucketStats(source, b.season) }));
+    if (rows.every((r) => !r.n)) throw new Error(source.noData || "No data for this point in the selected period.");
+    const common = captureCommonDragFields(tab);
+    return {
+      param: param.label, unit: param.unit || "", decimals: param.decimals ?? 1, direction: source.kind === "direction",
+      location: common.location, lat, lon, source: climateSourceLabel(param), period: `${startYear}–${endYear}`, rows,
+    };
+  };
+
+  function openOceanStatsWindow() {
+    const w = 980, h = 760;
+    const wl = Math.max(0, Math.round(((screen.availWidth || 1280) - w) / 2)), wt = Math.max(0, Math.round(((screen.availHeight || 800) - h) / 2));
+    const win = window.open("", "geocalcOceanStats", `width=${w},height=${h},left=${wl},top=${wt}`);
+    if (!win) { showStatusError(OCEAN_TAB, "The Statistics window was blocked. Please allow pop-ups and try again."); return; }
+    oceanStatsWin = win;
+    // (An open window keeps its ticks and table.)
+    if (win.document.getElementById("oscalc")) { win.focus(); return; }
+    const months = MONTH_NAMES.map((m, i) => `<label><input type="checkbox" data-row="${i}" checked> ${m}</label>`).join("") +
+      '<label><input type="checkbox" data-row="12" checked> Total</label>';
+    const stats = [["min", "Min"], ["mean", "Mean"], ["max", "Max"], ["std", "Std"], ["range", "Range"]]
+      .map(([k, l]) => `<label><input type="checkbox" data-stat="${k}" checked> ${l}</label>`).join("");
+    win.document.open();
+    win.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ocean statistics</title><style>' +
+      "body{margin:0;padding:16px 22px;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#fff;color:#17262a;font-size:13px}" +
+      "h1{margin:0 0 4px;font-size:20px;text-align:center}#sub{margin:0 0 12px;text-align:center;color:#55696d;min-height:1.3em}" +
+      "fieldset{border:1px solid #c9d8d5;border-radius:8px;margin:0 0 10px;padding:8px 12px}legend{font-weight:700;padding:0 4px}" +
+      ".boxes{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}.boxes label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}.boxes input{margin:0}" +
+      ".all{margin-left:auto;display:flex;gap:6px}.lnk{border:none;background:none;color:#2b5f9e;cursor:pointer;padding:0;font:inherit;text-decoration:underline}" +
+      ".acts{display:flex;align-items:center;gap:10px;margin:4px 0 12px}" +
+      ".btn{font:600 13px/1 -apple-system,Segoe UI,Roboto,sans-serif;padding:7px 16px;border:1px solid #9fb4b0;background:#fff;color:#17262a;border-radius:6px;cursor:pointer}.btn:hover{background:#f3f8f7}.btn:disabled{opacity:.5;cursor:default}" +
+      "#oscalc{background:#7b7fe0;color:#fff;border-color:#7b7fe0}#oscalc:hover{background:#6a6ed6}#msg{color:#55696d}#msg.err{color:#a5382f}" +
+      "#tbl table{border-collapse:collapse;margin:0 auto;font-variant-numeric:tabular-nums}#tbl th,#tbl td{border:1px solid #d5e1de;padding:5px 12px;text-align:right}#tbl th{background:#eef4f3}#tbl td:first-child,#tbl th:first-child{text-align:left}#tbl th{padding:5px 9px}" +
+      "#note{margin:8px 0 14px;text-align:center;color:#55696d;font-size:12px}#note:empty{display:none}#exp{display:none}" +
+      "@media(prefers-color-scheme:dark){body{background:#16262a;color:#e8efed}#sub,#msg,#note{color:#93a7a4}fieldset{border-color:#3e5458}.btn{background:#16262a;color:#e8efed;border-color:#3e5458}" +
+      "#tbl th{background:#1d3236}#tbl th,#tbl td{border-color:#3e5458}.lnk{color:#7fb2f0}}" +
+      '</style></head><body><h1>Statistics</h1><p id="sub">The Ocean tab\'s point, years and parameter, when you press Calculate.</p>' +
+      '<div id="tbl"></div><p id="note"></p>' +
+      `<fieldset><legend>Period</legend><div class="boxes" id="rows">${months}<span class="all"><button class="lnk" data-all="rows" data-on="1">all</button><button class="lnk" data-all="rows" data-on="0">none</button></span></div></fieldset>` +
+      `<fieldset><legend>Statistics</legend><div class="boxes" id="stats">${stats}<span class="all"><button class="lnk" data-all="stats" data-on="1">all</button><button class="lnk" data-all="stats" data-on="0">none</button></span></div></fieldset>` +
+      '<div class="acts"><button class="btn" id="oscalc">Calculate</button><button class="btn" id="exp">Export CSV</button><span id="msg"></span></div>' +
+      `<script>(${oceanStatsPage.toString()})();<\/script></body></html>`);
+    win.document.close();
+    win.focus();
+  }
+
+  // The Statistics window's own script (serialized with toString - nothing from this page's scope).
+  function oceanStatsPage() {
+    var last = null, NAMES = { min: "Min", mean: "Mean", max: "Max", std: "Std", range: "Range" };
+    var msg = document.getElementById("msg"), btn = document.getElementById("oscalc"), exp = document.getElementById("exp");
+    function say(t, err) { msg.textContent = t; msg.className = err ? "err" : ""; }
+    function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    document.querySelectorAll("[data-all]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.querySelectorAll("#" + b.dataset.all + " input").forEach(function (x) { x.checked = b.dataset.on === "1"; });
+        render();
+      });
+    });
+    // (Ticking a box redraws a table already calculated - no new fetch.)
+    document.querySelectorAll(".boxes input").forEach(function (x) { x.addEventListener("change", render); });
+    function chosen() {
+      var rows = [], stats = [];
+      document.querySelectorAll("#rows input").forEach(function (x) { if (x.checked) rows.push(Number(x.dataset.row)); });
+      document.querySelectorAll("#stats input").forEach(function (x) { if (x.checked) stats.push(x.dataset.stat); });
+      return { rows: rows, stats: stats };
+    }
+    function cell(r, k) {
+      var v = r[k];
+      if (v === null || v === undefined || !isFinite(v)) return "—";
+      if (last.direction && (k === "mean" || k === "std")) return v.toFixed(0) + "°";
+      return v.toFixed(last.decimals);
+    }
+    // (Periods across - months as Jan, Feb ... - statistics down, the number of values last.)
+    function table(c) {
+      var unit = last.direction ? "" : last.unit;
+      var h = "<table><thead><tr><th></th>" + c.rows.map(function (i) { var l = last.rows[i].label; return '<th title="' + esc(l) + '">' + esc(l === "Total" ? l : l.slice(0, 3)) + "</th>"; }).join("") + "</tr></thead><tbody>";
+      c.stats.forEach(function (k) {
+        h += "<tr><td><b>" + NAMES[k] + "</b>" + (unit ? " [" + esc(unit) + "]" : "") + "</td>" + c.rows.map(function (i) { return "<td>" + cell(last.rows[i], k) + "</td>"; }).join("") + "</tr>";
+      });
+      h += '<tr><td title="Number of values"><b>N</b></td>' + c.rows.map(function (i) { return "<td>" + (last.rows[i].n || 0) + "</td>"; }).join("") + "</tr>";
+      return h + "</tbody></table>";
+    }
+    function render() {
+      if (!last) return;
+      var c = chosen();
+      if (!c.rows.length || !c.stats.length) { document.getElementById("tbl").innerHTML = ""; exp.style.display = "none"; say("Tick at least one period and one statistic.", true); return; }
+      say("");
+      document.getElementById("tbl").innerHTML = table(c);
+      exp.style.display = "inline-block";
+    }
+    btn.addEventListener("click", function () {
+      if (!window.opener || !window.opener.__oceanStats) { say("The Geocalculator window was closed.", true); return; }
+      btn.disabled = true; say("Calculating… (a long period or a 3D parameter can take a minute)");
+      window.opener.__oceanStats().then(function (d) {
+        last = d;
+        document.getElementById("sub").textContent = d.param + " · " + d.location + " · " + d.period;
+        document.getElementById("note").textContent = d.source + (d.direction
+          ? " · direction the current flows towards; mean = circular mean of the directions, Std = circular standard deviation; min, max and range don't apply to a direction; N = number of values"
+          : " · months pooled over every year of the period; Std = sample standard deviation; N = number of values");
+        render();
+      }).catch(function (e) { say(e && e.message ? e.message : String(e), true); }).then(function () { btn.disabled = false; });
+    });
+    exp.addEventListener("click", function () {
+      if (!last) return;
+      var c = chosen(), unit = last.direction ? "deg" : last.unit;
+      var q = function (t) { t = String(t); return /[",]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+      var L = [q(last.param) + "," + q(last.location) + "," + q(last.period), "Statistic," + c.rows.map(function (i) { return q(last.rows[i].label); }).join(",")];
+      c.stats.forEach(function (k) {
+        L.push(q(NAMES[k] + (unit ? " [" + unit + "]" : "")) + "," + c.rows.map(function (i) { var v = last.rows[i][k]; return v === null || v === undefined || !isFinite(v) ? "" : (last.direction ? v.toFixed(0) : v.toFixed(last.decimals)); }).join(","));
+      });
+      L.push("N," + c.rows.map(function (i) { return last.rows[i].n || 0; }).join(","));
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\ufeff" + L.join("\r\n")], { type: "text/csv" })); // (BOM: Excel reads it as UTF-8)
+      a.download = ("ocean_statistics_" + last.param + "_" + last.location).replace(/[^\w.-]+/g, "_") + ".csv";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 30000);
+    });
   }
 
   // --- Monthly / Yearly breakdown table -------------------------------------------------------
@@ -28596,6 +28763,7 @@
     document.getElementById("calculateOceanBtn").addEventListener("click", () => onCalculateGeneric(OCEAN_TAB));
     document.getElementById("routeOceanBtn").addEventListener("click", () => onRouteClick("ocean"));
     document.getElementById("profileOceanBtn").addEventListener("click", onProfileOceanClick);
+    document.getElementById("statsOceanBtn").addEventListener("click", openOceanStatsWindow);
     document.getElementById("ocean3DCheckbox").addEventListener("change", updateOceanProfileButtonState);
     updateOceanProfileButtonState();
     document.getElementById("oceanProfileMarkerToggle").addEventListener("change", (e) => {
