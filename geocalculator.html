@@ -14471,7 +14471,7 @@
   const WEATHER_SOURCES = {
     era5: {
       label: "ERA5 (ECMWF reanalysis)", get stations() { return weatherModelLocations(); }, countryOrder: ["Map point", "Last station viewed", "Saved locations"],
-      needsKey: false, fetch: (id) => fetchEra5Observations(id, ERA5_WEATHER_HOURS), credit: "ECMWF ERA5 reanalysis · Open-Meteo", model: true,
+      needsKey: false, fetch: (id) => fetchEra5Observations(id, ERA5_WEATHER_HOURS, true), credit: "ECMWF ERA5 reanalysis · Open-Meteo", model: true,
       mapColor: "#7c3aed", // violet
     },
     ecmwfan: {
@@ -14691,12 +14691,12 @@
   // points only - a failure there just leaves them out). Common report shape, oldest first.
   const ERA5_WEATHER_HOURS = 240; // the readout's fetch: 10 days (its chart shows the last 96 h)
   const ERA5_LAG_DAYS = 8; // fetched beyond the lag, then trimmed to the last hour with data
-  async function fetchEra5Observations(id, hours) {
+  async function fetchEra5Observations(id, hours, newestWaves = false) {
     const [lat, lon] = id.split(",").map(Number);
     const day = (ms) => new Date(ms).toISOString().slice(0, 10);
     const end = Date.now(), start = end - (hours / 24 + ERA5_LAG_DAYS) * 864e5;
     const common = { latitude: lat, longitude: lon, start_date: day(start), end_date: day(end), timezone: "GMT" };
-    const vars = ["temperature_2m", "relative_humidity_2m", "dew_point_2m", "pressure_msl", "precipitation", "wind_speed_10m", "wind_direction_10m", "wind_gusts_10m", "snow_depth", "weather_code"];
+    const vars = ["temperature_2m", "relative_humidity_2m", "dew_point_2m", "pressure_msl", "precipitation", "wind_speed_10m", "wind_direction_10m", "wind_gusts_10m", "snow_depth", "weather_code", "sea_surface_temperature"];
     const atmUrl = `https://archive-api.open-meteo.com/v1/archive?${new URLSearchParams({ ...common, hourly: vars.join(","), models: "era5", wind_speed_unit: "ms" })}`;
     const seaUrl = `https://marine-api.open-meteo.com/v1/marine?${new URLSearchParams({ ...common, hourly: "wave_height,wave_period,wave_direction", models: "era5_ocean" })}`;
     const getJson = async (url) => {
@@ -14720,13 +14720,39 @@
         weather: code === null ? null : FORECAST_WEATHER_TEXT[code] || `WMO code ${code}`,
         snow_depth_cm: snow === null ? null : snow * 100,
         wave_hs: val(w.wave_height, i), wave_tm: val(w.wave_period, i), wave_dir: val(w.wave_direction, i),
+        sea_temp: val(h.sea_surface_temperature, i), // ERA5's own SST (null over land)
       };
     });
     // Up to ERA5's newest hour, then the period asked for.
     let last = reports.length - 1;
     while (last >= 0 && reports[last].temperature === null) last--;
     if (last < 0) throw new Error("ERA5 (Open-Meteo) has no data for this point and period.");
+    // (The readout's newest hour: max wave height and peak period from Google's ERA5 copy, which
+    // Open-Meteo doesn't serve - left out if that fails or the point is on land.)
+    if (newestWaves && reports[last].wave_hs !== null) Object.assign(reports[last], await era5ArcoNewestWaves(lat, lon, Date.parse(reports[last].datetime)).catch(() => ({})));
     return reports.slice(Math.max(0, last + 1 - hours), last + 1);
+  }
+  // ERA5's maximum individual wave height and peak wave period at (lat, lon) for the hour MS, from
+  // Google's ARCO ERA5 copy (see wxSurfEra5Chunk): one ~1.2 MB global chunk per field, so only for
+  // the readout's newest hour - no chart. The nearest sea node within 2 cells (0.5°).
+  const ERA5_NO_WAVE_CHART = ["weatherWaveHmaxValue", "weatherWaveTpValue"];
+  async function era5ArcoNewestWaves(lat, lon, ms) {
+    const withTimeout = (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 45000))]);
+    if (!wxSurfEra5Axes) wxSurfEra5Axes = Promise.all([wxSurfEra5Chunk("latitude", "0"), wxSurfEra5Chunk("longitude", "0")]).catch((e) => { wxSurfEra5Axes = null; throw e; });
+    const key = `${Math.round((ms - Date.UTC(1900, 0, 1)) / 3600e3)}.0.0`;
+    const [[la, lo], hmax, tp] = await withTimeout(Promise.all([wxSurfEra5Axes, wxSurfEra5Chunk("maximum_individual_wave_height", key), wxSurfEra5Chunk("peak_wave_period", key)]));
+    const dj = la[1] - la[0], di = lo[1] - lo[0], ni = lo.length, nj = la.length;
+    const r0 = Math.round((lat - la[0]) / dj), c0 = Math.round((((lon - lo[0]) % 360) + 360) % 360 / di);
+    let best = null, bestD = Infinity;
+    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+      const r = r0 + dr, c = (c0 + dc + ni) % ni;
+      if (r < 0 || r >= nj) continue;
+      const q = r * ni + c;
+      if (!Number.isFinite(hmax[q]) || !Number.isFinite(tp[q])) continue;
+      const d = dr * dr + dc * dc;
+      if (d < bestD) { bestD = d; best = q; }
+    }
+    return best === null ? {} : { wave_hmax: Math.round(hmax[best] * 100) / 100, wave_tp: Math.round(tp[best] * 100) / 100 };
   }
 
   // ECMWF IFS historical analysis hourly at a point (id "lat,lon") for the last `hours` it has,
@@ -18439,10 +18465,16 @@
       showWeatherError(`${WEATHER_SOURCES[sourceKey].label} only provides each station's latest report, so there is no chart for this source.`);
       return;
     }
+    if (sourceKey === "era5" && ERA5_NO_WAVE_CHART.includes(el.id)) {
+      showWeatherError("ERA5's max wave height and peak period come from Google's ERA5 copy for the newest hour only (a whole-globe file per hour), so there is no chart for them.");
+      return;
+    }
+    // (ERA5's newest-hour Hmax/Tp from Google's copy aren't a series - kept out of its charts.)
+    const shownSeries = sourceKey === "era5" ? weatherShown.series.map(({ wave_hmax, wave_tp, ...o }) => o) : weatherShown.series;
     weatherSeriesCtx = {
       elId: el.id, sourceKey, stationId: document.getElementById("weatherStation").value,
       stationName: weatherShown.stationName, country: weatherShown.country, credit: weatherShown.credit,
-      baseSeries: weatherShown.series,
+      baseSeries: shownSeries,
     };
     // (The charts with a Depth menu: its levels, the readout's own one first chosen.)
     const depthSrc = WEATHER_DEPTH_CHARTS.includes(el.id) && WEATHER_DEPTH_SOURCES[sourceKey];
@@ -18450,8 +18482,8 @@
     weatherSeriesCtx.depth = weatherSeriesCtx.levels ? weatherSeriesCtx.levels.base : 0;
     // The chart opens at its Period menu's selection: the model sources' readouts load more
     // (e.g. Open-Meteo's 10 days), which is cut to that.
-    const periods = weatherSeriesPeriodsFor(sourceKey, weatherShown.series);
-    let series = weatherShown.series;
+    const periods = weatherSeriesPeriodsFor(sourceKey, shownSeries);
+    let series = shownSeries;
     if (periods && series.length) {
       const lastT = Date.parse(series[series.length - 1].datetime);
       series = series.filter((o) => Date.parse(o.datetime) > lastT - periods.selected * WEATHER_HOUR_MS);
